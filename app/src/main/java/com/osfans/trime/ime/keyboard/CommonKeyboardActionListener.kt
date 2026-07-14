@@ -19,10 +19,12 @@ import com.osfans.trime.core.RimeKeyEvent
 import com.osfans.trime.core.RimeKeyMapping
 import com.osfans.trime.daemon.RimeSession
 import com.osfans.trime.daemon.launchOnReady
+import com.osfans.trime.data.db.ClipboardHelper
 import com.osfans.trime.data.prefs.AppPrefs
 import com.osfans.trime.data.theme.ColorManager
 import com.osfans.trime.data.theme.KeyActionManager
 import com.osfans.trime.data.theme.ThemeManager
+import com.osfans.trime.ime.calculator.CalculatorWindow
 import com.osfans.trime.ime.clipboard.ClipboardWindow
 import com.osfans.trime.ime.core.TrimeInputMethodService
 import com.osfans.trime.ime.dependency.InputDependencyManager
@@ -197,6 +199,8 @@ class CommonKeyboardActionListener {
                     "liquid_keyboard" -> handleLiquidKeyboard(arg)
                     "menu_keyboard" -> windowManager.attachWindow(SwitchOptionWindow())
                     "clipboard_window" -> handleClipboardWindow(arg)
+                    "calculator" -> windowManager.attachWindow(CalculatorWindow())
+                    "clear_clipboard" -> clearClipboardHistory()
                     "set_color_scheme" -> handleColorScheme(arg)
                     "set_theme" -> handleTheme(arg)
                     "broadcast" -> service.sendBroadcast(Intent(arg))
@@ -235,6 +239,13 @@ class CommonKeyboardActionListener {
             private fun handleClipboardWindow(arg: String) {
                 val tabIndex = arg.toIntOrNull()?.coerceIn(0, 1) ?: 0
                 windowManager.attachWindow(ClipboardWindow(tabIndex))
+            }
+
+            private fun clearClipboardHistory() {
+                service.lifecycleScope.launch {
+                    ClipboardHelper.deleteAll(skipUnpinned = false)
+                    context.toast(R.string.clipboard_cleared)
+                }
             }
 
             private fun handleColorScheme(arg: String) {

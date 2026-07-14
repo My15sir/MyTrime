@@ -6,22 +6,22 @@
 # encoding: utf-8
 
 config_version: "3.0"
-name: 标准          #方案名称
-author: 风花絮        #作者信息
+name: 同文风增强版
+author: SivanLaai / MyTrime port
 
 #键盘高度
 height:
   1: &jpgd1 30 #表情键盘
   2: &jpgd2 24 #颜文字键盘1
   3: &jpgd3 24 #颜文字键盘2
-  4: &jpgd4 48 #主键盘
-  5: &jpgd5 39.5 #符号键盘
+  4: &jpgd4 53 #主键盘
+  5: &jpgd5 50 #符号键盘
   6: &hgap 4 #键盘横缝大小
   7: &sgap 12 #键盘竖缝大小
 
 #键盘高度
 round_corner:
-  1: &round1 6 #按键圆角半径
+  1: &round1 12 #按键圆角半径
   2: &round2 0 #候选窗口圆角
   3: &round3 12 #回车键圆角
   
@@ -49,7 +49,7 @@ style:
   label_text_size: 22 #标签字号
   label_font: label.ttf #编标签字体
   latin_font: latin.ttf #西文本体
-  keyboard_height: 250 #锁定键盘高度，避免切换时键盘高度变化而造成闪烁
+  keyboard_height: 262 #锁定键盘高度，避免切换时键盘高度变化而造成闪烁
   keyboard_height_land: 200 #锁定横屏下键盘高度，避免切换时键盘高度变化而造成闪烁
   popup_font: latin.ttf #按键提示字体
   popup_width: 38 #按键提示宽度
@@ -146,15 +146,15 @@ colors:
   3: &color3 0xffe1e3e7 
   4: &color4 0xffacb2c2 
   5: &color5 0xff131313 
-  6: &color6 0xff3266a0 
+  6: &color6 0xff007dc7
   7: &color7 0x00 
   8: &color8 0xff838383 
   
 #配色方案
 preset_color_schemes:
   default:
-    name: "标准配色！"  #方案名称
-    author: 风花絮 #作者信息
+    name: "同文风增强版"
+    author: SivanLaai / MyTrime port
     dark_scheme: steam
     back_color: *color2 #候选区背景状态栏
     candidate_separator_color: *color2 #候选分割背景
@@ -1037,6 +1037,24 @@ tool_bar:
       style: "ic@clipboard"
     action: clipboard_window
 
+  calculator_button: &calculator_button
+    foreground:
+      style: "计"
+      font_size: 18
+    action: mytrime_calculator
+
+  symbols_button: &symbols_button
+    foreground:
+      style: "符"
+      font_size: 18
+    action: mytrime_symbols
+
+  clear_clipboard_button: &clear_clipboard_button
+    foreground:
+      style: "清"
+      font_size: 18
+    action: mytrime_clear_clipboard
+
   edit_button: &edit_button
     foreground:
       style: "ic@cursor_text"
@@ -1055,7 +1073,7 @@ tool_bar:
     action: Zenkaku_Hankaku
 
   # 右侧按钮列表（从右向左排列）
-  buttons: [ *hide_button, *emoji_button, *clipboard_button, *edit_button, *ascii_mode_button, *full_shape_button ]
+  buttons: [ *hide_button, *calculator_button, *emoji_button, *symbols_button, *clipboard_button, *clear_clipboard_button, *ascii_mode_button ]
 
 #键盘布局
 preset_keyboards:
@@ -4025,6 +4043,9 @@ preset_keys:
   liquid_keyboard_emoji: { label: 🙂, send: function, command: liquid_keyboard, option: "emoji" }
   menu_keyboard: { label: 菜单, send: function, command: menu_keyboard }
   clipboard_window: { label: "剪贴", send: function, command: "clipboard_window", option: '0' } #0剪贴板，1收藏夹
+  mytrime_calculator: {label: 计算, send: function, command: calculator}
+  mytrime_symbols: {label: 符号, send: function, command: liquid_keyboard, option: "特殊"}
+  mytrime_clear_clipboard: {label: 清空, send: function, command: clear_clipboard}
   # rime状态
   Mode_switch: {toggle: ascii_mode, functional: false, send: Mode_switch, states: [ 中文, 西文 ]}
   Zenkaku_Hankaku: {toggle: full_shape, send: Mode_switch, states: [ 半角, 全角 ]}
@@ -4046,9 +4067,9 @@ preset_keys:
   # trime命令
   Date: {label: 日期, send: function, command: date, option: " yyyy-MM-dd "}
   Time: {label: 時間, send: function, command: date, option: "HH:mm:ss"} #時間： date 格式
-  TrimeApp: {label: 同文, send: function, command: run, option: "com.osfans.trime"} #運行程序: run 包名
-  TrimeCmp: {label: 同文組件, send: function, command: run, option: "com.osfans.trime/.ui.main.MainActivity"} #運行程序指定組件: run 包名/組件名
-  Homepage: {label: 同文主頁, send: function, command: run, option: "https://github.com/osfans/trime"} #查看網頁: run 網址
+  TrimeApp: {label: MyTrime, send: function, command: run, option: "com.my15sir.mytrime"} #運行程序: run 包名
+  TrimeCmp: {label: MyTrime, send: function, command: run, option: "com.my15sir.mytrime/.ui.main.MainActivity"} #運行程序指定組件: run 包名/組件名
+  Homepage: {label: MyTrime, send: function, command: run, option: "https://github.com/My15sir/MyTrime"} #查看網頁: run 網址
   TrimeWiki: {label: Wiki, send: function, command: run, option: "https://github.com/osfans/trime/wiki/trime.yaml-詳解"}
   Wiki: {label: 維基, send: function, command: run, option: "https://zh.wikipedia.org/wiki/%s"} #搜索網頁: %s或者%1$s爲當前字符
   Google: {label: 谷歌, send: function, command: run, option: "https://www.google.com/search?q=%s"} #搜索網頁: %s或者%1$s爲當前字符

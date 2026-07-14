@@ -17,6 +17,8 @@ import timber.log.Timber
 import java.io.File
 
 object ThemeManager {
+    private const val FALLBACK_THEME_ID = "mytrime"
+
     fun interface OnThemeChangeListener {
         fun onThemeChange(theme: Theme)
     }
@@ -85,10 +87,10 @@ object ThemeManager {
     private fun getThemeById(id: String): ResolvedTheme {
         loadThemeByIdOrNull(id)?.let { return ResolvedTheme(id, it) }
 
-        if (id != "trime") {
-            loadThemeByIdOrNull("trime")?.let {
-                Timber.w("Theme '$id' is unavailable, fallback to default theme 'trime'")
-                return ResolvedTheme("trime", it)
+        if (id != FALLBACK_THEME_ID) {
+            loadThemeByIdOrNull(FALLBACK_THEME_ID)?.let {
+                Timber.w("Theme '$id' is unavailable, fallback to default theme '$FALLBACK_THEME_ID'")
+                return ResolvedTheme(FALLBACK_THEME_ID, it)
             }
         }
 

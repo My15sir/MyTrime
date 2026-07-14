@@ -1,0 +1,97 @@
+# Rime schema
+# encoding: utf-8
+
+schema:
+  schema_id: tigress
+  name: 虎码官方词库
+  version: "1.0-mytrime"
+  dependencies:
+    - PY_c
+
+switches:
+  - name: ascii_mode
+    reset: 0
+    states: [中文, 西文]
+  - name: emoji
+    reset: 1
+    states: [Emoji 关, Emoji 开]
+  - name: full_shape
+    reset: 0
+    states: [半角, 全角]
+  - name: ascii_punct
+    reset: 0
+    states: [。，, ．，]
+
+engine:
+  processors:
+    - ascii_composer
+    - recognizer
+    - key_binder
+    - speller
+    - punctuator
+    - selector
+    - navigator
+    - express_editor
+  segmentors:
+    - ascii_segmentor
+    - matcher
+    - abc_segmentor
+    - punct_segmentor
+    - fallback_segmentor
+  translators:
+    - punct_translator
+    - reverse_lookup_translator
+    - table_translator
+  filters:
+    - simplifier@emoji
+    - uniquifier
+
+speller:
+  auto_clear: max_length
+  auto_select: true
+  max_code_length: 4
+  alphabet: "[;'zyxwvutsrqponmlkjihgfedcba]"
+  auto_select_pattern: "^;\\w+"
+
+translator:
+  dictionary: tigress.extended
+  enable_charset_filter: false
+  enable_encoder: true
+  enable_sentence: false
+  encode_commit_history: false
+  enable_user_dict: false
+  enable_completion: false
+  comment_format:
+    - "xform/~/ /"
+
+reverse_lookup:
+  dictionary: PY_c
+  prefix: "`"
+  tips: "〔拼音〕"
+  preedit_format:
+    - "xform/([nl])v/$1ü/"
+    - "xform/([nl])ue/$1üe/"
+    - "xform/([jqxy])v/$1u/"
+
+emoji:
+  opencc_config: emoji.json
+  option_name: emoji
+  tips: all
+
+key_binder:
+  import_preset: default
+  bindings:
+    - {when: has_menu, accept: semicolon, send: 2}
+    - {when: has_menu, accept: apostrophe, send: 3}
+    - {when: composing, accept: Tab, send: Escape}
+    - {when: has_menu, accept: minus, send: Page_Up}
+    - {when: has_menu, accept: equal, send: Page_Down}
+
+recognizer:
+  import_preset: default
+  patterns:
+    punct: "^/([0-9]0?|[A-Za-z]+)$"
+    reverse_lookup: "^`[a-z]*'?$"
+
+punctuator:
+  import_preset: symbols
