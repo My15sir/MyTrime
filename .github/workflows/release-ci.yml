@@ -10,6 +10,10 @@ on:
       - 'v*'
 env:
   CI_NAME: Release CI
+
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-24.04
