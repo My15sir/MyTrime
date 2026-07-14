@@ -27,8 +27,8 @@ android {
         applicationId = "com.my15sir.mytrime"
         minSdk = 21
         targetSdk = 35
-        versionCode = 20260702
-        versionName = "3.3.11-mytrime.2"
+        versionCode = 20260703
+        versionName = "3.3.11-mytrime.3"
 
         multiDexEnabled = true
         buildConfigField("String", "BUILDER", "\"${project.builder}\"")

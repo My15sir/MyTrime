@@ -64,6 +64,9 @@ jobs:
       - name: Build Trime
         run: make release
 
+      - name: Verify universal release APK
+        run: test -n "$(find app/build/outputs/apk/release -maxdepth 1 -type f -name '*-universal-release.apk' -print -quit)"
+
       - name: Add JNI cache
         if: ${{ !steps.jni-cache.outputs.cache-hit }}
         run: cp -R app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib app/prebuilt
