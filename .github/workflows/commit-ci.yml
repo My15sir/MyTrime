@@ -71,6 +71,11 @@ jobs:
         run: |
           make style-lint
 
+      - name: Run unit tests
+        if: ${{ startsWith(matrix.os, 'ubuntu') }}
+        run: |
+          ./gradlew :app:testDebugUnitTest
+
       - name: Build debug Trime
         run: |
           make debug

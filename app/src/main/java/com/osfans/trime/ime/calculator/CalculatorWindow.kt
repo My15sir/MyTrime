@@ -33,8 +33,8 @@ class CalculatorWindow : BoardWindow.BarBoardWindow() {
         calculatorUi.buttons.forEach { (label, button) ->
             button.setOnClickListener { handleButton(label) }
         }
-        calculatorUi.display.setOnClickListener { commitDisplayedText() }
-        calculatorUi.display.setOnLongClickListener {
+        calculatorUi.displayView.setOnClickListener { commitDisplayedText() }
+        calculatorUi.displayView.setOnLongClickListener {
             commitText(lastEquation.ifEmpty { expression })
             true
         }
@@ -105,7 +105,7 @@ class CalculatorWindow : BoardWindow.BarBoardWindow() {
             }.onFailure {
                 hasError = true
                 evaluated = false
-                ui.display.text = context.getString(R.string.calculator_error)
+                ui.displayView.text = context.getString(R.string.calculator_error)
             }
     }
 
@@ -118,7 +118,7 @@ class CalculatorWindow : BoardWindow.BarBoardWindow() {
     }
 
     private fun render() {
-        ui.display.text = expression.ifEmpty { "0" }
+        ui.displayView.text = expression.ifEmpty { "0" }
     }
 
     private fun commitDisplayedText() {

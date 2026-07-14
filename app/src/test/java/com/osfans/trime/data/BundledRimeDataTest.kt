@@ -5,10 +5,12 @@ package com.osfans.trime.data
 
 import com.osfans.trime.data.theme.Theme
 import com.osfans.trime.util.yaml.Yaml
+import com.osfans.trime.util.yaml.int
 import com.osfans.trime.util.yaml.mapping
 import com.osfans.trime.util.yaml.sequence
 import com.osfans.trime.util.yaml.string
 import io.kotest.core.spec.style.StringSpec
+import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import java.io.File
@@ -56,6 +58,30 @@ class BundledRimeDataTest :
             schemas shouldContainExactly listOf("double_pinyin_flypy", "PY_c", "tigress")
         }
 
+        "keeps Emoji candidates enabled for every bundled schema" {
+            listOf("double_pinyin_flypy", "PY_c", "tigress").forEach { schemaId ->
+                val root =
+                    Yaml.parseToYamlNode(sharedDir.resolve("$schemaId.schema.yaml").readText()).mapping!!
+                val emojiSwitch =
+                    root["switches"]!!
+                        .sequence!!
+                        .map { it.mapping!! }
+                        .single { it["name"]!!.string == "emoji" }
+                val filters =
+                    root["engine"]!!
+                        .mapping!!["filters"]!!
+                        .sequence!!
+                        .map { it.string!! }
+                val emojiConfig = root["emoji"]!!.mapping!!
+
+                emojiSwitch["reset"]!!.int shouldBe 1
+                filters shouldContain "simplifier@emoji"
+                emojiConfig["opencc_config"]!!.string shouldBe "emoji.json"
+                emojiConfig["option_name"]!!.string shouldBe "emoji"
+            }
+            sharedDir.resolve("opencc/emoji.json").readText().contains("emoji.txt") shouldBe true
+        }
+
         "loads the MyTrime theme and native actions" {
             val root = Yaml.parseToYamlNode(sharedDir.resolve("mytrime.trime.yaml").readText()).mapping!!
             val theme = Theme.decode(root)
@@ -64,5 +90,7 @@ class BundledRimeDataTest :
             theme.presetKeys["mytrime_calculator"]?.command shouldBe "calculator"
             theme.presetKeys["mytrime_symbols"]?.command shouldBe "liquid_keyboard"
             theme.presetKeys["mytrime_clear_clipboard"]?.command shouldBe "clear_clipboard"
+            theme.presetKeys["liquid_keyboard_emoji"]?.command shouldBe "liquid_keyboard"
+            theme.presetKeys["liquid_keyboard_emoji"]?.option shouldBe "emoji"
         }
     })

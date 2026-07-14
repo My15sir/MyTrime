@@ -24,7 +24,7 @@ internal class CalculatorUi(
     context: Context,
     theme: Theme,
 ) {
-    val display =
+    val displayView =
         TextView(context).apply {
             gravity = Gravity.END or Gravity.CENTER_VERTICAL
             maxLines = 2
@@ -49,7 +49,7 @@ internal class CalculatorUi(
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(ColorManager.getColor("keyboard_back_color"))
             addView(
-                display,
+                displayView,
                 LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     0,
