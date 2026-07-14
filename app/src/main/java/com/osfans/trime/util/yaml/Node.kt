@@ -85,8 +85,8 @@ val Node.string: String?
 
 val Node.stringList: List<String>?
     get() = when (this) {
-        is Node.Scalar -> listOf(string)
-        is Node.Sequence -> mapNotNull(Node::string)
+        is Node.Scalar -> string.takeIf(String::isNotEmpty)?.let(::listOf) ?: emptyList()
+        is Node.Sequence -> mapNotNull { it.string?.takeIf(String::isNotEmpty) }
         is Node.Mapping, is Node.Alias -> null
     }
 
