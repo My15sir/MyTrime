@@ -10,9 +10,6 @@
     <string name="app_name_release">MyTrime</string>
     <string name="app_name_debug">MyTrime</string>
     <!-- Preference settings -->
-    <string name="qq_group_1">同文 QQ 羣 1</string>
-    <string name="qq_group_2">同文 QQ 羣 2</string>
-    <string name="rime_qq_group">中州韻 QQ 羣</string>
     <string name="librime_version">RIME 版本</string>
     <string name="opencc_version">OpenCC 版本</string>
     <string name="current_version">當前版本</string>
@@ -89,7 +86,6 @@
     <string name="hook_ctrl_zy">攔截 Ctrl+Z/Y</string>
     <string name="key_swipe_velocity">觸發按鍵滑動手勢的速度（距離/速度滿足其一即可）</string>
     <string name="build_info">建構資訊</string>
-    <string name="telegram">Telegram</string>
     <string name="quick_bar">快捷欄</string>
     <string name="copy_done">已複製</string>
     <string name="hook_shift_space">點擊空格時，忽略Shift的鎖定狀態</string>
@@ -134,6 +130,7 @@
     <string name="custom_sound_effect_enabled">使用自訂按鍵音</string>
     <string name="enable_landscape_mode">啟用橫屏模式</string>
     <string name="split_space_percent">自動分割鍵盤比例</string>
+    <string name="keyboard_height_scale">鍵盤高度</string>
     <string name="setup__step_three">第 3 步</string>
     <string name="setup__request_permission_hint">當前同文須要存儲權限以訪問配置檔案、使得使用者容易修改。</string>
     <string name="setup__request_permission">请求存储权限</string>

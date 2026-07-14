@@ -19,6 +19,12 @@ import splitties.dimensions.dp
 import splitties.systemservices.windowManager
 import kotlin.math.abs
 import kotlin.math.pow
+import kotlin.math.roundToInt
+
+internal fun scaleKeyboardHeight(
+    baseHeight: Int,
+    scalePercent: Int,
+): Int = (baseHeight * (scalePercent / 100f)).roundToInt()
 
 /** 從YAML中加載鍵盤配置，包含多個[按鍵][Key]。  */
 @Suppress("ktlint:standard:property-naming")
@@ -127,6 +133,7 @@ class Keyboard(
 
     val landscapeKeyboard: String? = selfConfig?.landscapeKeyboard
     private val preferredSplitPercent by AppPrefs.defaultInstance().keyboard.splitSpacePercent
+    private val preferredHeightScalePercent by AppPrefs.defaultInstance().keyboard.heightScalePercent
     private val landscapePercent =
         intArrayOf(
             selfConfig?.landscapeSplitPercent ?: 0,
@@ -144,11 +151,13 @@ class Keyboard(
     val isLock = selfConfig?.lock ?: false // 切換程序時記憶鍵盤
     val asciiKeyboard: String? = selfConfig?.asciiKeyboard // 英文鍵盤
 
-    val keyboardHeight: Int =
+    val keyboardHeight: Int = scaleKeyboardHeight(
         intArrayOf(
             selfConfig?.let { getKeyboardHeightFromKeyboardConfig(it) } ?: 0,
             getKeyboardHeightFromTheme(theme),
-        ).firstOrNull { it > 0 } ?: 0
+        ).firstOrNull { it > 0 } ?: 0,
+        preferredHeightScalePercent,
+    )
 
     private val expandKeypressArea: Boolean by AppPrefs.defaultInstance().keyboard.expandKeypressArea
 

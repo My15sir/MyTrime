@@ -85,8 +85,49 @@ class BundledRimeDataTest :
         "loads the MyTrime theme and native actions" {
             val root = Yaml.parseToYamlNode(sharedDir.resolve("mytrime.trime.yaml").readText()).mapping!!
             val theme = Theme.decode(root)
+            val defaultColors = theme.colorSchemes.single { it.id == "default" }.colors
+            val defaultKeyboard = theme.presetKeyboards.getValue("default")
+            val letterKeyboard = theme.presetKeyboards.getValue("letter")
 
             theme.name shouldBe "同文风增强版"
+            theme.generalStyle.candidateSpacing shouldBe 2f
+            theme.generalStyle.candidateTextSize shouldBe 20f
+            theme.generalStyle.commentHeight shouldBe 15
+            theme.generalStyle.commentPosition shouldBe
+                com.osfans.trime.data.theme.model.GeneralStyle.CommentPosition.TOP
+            theme.generalStyle.commentTextSize shouldBe 13f
+            theme.generalStyle.keyTextSize shouldBe 21f
+            theme.generalStyle.labelTextSize shouldBe 18f
+            theme.liquidKeyboard.singleWidth shouldBe 60
+            theme.liquidKeyboard.keyHeight shouldBe 40
+            defaultColors["dark_scheme"] shouldBe null
+            defaultColors["hilited_candidate_back_color"]?.lowercase() shouldBe "0x00000000"
+            defaultColors["hilited_candidate_text_color"]?.lowercase() shouldBe "0xff007dc7"
+            defaultColors["key_back_color"]?.lowercase() shouldBe "0xffffffff"
+            defaultColors["keyboard_back_color"]?.lowercase() shouldBe "0xffe5e6eb"
+            defaultColors["bksb"]?.lowercase() shouldBe "0xffe63549"
+            defaultColors["hcb"]?.lowercase() shouldBe "0xff007dc7"
+            defaultKeyboard.name shouldBe "默认26键"
+            defaultKeyboard.author shouldBe "SivanLaai"
+            defaultKeyboard.height shouldBe 53f
+            defaultKeyboard.horizontalGap shouldBe 4
+            defaultKeyboard.verticalGap shouldBe 10
+            defaultKeyboard.lock shouldBe true
+            defaultKeyboard.asciiKeyboard shouldBe "letter"
+            defaultKeyboard.keys.takeLast(5).map { it.width } shouldContainExactly
+                listOf(17f, 14f, 38f, 14f, 17f)
+            defaultKeyboard.keys.takeLast(5).map { it.click } shouldContainExactly
+                listOf("Keyboard_number", ",", "space", ".", "Return")
+            letterKeyboard.name shouldBe "letter26键"
+            letterKeyboard.author shouldBe "SivanLaai"
+            letterKeyboard.asciiMode shouldBe true
+            letterKeyboard.height shouldBe defaultKeyboard.height
+            letterKeyboard.horizontalGap shouldBe defaultKeyboard.horizontalGap
+            letterKeyboard.verticalGap shouldBe defaultKeyboard.verticalGap
+            letterKeyboard.keys.map { it.width } shouldContainExactly
+                defaultKeyboard.keys.map { it.width }
+            letterKeyboard.keys.map { it.keyBackColor } shouldContainExactly
+                defaultKeyboard.keys.map { it.keyBackColor }
             theme.presetKeys["mytrime_calculator"]?.command shouldBe "calculator"
             theme.presetKeys["mytrime_symbols"]?.command shouldBe "liquid_keyboard"
             theme.presetKeys["mytrime_clear_clipboard"]?.command shouldBe "clear_clipboard"

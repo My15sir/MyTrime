@@ -31,7 +31,8 @@ class LiquidItemUi(
         isClickable = false
         isFocusable = false
         background = null
-        textSize = theme.generalStyle.keyTextSize
+        textSize = theme.generalStyle.labelTextSize.takeIf { it > 0f }
+            ?: theme.generalStyle.keyTextSize
         typeface = FontManager.getTypeface("key_font")
         setPaddingDp(8, 4, 8, 4)
         setTextColor(ColorManager.getColor("key_text_color"))

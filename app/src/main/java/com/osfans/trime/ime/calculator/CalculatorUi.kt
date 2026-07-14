@@ -10,12 +10,15 @@ import android.content.Context
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.StateListDrawable
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.GridLayout
 import android.widget.LinearLayout
-import android.widget.TextView
+import androidx.appcompat.widget.AppCompatButton
+import androidx.appcompat.widget.AppCompatTextView
+import androidx.core.widget.TextViewCompat
 import com.osfans.trime.data.theme.ColorManager
 import com.osfans.trime.data.theme.Theme
 import kotlin.math.roundToInt
@@ -25,14 +28,22 @@ internal class CalculatorUi(
     theme: Theme,
 ) {
     val displayView =
-        TextView(context).apply {
+        AppCompatTextView(context).apply {
             gravity = Gravity.END or Gravity.CENTER_VERTICAL
             maxLines = 2
+            includeFontPadding = false
             setPadding(16.dp(context), 8.dp(context), 16.dp(context), 8.dp(context))
             setTextColor(ColorManager.getColor("candidate_text_color"))
-            textSize = 28f
+            textSize = 22f
             typeface = Typeface.MONOSPACE
             setBackgroundColor(ColorManager.getColor("candidate_background"))
+            TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+                this,
+                14,
+                22,
+                1,
+                TypedValue.COMPLEX_UNIT_SP,
+            )
         }
 
     val buttons = mutableMapOf<String, Button>()
@@ -92,12 +103,22 @@ internal class CalculatorUi(
             )
         labels.forEachIndexed { index, label ->
             val button =
-                Button(context).apply {
+                AppCompatButton(context).apply {
                     text = label
                     isAllCaps = false
                     minHeight = 0
                     minWidth = 0
-                    textSize = theme.generalStyle.keyTextSize.coerceAtLeast(18f)
+                    gravity = Gravity.CENTER
+                    includeFontPadding = false
+                    setPadding(0, 0, 0, 0)
+                    textSize = theme.generalStyle.keyTextSize.coerceAtMost(18f)
+                    TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+                        this,
+                        12,
+                        18,
+                        1,
+                        TypedValue.COMPLEX_UNIT_SP,
+                    )
                     setTextColor(ColorManager.getColor("key_text_color"))
                     background = createButtonBackground(theme.generalStyle.roundCorner, context)
                 }

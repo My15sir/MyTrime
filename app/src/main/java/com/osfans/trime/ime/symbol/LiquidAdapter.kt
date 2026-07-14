@@ -35,6 +35,9 @@ class LiquidAdapter(
             gravity = gravityCenter
             updateLayoutParams {
                 width = context.dp(theme.liquidKeyboard.singleWidth)
+                if (theme.liquidKeyboard.keyHeight > 0) {
+                    height = context.dp(theme.liquidKeyboard.keyHeight)
+                }
             }
         }
         return ViewHolder(ui)

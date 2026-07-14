@@ -25,7 +25,7 @@ class ButtonsBarUi(
 ) : Ui {
     override val root = view(::FlexboxLayout) {
         alignItems = AlignItems.CENTER
-        justifyContent = JustifyContent.FLEX_START
+        justifyContent = JustifyContent.SPACE_BETWEEN
         flexDirection = FlexDirection.ROW_REVERSE
     }
 
