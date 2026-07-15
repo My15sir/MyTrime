@@ -41,6 +41,7 @@ engine:
     - script_translator
   filters:
     - simplifier@emoji
+    - lua_filter@current_date_time_filter
     - uniquifier
 
 speller:

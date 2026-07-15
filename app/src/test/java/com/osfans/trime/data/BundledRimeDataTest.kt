@@ -30,6 +30,7 @@ class BundledRimeDataTest :
                     "opencc/emoji.json",
                     "opencc/emoji.txt",
                     "pinyin_simp.dict.yaml",
+                    "rime.lua",
                     "symbols.yaml",
                     "tigress.dict.yaml",
                     "tigress.extended.dict.yaml",
@@ -80,6 +81,26 @@ class BundledRimeDataTest :
                 emojiConfig["option_name"]!!.string shouldBe "emoji"
             }
             sharedDir.resolve("opencc/emoji.json").readText().contains("emoji.txt") shouldBe true
+        }
+
+        "adds current date and time candidates to every bundled schema" {
+            listOf("double_pinyin_flypy", "PY_c", "tigress").forEach { schemaId ->
+                val root =
+                    Yaml.parseToYamlNode(sharedDir.resolve("$schemaId.schema.yaml").readText()).mapping!!
+                val filters =
+                    root["engine"]!!
+                        .mapping!!["filters"]!!
+                        .sequence!!
+                        .map { it.string!! }
+
+                filters shouldContain "lua_filter@current_date_time_filter"
+            }
+
+            val script = sharedDir.resolve("rime.lua").readText()
+            script.contains("candidate.text == \"时间\"") shouldBe true
+            script.contains("os.date(\"%H:%M:%S\")") shouldBe true
+            script.contains("candidate.text == \"日期\"") shouldBe true
+            script.contains("os.date(\"%Y-%m-%d\")") shouldBe true
         }
 
         "loads the MyTrime theme and native actions" {
