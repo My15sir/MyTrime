@@ -38,6 +38,9 @@ class CalculatorWindow : BoardWindow.BarBoardWindow() {
             commitText(lastEquation.ifEmpty { expression })
             true
         }
+        calculatorUi.returnButton.setOnClickListener {
+            windowManager.attachWindow(KeyboardWindow)
+        }
         render()
     }.root
 

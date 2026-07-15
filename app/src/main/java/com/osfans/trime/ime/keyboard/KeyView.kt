@@ -26,6 +26,8 @@ import com.osfans.trime.ime.popup.PopupDelegate
 import com.osfans.trime.util.sp
 import splitties.dimensions.dp
 import timber.log.Timber
+import kotlin.math.max
+import kotlin.math.min
 
 @SuppressLint("ClickableViewAccessibility", "ViewConstructor")
 class KeyView(
@@ -315,7 +317,8 @@ class KeyView(
 
     private fun drawLabel(canvas: Canvas, label: String) {
         val textColor = key.getTextColor()
-        val textSize = sp(key.keyTextSize.takeIf { it > 0 } ?: if (label.length > 1) keyboardView.keyLongTextSize else keyboardView.keyTextSize)
+        val preferredSize = sp(key.keyTextSize.takeIf { it > 0 } ?: if (label.length > 1) keyboardView.keyLongTextSize else keyboardView.keyTextSize)
+        val textSize = fitTextSize(label, preferredSize, LABEL_MIN_SCALE)
 
         if (label.isIconFont) {
             drawIcon(canvas, label, textSize.toInt(), textColor, key.keyTextOffsetX, key.keyTextOffsetY)
@@ -334,6 +337,22 @@ class KeyView(
 
             canvas.drawText(label, centerX + sp(key.keyTextOffsetX), centerY + adjustmentY + sp(key.keyTextOffsetY), textPaint)
         }
+    }
+
+    private fun fitTextSize(
+        text: String,
+        preferredSize: Float,
+        minScale: Float,
+    ): Float {
+        val availableWidth = max(1f, (width - paddingLeft - paddingRight).toFloat() * TEXT_WIDTH_RATIO)
+        val availableHeight = max(1f, (height - paddingTop - paddingBottom).toFloat() * TEXT_HEIGHT_RATIO)
+        textPaint.typeface = FontManager.getTypeface("key_font")
+        textPaint.textSize = preferredSize
+        val measuredWidth = max(1f, textPaint.measureText(text))
+        val fontMetrics = textPaint.fontMetrics
+        val measuredHeight = max(1f, fontMetrics.descent - fontMetrics.ascent)
+        val scale = min(1f, min(availableWidth / measuredWidth, availableHeight / measuredHeight))
+        return preferredSize * max(minScale, scale)
     }
 
     private fun drawIcon(
@@ -386,7 +405,8 @@ class KeyView(
         if (!isTop && !showHint) return
 
         val textColor = key.getSymbolColor()
-        val textSize = sp(key.symbolTextSize.takeIf { it > 0f } ?: keyboardView.symbolTextSize)
+        val preferredSize = sp(key.symbolTextSize.takeIf { it > 0f } ?: keyboardView.symbolTextSize)
+        val textSize = fitSymbolTextSize(text, preferredSize)
         val offsetX = if (isTop) key.keySymbolOffsetX else key.keyHintOffsetX
         val offsetY = if (isTop) key.keySymbolOffsetY else key.keyHintOffsetY
 
@@ -416,5 +436,31 @@ class KeyView(
                 canvas.drawText(lines[i], centerX, lineY, symbolPaint)
             }
         }
+    }
+
+    private fun fitSymbolTextSize(
+        text: String,
+        preferredSize: Float,
+    ): Float {
+        val availableWidth = max(1f, (width - paddingLeft - paddingRight).toFloat() * SYMBOL_WIDTH_RATIO)
+        val availableHeight = max(1f, (height - paddingTop - paddingBottom).toFloat() * SYMBOL_HEIGHT_RATIO)
+        symbolPaint.typeface = FontManager.getTypeface("symbol_font")
+        symbolPaint.textSize = preferredSize
+        val lines = text.split("\n")
+        val measuredWidth = max(1f, lines.maxOf { symbolPaint.measureText(it) })
+        val fontMetrics = symbolPaint.fontMetrics
+        val lineHeight = max(1f, fontMetrics.descent - fontMetrics.ascent)
+        val measuredHeight = lineHeight * lines.size
+        val scale = min(1f, min(availableWidth / measuredWidth, availableHeight / measuredHeight))
+        return preferredSize * max(SYMBOL_MIN_SCALE, scale)
+    }
+
+    private companion object {
+        const val TEXT_WIDTH_RATIO = 0.86f
+        const val TEXT_HEIGHT_RATIO = 0.72f
+        const val SYMBOL_WIDTH_RATIO = 0.82f
+        const val SYMBOL_HEIGHT_RATIO = 0.34f
+        const val LABEL_MIN_SCALE = 0.58f
+        const val SYMBOL_MIN_SCALE = 0.55f
     }
 }

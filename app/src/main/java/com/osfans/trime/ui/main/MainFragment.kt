@@ -68,6 +68,11 @@ class MainFragment : PaddingPreferenceFragment() {
                     NavigationRoute.General,
                 )
                 addDestinationPreference(
+                    R.string.input_options,
+                    R.drawable.ic_baseline_more_horiz_24,
+                    NavigationRoute.SwitchOptions,
+                )
+                addDestinationPreference(
                     R.string.virtual_keyboard,
                     R.drawable.ic_baseline_keyboard_24,
                     NavigationRoute.VirtualKeyboard,

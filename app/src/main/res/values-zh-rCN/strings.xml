@@ -40,6 +40,7 @@
     <string name="deploy_progress">正在部署…</string>
     <string name="other_ime">其他输入法</string>
     <string name="ui_mode">用户界面模式</string>
+    <string name="input_options">输入法菜单</string>
     <string name="advanced">高级</string>
     <string name="user_data_dir">用户文件夹</string>
     <string name="periodic_background_sync">后台定时同步</string>

@@ -16,6 +16,7 @@ import com.osfans.trime.ui.main.settings.ClipboardSettingsFragment
 import com.osfans.trime.ui.main.settings.GeneralSettingsFragment
 import com.osfans.trime.ui.main.settings.KeyboardSettingsFragment
 import com.osfans.trime.ui.main.settings.ProfileSettingsFragment
+import com.osfans.trime.ui.main.settings.SwitchOptionsSettingsFragment
 import com.osfans.trime.ui.main.settings.schema.SchemaListFragment
 import com.osfans.trime.ui.main.settings.theme.ThemeSettingsFragment
 import com.osfans.trime.ui.main.settings.userdict.UserDictionaryFragment
@@ -39,6 +40,9 @@ sealed class NavigationRoute : Parcelable {
 
     @Serializable
     data object General : NavigationRoute()
+
+    @Serializable
+    data object SwitchOptions : NavigationRoute()
 
     @Serializable
     data object VirtualKeyboard : NavigationRoute()
@@ -84,6 +88,9 @@ sealed class NavigationRoute : Parcelable {
 
             fragment<GeneralSettingsFragment, General> {
                 label = ctx.getString(R.string.general)
+            }
+            fragment<SwitchOptionsSettingsFragment, SwitchOptions> {
+                label = ctx.getString(R.string.input_options)
             }
             fragment<KeyboardSettingsFragment, VirtualKeyboard> {
                 label = ctx.getString(R.string.virtual_keyboard)

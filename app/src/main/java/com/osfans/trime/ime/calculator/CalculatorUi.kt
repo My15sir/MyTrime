@@ -27,6 +27,27 @@ internal class CalculatorUi(
     context: Context,
     theme: Theme,
 ) {
+    val returnButton =
+        AppCompatButton(context).apply {
+            text = "键盘"
+            isAllCaps = false
+            minHeight = 0
+            minWidth = 0
+            gravity = Gravity.CENTER
+            includeFontPadding = false
+            setPadding(8.dp(context), 0, 8.dp(context), 0)
+            textSize = 14f
+            TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+                this,
+                10,
+                14,
+                1,
+                TypedValue.COMPLEX_UNIT_SP,
+            )
+            setTextColor(ColorManager.getColor("key_text_color"))
+            background = createButtonBackground(theme.generalStyle.roundCorner, context)
+        }
+
     val displayView =
         AppCompatTextView(context).apply {
             gravity = Gravity.END or Gravity.CENTER_VERTICAL
@@ -48,6 +69,28 @@ internal class CalculatorUi(
 
     val buttons = mutableMapOf<String, Button>()
 
+    private val displayRow =
+        LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            addView(
+                displayView,
+                LinearLayout.LayoutParams(
+                    0,
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    1f,
+                ),
+            )
+            addView(
+                returnButton,
+                LinearLayout.LayoutParams(
+                    64.dp(context),
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                ).apply {
+                    setMargins(2.dp(context), 2.dp(context), 2.dp(context), 2.dp(context))
+                },
+            )
+        }
+
     private val grid =
         GridLayout(context).apply {
             rowCount = 5
@@ -60,7 +103,7 @@ internal class CalculatorUi(
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(ColorManager.getColor("keyboard_back_color"))
             addView(
-                displayView,
+                displayRow,
                 LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     0,
