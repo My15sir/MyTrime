@@ -10,7 +10,7 @@
 |---|---|---|
 | 构建环境 | 本机 Linux，无 Xcode | iOS 编译/测试只在 GitHub Actions `macos-15` runner 上做；本机用 Linux Swift 工具链跑纯逻辑包测试 |
 | CI 成本 | 私有仓库 macOS 分钟按 10 倍计费 | iOS CI 仅在 `ios/**` 变更时触发、并发取消、librime 产物强缓存 |
-| 引擎版本 | Android 用 librime `33e7814`(1.17.0)；1.18.0（`1c0a468e`）含多项部署内存优化（#1274/#1272/#1203） | 【R#1】iOS 用 **librime 1.18.0**（独立子模块 `ios/third_party/librime`，不改动 Android）；插件 lua/octagram/predict 复用 Android 子模块 commit；自建 xcframework，不依赖第三方预编译二进制 |
+| 引擎版本 | Android 用 librime `33e7814`(1.17.0)；1.18.0（`1c0a468e`）含多项部署内存优化（#1274/#1272/#1203） | 【R#1】iOS 用 **librime 1.18.0**（独立子模块 `ios/third_party/librime`，不改动 Android）；插件用已被 `librime-xcframework 1.18.0-pack.0.0.0` 验证兼容的 commit（lua `6da5d6ce`、octagram `57d18b9f`、predict `920bd41e`，均为 Android 所用版本的后续提交）；自建 xcframework，不依赖第三方预编译二进制 |
 | 数据 | `app/src/main/assets/shared/`（38MB：小鹤双拼、PY_c、虎码、symbols、emoji opencc、rime.lua） | 单一数据源，iOS 构建时直接引用，不复制进 `ios/` |
 | 内存 | 键盘扩展内存上限随设备/系统浮动，公开资料约 48–77MB【R#20】 | 扩展内**不做任何 maintenance**；部署只在主 App；P5 真机记录实测峰值 |
 | 签名 | 暂无 Apple 开发者证书配置 | CI 产出模拟器包 + 未签名 IPA（侧载自签）；证书就绪后再加签名流程 |
@@ -51,7 +51,7 @@ ios/
 - `setup` 幂等（进程内只调用一次）作为良好实践（1.17+ 已有 glog 重复初始化保护）。
 
 ### 3.2 librime iOS 构建
-- 源码：librime 1.18.0（`ios/third_party/librime`，含其 `deps/*` 子模块）；插件与 OpenCC、snappy 复用 `app/src/main/jni/` 下子模块。
+- 源码：librime 1.18.0（`ios/third_party/librime`，其 `deps/*` 提供 glog/leveldb/marisa/opencc/yaml-cpp）；插件位于 `ios/third_party/librime-{lua,octagram,predict}`；lua 源码（`librime-lua-deps`）与 snappy 复用 `app/src/main/jni/` 下子模块。
 - 结构：`ios/rime/CMakeLists.txt` 仿照 Android `jni/CMakeLists.txt` 的超级工程（boost 1.89.0 CMake 源码包 + glog + yaml-cpp + snappy + leveldb + marisa + OpenCC + librime + 合并插件），**不得**引入 `--hash-style/--build-id` 链接选项【R#2】。
 - iOS 专项选项：glog `WITH_GFLAGS=OFF`、日志不落盘【R#8】；OpenCC 关闭数据生成与测试【R#7】；lua 定义 `LUA_USE_IOS`（iOS SDK 禁用 `system()`）并去掉 `LUA_USE_DLOPEN`【R#9】；交叉编译跳过插件 `tools/` 子目录【R#10】；只构建 `rime-static` 及其依赖。
 - 打包：分别构建 `iphoneos/arm64`、`iphonesimulator/arm64+x86_64`，`libtool -static` 合并全部 `.a` 后 `xcodebuild -create-xcframework`。`APPLICATION_EXTENSION_API_ONLY=YES` 设在 Swift 包与扩展 target 上【R#3，作用域已修正】。
