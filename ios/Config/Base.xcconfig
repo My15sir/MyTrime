@@ -1,0 +1,13 @@
+// SPDX-FileCopyrightText: 2026 MyTrime contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+// 公共构建设置：版本号与标识符单点定义，project.yml 通过 $(变量) 引用。
+
+// 版本
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1
+
+// 标识符
+MYTRIME_APP_BUNDLE_ID = com.my15sir.mytrime
+MYTRIME_KEYBOARD_BUNDLE_ID = com.my15sir.mytrime.keyboard
+MYTRIME_APP_GROUP_ID = group.com.my15sir.mytrime

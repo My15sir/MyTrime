@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: 2026 MyTrime contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# XcodeGen 生成物（CI 与本地均用 `xcodegen generate` 重建）
+MyTrime.xcodeproj/
+MyTrime/Info.plist
+MyTrimeKeyboard/Info.plist
+
+# 构建产物
+build/
+DerivedData/
+Vendor/
+*.xcframework
+
+# Swift 包
+.build/
+.swiftpm/
+Package.resolved
+
+# macOS
+.DS_Store
