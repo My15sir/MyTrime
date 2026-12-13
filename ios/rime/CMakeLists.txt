@@ -48,6 +48,11 @@ endif()
 # 与 Android 的 add_link_options("LINKER:--hash-style=both,--build-id=none") 相反：
 # 这里刻意什么都不加，ld64 不认识这些参数。
 
+# CMAKE_SYSTEM_NAME=iOS 时 CMake 默认把可执行目标当作 MACOSX_BUNDLE，依赖里任何
+# 不带 BUNDLE DESTINATION 的 install(TARGETS <exe>) 都会让 configure 失败。
+# 本工程只产出静态库，统一关闭。
+set(CMAKE_MACOSX_BUNDLE OFF)
+
 # 通用选项：全部静态、不构建测试
 option(BUILD_SHARED_LIBS "" OFF)
 option(BUILD_TESTING "" OFF)
@@ -83,6 +88,9 @@ add_subdirectory("${IOS_TP}/librime/deps/leveldb" "${CMAKE_BINARY_DIR}/leveldb"
                  EXCLUDE_FROM_ALL)
 
 # ---------------------------------------------------------------- marisa-trie
+# 命令行工具（marisa-build 等）iOS 上无用，且其 install 规则缺 BUNDLE DESTINATION；
+# 与 librime deps.mk 的 -DENABLE_TOOLS=OFF 一致。
+set(ENABLE_TOOLS OFF CACHE BOOL "" FORCE)
 add_subdirectory("${IOS_TP}/librime/deps/marisa-trie" "${CMAKE_BINARY_DIR}/marisa-trie"
                  EXCLUDE_FROM_ALL)
 
