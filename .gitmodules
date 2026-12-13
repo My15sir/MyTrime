@@ -38,3 +38,23 @@
 [submodule "essay"]
 	path = app/data/rime/essay
 	url = https://github.com/rime/rime-essay
+[submodule "ios/third_party/librime"]
+	path = ios/third_party/librime
+	url = https://github.com/rime/librime.git
+	update = none
+	shallow = true
+[submodule "ios/third_party/librime-lua"]
+	path = ios/third_party/librime-lua
+	url = https://github.com/hchunhui/librime-lua.git
+	update = none
+	shallow = true
+[submodule "ios/third_party/librime-octagram"]
+	path = ios/third_party/librime-octagram
+	url = https://github.com/lotem/librime-octagram.git
+	update = none
+	shallow = true
+[submodule "ios/third_party/librime-predict"]
+	path = ios/third_party/librime-predict
+	url = https://github.com/rime/librime-predict.git
+	update = none
+	shallow = true
