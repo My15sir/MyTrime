@@ -7,6 +7,9 @@ on:
   push:
     branches:
       - "**"
+    paths-ignore:
+      - "ios/**"
+      - ".github/workflows/ios-ci.yml"
 
 env:
   CI_NAME: Commit CI

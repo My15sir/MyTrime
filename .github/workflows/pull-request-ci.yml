@@ -11,6 +11,9 @@ on:
       - reopened
       # pull request's head branch was updated
       - synchronize
+    paths-ignore:
+      - "ios/**"
+      - ".github/workflows/ios-ci.yml"
 
 env:
   CI_NAME: Pull Request CI
