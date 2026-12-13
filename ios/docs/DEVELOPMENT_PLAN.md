@@ -1,0 +1,106 @@
+# MyTrime iOS 开发方案
+
+> 目标：在本仓库 `ios/` 下实现 MyTrime 的 iOS 版本（主 App + 键盘扩展），基于 librime，功能与 Android 版 `3.3.11-mytrime.4` 对齐。
+> 分工：主模型（Claude）负责方案、评审、验收与推送；pi agent（deepseek-v4.1-flash）负责按阶段编写代码。
+> 修订：v2（2026-12-14）已按 `RESEARCH.md` 的核查结论修订，修订项以【R#n】标注，对应调研报告“建议修订清单”编号。
+
+## 1. 约束与事实
+
+| 项 | 事实 | 影响 |
+|---|---|---|
+| 构建环境 | 本机 Linux，无 Xcode | iOS 编译/测试只在 GitHub Actions `macos-15` runner 上做；本机用 Linux Swift 工具链跑纯逻辑包测试 |
+| CI 成本 | 私有仓库 macOS 分钟按 10 倍计费 | iOS CI 仅在 `ios/**` 变更时触发、并发取消、librime 产物强缓存 |
+| 引擎版本 | Android 用 librime `33e7814`(1.17.0)；1.18.0（`1c0a468e`）含多项部署内存优化（#1274/#1272/#1203） | 【R#1】iOS 用 **librime 1.18.0**（独立子模块 `ios/third_party/librime`，不改动 Android）；插件 lua/octagram/predict 复用 Android 子模块 commit；自建 xcframework，不依赖第三方预编译二进制 |
+| 数据 | `app/src/main/assets/shared/`（38MB：小鹤双拼、PY_c、虎码、symbols、emoji opencc、rime.lua） | 单一数据源，iOS 构建时直接引用，不复制进 `ios/` |
+| 内存 | 键盘扩展内存上限随设备/系统浮动，公开资料约 48–77MB【R#20】 | 扩展内**不做任何 maintenance**；部署只在主 App；P5 真机记录实测峰值 |
+| 签名 | 暂无 Apple 开发者证书配置 | CI 产出模拟器包 + 未签名 IPA（侧载自签）；证书就绪后再加签名流程 |
+| 许可 | 上游 Trime 为 GPL-3.0 | iOS 代码同样 GPL-3.0-or-later，文件头加 SPDX |
+
+## 2. 目录结构
+
+```
+ios/
+├── project.yml                 # XcodeGen 工程定义（不手写 pbxproj）
+├── Config/                     # Base.xcconfig：Bundle ID、App Group、版本号
+├── MyTrime/                    # 主 App（SwiftUI）：启用引导、方案选择、部署、开关选项、关于
+├── MyTrimeKeyboard/            # 键盘扩展（UIInputViewController + UIKit）
+├── Packages/
+│   ├── MyTrimeCore/            # 纯 Swift、无 UIKit，可在 Linux `swift test`
+│   │                           #   计算器求值、配色/布局模型、按键事件映射、设置模型、共享路径
+│   └── RimeBridge/             # ObjC++ 封装 librime C API → Swift `RimeEngine`/`RimeSession`
+├── Scripts/
+│   └── build-librime.sh        # 交叉编译 librime+deps+插件 → CRime.xcframework（iphoneos / iphonesimulator）
+├── rime/                       # iOS CMake 超级工程（仿 app/src/main/jni/CMakeLists.txt）
+├── third_party/librime/        # 子模块，librime 1.18.0
+├── docs/                       # DEVELOPMENT_PLAN.md、RESEARCH.md
+├── THIRD_PARTY_NOTICES.md      # 【R#21】
+└── README.md
+.github/workflows/ios-ci.yml
+```
+
+标识：Bundle ID `com.my15sir.mytrime`，扩展 `com.my15sir.mytrime.keyboard`，App Group `group.com.my15sir.mytrime`，最低系统 iOS 16。
+
+## 3. 关键设计
+
+### 3.1 引擎与数据流
+- `RimeBridge`：ObjC++ 薄封装 `rime_api.h`（setup / initialize / start_maintenance / create_session / process_key / get_context / get_commit / select_candidate / get_option / set_option / get_schema_list / select_schema），Swift 侧以值类型返回 `RimeContext{preedit, candidates, page, highlighted}`。线程模型：单串行队列，所有 rime 调用在其上执行。
+- 目录：`shared_data_dir` = App bundle 内 `SharedSupport/rime`（只读，即 `assets/shared` 原样打包，含 `opencc/`）【R#7】；`user_data_dir` = App Group 容器 `Rime/`（用户词典、`*.custom.yaml`、`build/*.bin`）。
+- 部署【R#5】：只在主 App（首次启动、App 版本或数据版本变化、修改方案后）。两步法：先在主 App 沙盒 `Rime.staging/` 完成 `start_maintenance(full_check)` → 成功后原子替换 App Group 中的 `build/` 与配置 → 写入数据版本戳。部署期间 `isIdleTimerDisabled = true`，设超时，失败可重试且不污染扩展正在读的数据【R#13】。首次部署处理 `schema_list` 先有鸡还是先有蛋问题【R#18】。
+- 扩展【R#6/#11/#12】：启动只做 `setup`+`initialize`（不 maintenance），比对数据版本戳，不一致则候选栏提示“打开 MyTrime 完成部署”；单 session；每次最多取 100 个候选；`didReceiveMemoryWarning` 中**不**重建引擎。
+- 插件【R#4】：`BUILD_MERGED_PLUGINS` 时 CMake 生成 `RIME_EXTRA_MODULES`，默认模块列表已含 lua/octagram/predict，故 `RimeTraits.modules` 保持 NULL（与 Android `rime_jni.cc` 一致），仅调用 `rime_require_module_*` 防止静态链接时被裁剪；测试断言 `find_module("lua"/"octagram"/"predict")` 非空，且 `rime.lua` 日期过滤器生效。
+- `setup` 幂等（进程内只调用一次）作为良好实践（1.17+ 已有 glog 重复初始化保护）。
+
+### 3.2 librime iOS 构建
+- 源码：librime 1.18.0（`ios/third_party/librime`，含其 `deps/*` 子模块）；插件与 OpenCC、snappy 复用 `app/src/main/jni/` 下子模块。
+- 结构：`ios/rime/CMakeLists.txt` 仿照 Android `jni/CMakeLists.txt` 的超级工程（boost 1.89.0 CMake 源码包 + glog + yaml-cpp + snappy + leveldb + marisa + OpenCC + librime + 合并插件），**不得**引入 `--hash-style/--build-id` 链接选项【R#2】。
+- iOS 专项选项：glog `WITH_GFLAGS=OFF`、日志不落盘【R#8】；OpenCC 关闭数据生成与测试【R#7】；lua 定义 `LUA_USE_IOS`（iOS SDK 禁用 `system()`）并去掉 `LUA_USE_DLOPEN`【R#9】；交叉编译跳过插件 `tools/` 子目录【R#10】；只构建 `rime-static` 及其依赖。
+- 打包：分别构建 `iphoneos/arm64`、`iphonesimulator/arm64+x86_64`，`libtool -static` 合并全部 `.a` 后 `xcodebuild -create-xcframework`。`APPLICATION_EXTENSION_API_ONLY=YES` 设在 Swift 包与扩展 target 上【R#3，作用域已修正】。
+- 不需要 capnproto（已核查 librime 无此依赖）；不需要 host `rime_deployer`（部署在设备主 App 内完成）。
+- 备选【R#14】：若自建受阻，临时使用 `ghostflyby/librime-xcframework`（BSD-3，`1.18.0-pack.0.0.0`，含 lua/octagram/predict，带 `build-metadata.json`），锁定版本与 SHA-256；不使用 Hamster 的预编译产物（不含 predict、来源仓库已 404）。
+- 缓存：`actions/cache` key = 子模块 SHA + 脚本哈希，命中则跳过（目标：缓存命中后 iOS CI < 10 分钟）。
+
+### 3.3 键盘 UI（UIKit，性能优先）
+- 布局：中文 26 键 QWERTY（双拼/全拼/虎码共用）、英文 26 键、数字键盘、符号/表情合并面板（Tab 切换，数据来自 `symbols.yaml` 与 emoji）。
+- 候选栏：横向滚动候选 + 展开网格；预编辑区显示 `preedit`；无输入时显示工具栏。
+- 工具栏（对齐 Android `233e8499`）：方案/开关选项、符号表情面板、计算器、剪贴板、设置（跳转主 App），设置按钮置于末端。
+- 交互：Shift/CapsLock、删除长按连删、空格（滑动移动光标为 P5 可选）、回车随 `returnKeyType`、地球键（`needsInputModeSwitchKey`）、按键气泡、触感反馈。
+- 配色：构建期把 `mytrime.trime.yaml` 的 `preset_color_schemes` 转为 JSON（MyTrimeCore 解析模型），支持浅色/深色；按键文字按宽高自适应缩放（对齐 `KeyView` 改动）。
+- 完全访问：`RequestsOpenAccess = true`（App Group 读写用户词典、剪贴板）；未授权时 `user_data_dir` 降级到扩展沙盒并提示【R#17】。
+- 权限：扩展 entitlements 只申请 App Group【R#17】。
+- 不使用 KeyboardKit【R#15】：10.0.0 起为闭源商业许可，与 GPL-3.0 不兼容；9.x 为 MIT 但已停更。可借鉴 Hamster（MIT）的实现思路，复用代码时保留其版权声明。
+- 不兼容 Trime/Squirrel 布局 yaml，只复用 `preset_color_schemes` 配色【R#16】；若将来支持导入外部 YAML，必须先做 schema 校验。
+
+### 3.4 计算器
+- 把 `ArithmeticExpressionEvaluator.kt` 等价移植到 `MyTrimeCore/Calculator`，单元测试照搬 Android 用例；UI 在扩展内实现，含“返回键盘”按钮。
+
+## 4. 验证制度（每项交付至少 3 次独立验证，任一失败即打回重做并从 V1 重新计数）
+
+| 轮次 | 执行者 | 内容 |
+|---|---|---|
+| V1 自检 | pi | 本地 `swift build/test`、`bash -n`、YAML 语法检查、对照接口头文件自审；输出结果摘要 |
+| V2 评审复跑 | 主模型 | 独立阅读 diff（正确性、内存/线程、许可证头、越界改动），在本机重新执行 V1 的全部命令并读回结果 |
+| V3 CI 读回 | GitHub Actions | 推送后 macOS/iOS 模拟器真实构建与测试；读取 job 日志中的测试用例结果与 artifact 内容，而不是只看状态 |
+| V4 业务读回 | 主模型（必要时用户） | 按阶段验收项做业务级确认：候选内容、截图、IPA 解包检查；P5 起需用户真机验证 |
+
+调研阶段同样适用：pi 产出调研报告（V1）→ 主模型抽查报告中的仓库/文件/数字（V2）→ 用 `gh api` 二次核对关键结论（V3）。
+
+## 5. 阶段与验收（每阶段：R0 调研结论 → pi 编码 → V1–V4 验证 → 推送 `feature/ios`）
+
+| 阶段 | 内容 | 验收 |
+|---|---|---|
+| R0 调研 | GitHub 上 RIME 系 iOS 输入法对比（Hamster 等），产出 `ios/docs/RESEARCH.md` 并据此修订本方案 | 报告事实经主模型抽查核实 |
+| P0 基建 | XcodeGen 工程骨架（App+Keyboard+MyTrimeCore）、`ios-ci.yml`、`commit-ci.yml` 排除 `ios/**` | CI 绿；模拟器 `.app` artifact 存在；Linux `swift test` 通过 |
+| P1 引擎 | librime 1.18.0 子模块、`build-librime.sh` + 缓存、`RimeBridge` | 模拟器单测：PY_c 输入 `nihao` 候选含“你好”；三个插件模块可查到 |
+| P2 数据 | 数据打包、沙盒两步部署、版本戳、主 App 部署/方案选择 | 模拟器单测：三方案各有候选；`riqi` 出当日日期候选（Lua 生效）；部署中断后重试可恢复 |
+| P3 键盘 | 布局、候选栏、预编辑、配色、深色模式 | UI 测试：在宿主文本框经键盘输入得到“你好”；截图 artifact |
+| P4 功能 | 工具栏、符号表情面板、计算器、剪贴板、开关选项 | 计算器单测全绿；UI 截图读回 |
+| P5 交付 | 未签名 IPA、`ios/README.md`、`ios-v*` tag 发布 | Release 页存在 IPA，下载校验 |
+
+## 6. 风险
+1. **librime iOS 交叉编译**（最高风险）：具体风险点见 3.2 的 iOS 专项选项；备选为 `ghostflyby/librime-xcframework`。插件 commit 与 librime 1.18.0 的兼容性需在 P1 CI 中验证。
+2. **扩展内存**：PY_c 词库最大，需在真机测量；超限时 PY_c 改为可选下载方案。
+3. **macOS CI 额度**：严格路径过滤 + 缓存；必要时改为手动触发。
+4. **真机验证**：模拟器无法覆盖内存上限与完全访问行为，P5 需用户真机侧载验证（记录 jetsam 峰值、完全访问开关前后的降级行为）。
+5. **部署中断不可恢复**（Hamster #411/#653）：两步部署 + 熄屏抑制 + 超时重试。
+6. **librime 版本回归**（Hamster #589）：锁定 1.18.0，CI 对 lua 过滤器与常用开关做冒烟测试【R#19】。
+7. **iOS 与 Android 的 librime 版本不同**（1.18.0 vs 1.17.0）：两端数据各自在设备上部署，互不影响；建议后续 Android 也升级到 1.18.0（需另行确认）。
