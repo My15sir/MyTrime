@@ -113,6 +113,9 @@ build_slice() {
   sdk_path="$(xcrun --sdk "${sdk}" --show-sdk-path)"
 
   log "配置 ${slice}（sdk=${sdk}, archs=${archs}, deployment=${DEPLOYMENT_TARGET}）"
+  cmake --version | head -1
+  # CMake 4.x 移除了对 cmake_minimum_required(VERSION < 3.5) 的兼容，
+  # snappy 等依赖仍声明旧版本；用 CMAKE_POLICY_VERSION_MINIMUM 统一放行，不改子模块。
   cmake -G Ninja \
     -S "${RIME_SRC_DIR}" \
     -B "${build_dir}" \
@@ -121,7 +124,8 @@ build_slice() {
     -DCMAKE_OSX_ARCHITECTURES="${archs}" \
     -DCMAKE_OSX_DEPLOYMENT_TARGET="${DEPLOYMENT_TARGET}" \
     -DCMAKE_BUILD_TYPE=Release \
-    -DBUILD_SHARED_LIBS=OFF
+    -DBUILD_SHARED_LIBS=OFF \
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5
 
   log "构建 ${slice}（-j${JOBS}）"
   cmake --build "${build_dir}" --parallel "${JOBS}" \
