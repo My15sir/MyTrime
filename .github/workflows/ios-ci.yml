@@ -44,12 +44,150 @@ jobs:
       - name: Test MyTrimeCore
         run: swift test --package-path ios/Packages/MyTrimeCore
 
-  build-ios:
-    name: 构建 iOS 模拟器包
+  librime:
+    name: 交叉编译 librime (CRime.xcframework)
     runs-on: macos-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          submodules: false
+
+      # .gitmodules 里 iOS 四个子模块设置了 update = none（避免 Android CI 递归
+      # 拉取），必须显式加 --checkout 才能覆盖 update = none。
+      - name: 初始化 iOS 插件与复用子模块
+        run: |
+          git submodule update --init --checkout --depth 1 \
+            ios/third_party/librime-lua \
+            ios/third_party/librime-octagram \
+            ios/third_party/librime-predict \
+            app/src/main/jni/librime-lua-deps \
+            app/src/main/jni/snappy
+
+      - name: 初始化 librime 及其递归依赖
+        run: |
+          git submodule update --init --checkout --depth 1 ios/third_party/librime
+          git -C ios/third_party/librime submodule update --init --recursive --depth 1
+
+      - name: 计算子模块 SHA
+        id: sha
+        run: |
+          set -euo pipefail
+          value=""
+          for path in \
+            ios/third_party/librime \
+            ios/third_party/librime-lua \
+            ios/third_party/librime-octagram \
+            ios/third_party/librime-predict \
+            app/src/main/jni/librime-lua-deps \
+            app/src/main/jni/snappy; do
+            value="${value}-$(git rev-parse "HEAD:${path}" | cut -c1-12)"
+          done
+          echo "value=${value}" >> "$GITHUB_OUTPUT"
+          echo "子模块 SHA 后缀: ${value}"
+
+      - name: 缓存 CRime.xcframework
+        id: cache-crime
+        uses: actions/cache@v4
+        with:
+          path: ios/Vendor/CRime.xcframework
+          key: librime-ios-${{ hashFiles('ios/rime/**', 'ios/Scripts/build-librime.sh', '.gitmodules') }}-${{ steps.sha.outputs.value }}
+
+      - name: 构建 CRime.xcframework
+        if: steps.cache-crime.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          ios/Scripts/build-librime.sh
+
+      - name: 上传 CRime.xcframework
+        uses: actions/upload-artifact@v4
+        with:
+          name: CRime-xcframework
+          path: ios/Vendor/CRime.xcframework
+          if-no-files-found: error
+          retention-days: 14
+
+  rime-tests:
+    name: RimeBridge 集成测试 (iOS 模拟器)
+    runs-on: macos-latest
+    needs: librime
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: false
+
+      - name: 下载 CRime.xcframework
+        uses: actions/download-artifact@v4
+        with:
+          name: CRime-xcframework
+          # upload-artifact 对单个目录只上传其内容（不含目录本身），
+          # 因此必须下载到 xcframework 目录本身，而不是 ios/Vendor。
+          path: ios/Vendor/CRime.xcframework
+
+      - name: 检查产物
+        run: |
+          set -euo pipefail
+          ls -la ios/Vendor
+          plutil -p ios/Vendor/CRime.xcframework/Info.plist
+
+      - name: 选择可用 iPhone 模拟器
+        id: simulator
+        run: |
+          set -euo pipefail
+          udid="$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          for runtime in sorted(devices, reverse=True):
+              if "iOS" not in runtime:
+                  continue
+              for device in devices[runtime]:
+                  if device.get("isAvailable") and device.get("name", "").startswith("iPhone"):
+                      print(device["udid"])
+                      sys.exit(0)
+          sys.exit("没有可用的 iPhone 模拟器")
+          ')"
+          echo "选中模拟器: ${udid}"
+          echo "udid=${udid}" >> "$GITHUB_OUTPUT"
+
+      - name: 运行 RimeBridge 测试
+        working-directory: ios/Packages/RimeBridge
+        env:
+          TEST_RUNNER_RIME_SHARED_DIR: ${{ github.workspace }}/app/src/main/assets/shared
+        run: |
+          set -euo pipefail
+          rm -rf build/RimeBridge.xcresult
+          xcodebuild test \
+            -scheme RimeBridge \
+            -destination "platform=iOS Simulator,id=${{ steps.simulator.outputs.udid }}" \
+            -derivedDataPath build \
+            -resultBundlePath build/RimeBridge.xcresult \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: 上传测试结果
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: RimeBridge-xcresult
+          path: ios/Packages/RimeBridge/build/RimeBridge.xcresult
+          if-no-files-found: warn
+          retention-days: 14
+
+  build-ios:
+    name: 构建 iOS 模拟器包
+    runs-on: macos-latest
+    needs: librime
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: 下载 CRime.xcframework
+        uses: actions/download-artifact@v4
+        with:
+          name: CRime-xcframework
+          # upload-artifact 对单个目录只上传其内容（不含目录本身），
+          # 因此必须下载到 xcframework 目录本身，而不是 ios/Vendor。
+          path: ios/Vendor/CRime.xcframework
 
       - name: Xcode 版本
         run: xcodebuild -version
@@ -61,6 +199,8 @@ jobs:
         working-directory: ios
         run: xcodegen generate
 
+      # 本阶段 App 尚未链接 RimeBridge，CRime.xcframework 只是随仓库就位，
+      # 供后续 P2 的键盘扩展直接引用。
       - name: 构建（模拟器，无签名）
         working-directory: ios
         run: |

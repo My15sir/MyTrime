@@ -12,6 +12,18 @@ DerivedData/
 Vendor/
 *.xcframework
 
+# librime 交叉编译（CMake 构建目录、boost 源码包与解压结果）
+rime/build/
+rime/build-*/
+rime/boost/
+rime/boost-*.tar.xz
+rime/boost-*.tar.bz2
+rime/boost-*.tar.gz
+rime/boost-*.zip
+
+# 根 .gitignore 的 `*.mod*`（内核模块模板）会误伤 Clang 模块映射，显式放行
+!module.modulemap
+
 # Swift 包
 .build/
 .swiftpm/

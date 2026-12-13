@@ -1,0 +1,5 @@
+module CRime {
+    header "rime_api.h"
+    header "mytrime_rime_modules.h"
+    export *
+}

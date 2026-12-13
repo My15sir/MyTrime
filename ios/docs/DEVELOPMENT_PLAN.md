@@ -51,9 +51,9 @@ ios/
 - `setup` 幂等（进程内只调用一次）作为良好实践（1.17+ 已有 glog 重复初始化保护）。
 
 ### 3.2 librime iOS 构建
-- 源码：librime 1.18.0（`ios/third_party/librime`，其 `deps/*` 提供 glog/leveldb/marisa/opencc/yaml-cpp）；插件位于 `ios/third_party/librime-{lua,octagram,predict}`；lua 源码（`librime-lua-deps`）与 snappy 复用 `app/src/main/jni/` 下子模块。
-- 结构：`ios/rime/CMakeLists.txt` 仿照 Android `jni/CMakeLists.txt` 的超级工程（boost 1.89.0 CMake 源码包 + glog + yaml-cpp + snappy + leveldb + marisa + OpenCC + librime + 合并插件），**不得**引入 `--hash-style/--build-id` 链接选项【R#2】。
-- iOS 专项选项：glog `WITH_GFLAGS=OFF`、日志不落盘【R#8】；OpenCC 关闭数据生成与测试【R#7】；lua 定义 `LUA_USE_IOS`（iOS SDK 禁用 `system()`）并去掉 `LUA_USE_DLOPEN`【R#9】；交叉编译跳过插件 `tools/` 子目录【R#10】；只构建 `rime-static` 及其依赖。
+- 源码：librime 1.18.0（`ios/third_party/librime`，其 `deps/*` 提供 spdlog/leveldb/marisa/opencc/yaml-cpp；1.18.0 已用 spdlog 取代 glog）；插件位于 `ios/third_party/librime-{lua,octagram,predict}`；lua 源码（`librime-lua-deps`）与 snappy 复用 `app/src/main/jni/` 下子模块。
+- 结构：`ios/rime/CMakeLists.txt` 仿照 Android `jni/CMakeLists.txt` 的超级工程（boost 1.89.0 CMake 源码包 + yaml-cpp + snappy + leveldb + marisa + OpenCC + librime + 合并插件），**不得**引入 `--hash-style/--build-id` 链接选项【R#2】。
+- iOS 专项选项：日志不落盘（`RimeTraits.log_dir = ""` 仅输出 stderr，`min_log_level = 2`）【R#8，glog 相关项因 1.18.0 改用 spdlog 而不适用】；OpenCC 关闭数据生成与测试【R#7】；lua 定义 `LUA_USE_IOS`（iOS SDK 禁用 `system()`）并去掉 `LUA_USE_DLOPEN`【R#9】；交叉编译跳过插件 `tools/` 子目录【R#10】；只构建 `rime-static` 及其依赖。
 - 打包：分别构建 `iphoneos/arm64`、`iphonesimulator/arm64+x86_64`，`libtool -static` 合并全部 `.a` 后 `xcodebuild -create-xcframework`。`APPLICATION_EXTENSION_API_ONLY=YES` 设在 Swift 包与扩展 target 上【R#3，作用域已修正】。
 - 不需要 capnproto（已核查 librime 无此依赖）；不需要 host `rime_deployer`（部署在设备主 App 内完成）。
 - 备选【R#14】：若自建受阻，临时使用 `ghostflyby/librime-xcframework`（BSD-3，`1.18.0-pack.0.0.0`，含 lua/octagram/predict，带 `build-metadata.json`），锁定版本与 SHA-256；不使用 Hamster 的预编译产物（不含 predict、来源仓库已 404）。
