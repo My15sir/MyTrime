@@ -13,13 +13,21 @@ let package = Package(
     products: [
         .library(name: "RimeBridge", targets: ["RimeBridge"])
     ],
+    dependencies: [
+        // 部署路径 / 版本戳 / 两步落盘全部在 MyTrimeCore 里实现，
+        // 这样它们能在 Linux 上用 `swift test` 跑（不需要 librime）。
+        .package(path: "../MyTrimeCore"),
+    ],
     targets: [
         // 由 ios/Scripts/build-librime.sh 产出（iOS CI 的 librime job 构建并缓存）。
         .binaryTarget(name: "CRime", path: "../../Vendor/CRime.xcframework"),
 
         .target(
             name: "RimeBridge",
-            dependencies: ["CRime"],
+            dependencies: [
+                "CRime",
+                .product(name: "MyTrimeCore", package: "MyTrimeCore"),
+            ],
             path: "Sources/RimeBridge",
             linkerSettings: [
                 // CRime 是 C++ 静态库（librime + 插件 + leveldb + opencc ...）

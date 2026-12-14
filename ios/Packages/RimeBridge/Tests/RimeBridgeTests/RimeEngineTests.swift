@@ -8,76 +8,19 @@
 // CI 上用 xcodebuild 的 TEST_RUNNER_ 前缀注入：
 //   TEST_RUNNER_RIME_SHARED_DIR=$GITHUB_WORKSPACE/app/src/main/assets/shared
 //
-// 首次运行会在临时 user_data_dir 里全量部署（编译 *.bin），耗时较长。
+// 引擎与部署目录由 `TestEnvironment.shared` 统一创建（进程内只有一次
+// `setup()`，`RimeDeployerTests` 共用同一份）。
 
 import XCTest
 
 @testable import RimeBridge
 
-private enum BootstrapError: Error, CustomStringConvertible {
-    case deployFailed(sharedDir: String, userDir: String)
-
-    var description: String {
-        switch self {
-        case let .deployFailed(sharedDir, userDir):
-            return "librime 部署失败：shared=\(sharedDir) user=\(userDir)"
-        }
-    }
-}
-
 final class RimeEngineTests: XCTestCase {
 
     // MARK: 共享引导
 
-    private static var sharedEngine: RimeEngine?
-    private static var bootstrapFailure: Error?
-
-    override class func setUp() {
-        super.setUp()
-        do {
-            sharedEngine = try bootstrap()
-        } catch {
-            bootstrapFailure = error
-        }
-    }
-
-    /// 全部测试共用的 setup + deploy，只跑一次。
-    private static func bootstrap() throws -> RimeEngine {
-        guard let sharedDir = ProcessInfo.processInfo.environment["RIME_SHARED_DIR"],
-              !sharedDir.isEmpty
-        else {
-            throw XCTSkip("未设置 RIME_SHARED_DIR，跳过 RimeBridge 集成测试")
-        }
-        var isDirectory: ObjCBool = false
-        guard FileManager.default.fileExists(atPath: sharedDir, isDirectory: &isDirectory),
-              isDirectory.boolValue
-        else {
-            throw XCTSkip("RIME_SHARED_DIR 不是目录：\(sharedDir)")
-        }
-
-        let engine = try XCTUnwrap(RimeEngine(), "rime_get_api() 返回空")
-        let userDir = (NSTemporaryDirectory() as NSString)
-            .appendingPathComponent("mytrime-rime-tests-\(UUID().uuidString)")
-        try FileManager.default.createDirectory(atPath: userDir,
-                                                withIntermediateDirectories: true)
-
-        engine.setup(sharedDataDir: sharedDir, userDataDir: userDir)
-        // class setUp 中的 XCTAssert 不一定归属到具体用例，部署失败必须抛出，
-        // 让每个用例都以同一原因明确失败。
-        guard engine.deploy(fullCheck: true) else {
-            throw BootstrapError.deployFailed(sharedDir: sharedDir, userDir: userDir)
-        }
-        return engine
-    }
-
     private func engine() throws -> RimeEngine {
-        if let failure = RimeEngineTests.bootstrapFailure {
-            throw failure
-        }
-        guard let engine = RimeEngineTests.sharedEngine else {
-            throw XCTSkip("引擎未初始化")
-        }
-        return engine
+        try TestEnvironment.shared.context().engine
     }
 
     /// 新建会话；调用方通过 teardown block 自动销毁。

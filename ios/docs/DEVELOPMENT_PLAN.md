@@ -44,7 +44,7 @@ ios/
 
 ### 3.1 引擎与数据流
 - `RimeBridge`：ObjC++ 薄封装 `rime_api.h`（setup / initialize / start_maintenance / create_session / process_key / get_context / get_commit / select_candidate / get_option / set_option / get_schema_list / select_schema），Swift 侧以值类型返回 `RimeContext{preedit, candidates, page, highlighted}`。线程模型：单串行队列，所有 rime 调用在其上执行。
-- 目录：`shared_data_dir` = App bundle 内 `SharedSupport/rime`（只读，即 `assets/shared` 原样打包，含 `opencc/`）【R#7】；`user_data_dir` = App Group 容器 `Rime/`（用户词典、`*.custom.yaml`、`build/*.bin`）。
+- 目录：`shared_data_dir` = App bundle 内 `RimeShared/`（只读，构建期由脚本从 `assets/shared` rsync 打包，含 `opencc/`；XcodeGen 的 folder reference 无法重命名目录且对 `../` 路径崩溃，故用脚本）【R#7】；`user_data_dir` = App Group 容器 `Rime/`（用户词典、`*.custom.yaml`、`build/*.bin`）。
 - 部署【R#5】：只在主 App（首次启动、App 版本或数据版本变化、修改方案后）。两步法：先在主 App 沙盒 `Rime.staging/` 完成 `start_maintenance(full_check)` → 成功后原子替换 App Group 中的 `build/` 与配置 → 写入数据版本戳。部署期间 `isIdleTimerDisabled = true`，设超时，失败可重试且不污染扩展正在读的数据【R#13】。首次部署处理 `schema_list` 先有鸡还是先有蛋问题【R#18】。
 - 扩展【R#6/#11/#12】：启动只做 `setup`+`initialize`（不 maintenance），比对数据版本戳，不一致则候选栏提示“打开 MyTrime 完成部署”；单 session；每次最多取 100 个候选；`didReceiveMemoryWarning` 中**不**重建引擎。
 - 插件【R#4】：`BUILD_MERGED_PLUGINS` 时 CMake 生成 `RIME_EXTRA_MODULES`，默认模块列表已含 lua/octagram/predict，故 `RimeTraits.modules` 保持 NULL（与 Android `rime_jni.cc` 一致），仅调用 `rime_require_module_*` 防止静态链接时被裁剪；测试断言 `find_module("lua"/"octagram"/"predict")` 非空，且 `rime.lua` 日期过滤器生效。

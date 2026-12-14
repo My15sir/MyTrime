@@ -19,6 +19,8 @@ configFiles:
 packages:
   MyTrimeCore:
     path: Packages/MyTrimeCore
+  RimeBridge:
+    path: Packages/RimeBridge
 
 settings:
   base:
@@ -43,6 +45,8 @@ targets:
     dependencies:
       - package: MyTrimeCore
         product: MyTrimeCore
+      - package: RimeBridge
+        product: RimeBridge
       - target: MyTrimeKeyboard
         embed: true
     info:
@@ -72,6 +76,38 @@ targets:
         CODE_SIGNING_ALLOWED: "NO"
         CODE_SIGN_IDENTITY: ""
         GENERATE_INFOPLIST_FILE: "NO"
+        # “复制 Rime 共享数据”脚本需读取仓库内 ../app/src/main/assets/shared 整个目录，
+        # 脚本沙箱对“目录型输入”的放行行为不稳定，主 App target 关闭沙箱（脚本为仓库内可信脚本）。
+        ENABLE_USER_SCRIPT_SANDBOXING: "NO"
+    postBuildScripts:
+      # 共享数据（app/src/main/assets/shared，38MB）不进仓库副本，也不用
+      # folder reference：Xcode 会把目录按真实名字 `shared` 拷进 bundle，
+      # XcodeGen 无法重命名目录；而且 `../app/...` 形式的 folder reference
+      # 在本机验证的 XcodeGen 上直接段错误（Signal 11: Bad pointer
+      # dereference），不可用。
+      # 因此统一用脚本 rsync 到 bundle 内的 RimeShared/，Swift 侧用
+      # `Bundle.main.url(forResource: "RimeShared", withExtension: nil)` 取路径。
+      #
+      # 必须在 postBuildScripts（资源阶段之后）执行：rsync 只写自己的子目录，
+      # 且 --delete 的作用域被限制在 RimeShared/ 内，不会碰到其他资源。
+      # 脚本沙箱（ENABLE_USER_SCRIPT_SANDBOXING=YES）要求声明输入/输出。
+      - name: 复制 Rime 共享数据到 RimeShared
+        basedOnDependencyAnalysis: false
+        inputFiles:
+          - $(SRCROOT)/../app/src/main/assets/shared
+        outputFiles:
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/RimeShared
+        script: |
+          set -euo pipefail
+          SRC="${SRCROOT}/../app/src/main/assets/shared"
+          DST="${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/RimeShared"
+          if [ ! -d "$SRC" ]; then
+            echo "error: 共享数据目录不存在：$SRC" >&2
+            exit 1
+          fi
+          mkdir -p "$DST"
+          rsync -a --delete "$SRC/" "$DST/"
+          echo "RimeShared: $(du -sh "$DST" | cut -f1) ($(find "$DST" -type f | wc -l | tr -d ' ') 个文件)"
 
   MyTrimeKeyboard:
     type: app-extension
@@ -80,6 +116,8 @@ targets:
     sources:
       - path: MyTrimeKeyboard
     dependencies:
+      # 本阶段扩展**不**链接 RimeBridge（P3 才接入）：避免扩展体积与内存
+      # 提前膨胀，也避免扩展进程内提前 setup（setup 进程内只能一次）。
       - package: MyTrimeCore
         product: MyTrimeCore
     info:

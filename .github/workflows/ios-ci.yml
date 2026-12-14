@@ -8,10 +8,14 @@ on:
   push:
     paths:
       - 'ios/**'
+      # 主 App 的共享数据直接取自 Android 仓库的 assets/shared（不复制），
+      # 它变了就必须重跑 iOS CI（RimeShared 指纹、部署产物都会变）。
+      - 'app/src/main/assets/shared/**'
       - '.github/workflows/ios-ci.yml'
   pull_request:
     paths:
       - 'ios/**'
+      - 'app/src/main/assets/shared/**'
       - '.github/workflows/ios-ci.yml'
   workflow_dispatch:
 
@@ -151,6 +155,10 @@ jobs:
           echo "udid=${udid}" >> "$GITHUB_OUTPUT"
 
       - name: 运行 RimeBridge 测试
+        # RimeEngineTests（引擎/候选/lua 过滤器）与 RimeDeployerTests（部署 +
+        # 版本戳 + 中断重试）在同一个 test target 里，同一条命令一起跑。
+        # 两边共用 TestEnvironment 的同一个 user_data_dir（setup 进程内只生效一次）。
+        # 首次全量部署 38MB 数据，模拟器上单次约 1 分钟；deployer 用例最多跑 3 次。
         working-directory: ios/Packages/RimeBridge
         env:
           TEST_RUNNER_RIME_SHARED_DIR: ${{ github.workspace }}/app/src/main/assets/shared
@@ -162,6 +170,7 @@ jobs:
             -destination "platform=iOS Simulator,id=${{ steps.simulator.outputs.udid }}" \
             -derivedDataPath build \
             -resultBundlePath build/RimeBridge.xcresult \
+            -parallel-testing-enabled NO \
             CODE_SIGNING_ALLOWED=NO
 
       - name: 上传测试结果
@@ -199,8 +208,8 @@ jobs:
         working-directory: ios
         run: xcodegen generate
 
-      # 本阶段 App 尚未链接 RimeBridge，CRime.xcframework 只是随仓库就位，
-      # 供后续 P2 的键盘扩展直接引用。
+      # App 现在链接 RimeBridge（静态 librime）与 MyTrimeCore，CRime.xcframework
+      # 必须已就位（上一步从 librime job 下载）。
       - name: 构建（模拟器，无签名）
         working-directory: ios
         run: |
@@ -212,6 +221,43 @@ jobs:
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             build
+
+      - name: 读回 App bundle 内的共享数据
+        # 真实读回，不依赖构建日志：RimeShared 由 postBuildScripts 的 rsync 落盘，
+        # 一旦脚本没跑/路径写错，这里必须失败。
+        working-directory: ios/build/Build/Products/Debug-iphonesimulator
+        run: |
+          set -euo pipefail
+          app="MyTrime.app"
+          if [ ! -d "$app" ]; then
+            echo "error: 找不到 $app" >&2
+            ls -la >&2
+            exit 1
+          fi
+          for path in \
+            "RimeShared/default.yaml" \
+            "RimeShared/PY_c.dict.yaml" \
+            "RimeShared/rime.lua" \
+            "RimeShared/opencc/emoji.json"; do
+            if [ ! -f "$app/$path" ]; then
+              echo "error: 缺少 $app/$path" >&2
+              ls -la "$app" >&2
+              exit 1
+            fi
+            printf 'OK   %-32s %s 字节\n' "$path" "$(stat -f%z "$app/$path")"
+          done
+          # 方案清单必须与共享数据一致
+          grep -q 'double_pinyin_flypy' "$app/RimeShared/default.yaml"
+          # 不允许出现按目录名落盘的 shared/（folder reference 的旧方案）
+          if [ -e "$app/shared" ]; then
+            echo "error: bundle 内出现多余的 shared/ 目录" >&2
+            exit 1
+          fi
+          test -x "$app/MyTrime"
+          test -d "$app/PlugIns/MyTrimeKeyboard.appex"
+          echo "--- 体积"
+          du -sh "$app" "$app/RimeShared"
+          echo "--- RimeShared 文件数: $(find "$app/RimeShared" -type f | wc -l | tr -d ' ')"
 
       - name: 打包 .app
         working-directory: ios/build/Build/Products/Debug-iphonesimulator

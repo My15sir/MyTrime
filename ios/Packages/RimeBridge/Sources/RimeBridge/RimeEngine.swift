@@ -98,6 +98,17 @@ public final class RimeEngine {
     private let api: UnsafeMutablePointer<RimeApi>
     private let queue: DispatchQueue
 
+    /// `setup()` 实际生效的 `user_data_dir`。
+    ///
+    /// `setup()` 进程内只生效一次，因此部署方（``RimeDeployer``）必须确认
+    /// 生效的目录就是自己的 staging 目录，否则部署产物会落到别处。
+    /// 只能在 `queue` 之外读取（内部走 `queue.sync`）。
+    public var configuredUserDataDir: String? {
+        queue.sync { _configuredUserDataDir }
+    }
+
+    private var _configuredUserDataDir: String?
+
     /// librime 版本串，例如 "1.18.0"。
     public let librimeVersion: String
 
@@ -162,6 +173,7 @@ public final class RimeEngine {
             api.pointee.setup?(&traits)
             api.pointee.initialize?(&traits)
 
+            _configuredUserDataDir = userDataDir
             RimeEngine.didSetup = true
         }
     }
