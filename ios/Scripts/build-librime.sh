@@ -37,9 +37,14 @@ JOBS="${JOBS:-$(sysctl -n hw.ncpu 2>/dev/null || echo 4)}"
 log() { printf '\n==> %s\n' "$*"; }
 die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 
+# 注意：不能写成 `nm ... | grep -q`。在 set -o pipefail 下 grep -q 命中即退出，
+# nm 随后写管道收到 SIGPIPE（退出码 141），整条管道判为失败——符号越是存在越会
+# 被误报为缺失。这里先把 nm 输出落盘，再对文件 grep。
+NM_CACHE=""
+
 require_symbol_c() {
   local lib="$1" sym="$2"
-  if ! nm -g "${lib}" 2>/dev/null | grep -Eq "^[0-9a-fA-F]+ T _${sym}\$"; then
+  if ! grep -Eq "^[0-9a-fA-F]+ T _${sym}\$" "${NM_CACHE}"; then
     printf 'ERROR: %s 缺少 C 符号 %s\n' "$(basename "${lib}")" "${sym}" >&2
     return 1
   fi
@@ -49,7 +54,7 @@ require_symbol_cxx() {
   local lib="$1" sym="$2"
   # 必须是已定义符号（T/t/W），避免把 rime_ios_modules.cc 里的未定义引用（U）
   # 误判为插件已链入。
-  if ! nm -g "${lib}" 2>/dev/null | grep -Eq "^[0-9a-fA-F]+ [TtWw] .*${sym}"; then
+  if ! grep -Eq "^[0-9a-fA-F]+ [TtWw] .*${sym}" "${NM_CACHE}"; then
     printf 'ERROR: %s 缺少符号 %s（C++ 链接，按子串匹配）\n' "$(basename "${lib}")" "${sym}" >&2
     return 1
   fi
@@ -58,6 +63,9 @@ require_symbol_cxx() {
 check_symbols() {
   local lib="$1"
   local failed=0
+  NM_CACHE="${lib}.nm.txt"
+  nm -g "${lib}" > "${NM_CACHE}" 2>/dev/null || die "nm 读取失败：${lib}"
+  printf '    nm 导出符号行数：%s\n' "$(wc -l < "${NM_CACHE}" | tr -d ' ')"
   # extern "C" 导出的入口（Mach-O 符号带下划线前缀）
   require_symbol_c "${lib}" rime_get_api || failed=1
   require_symbol_c "${lib}" mytrime_rime_require_modules || failed=1
