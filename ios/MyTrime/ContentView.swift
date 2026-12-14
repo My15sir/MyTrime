@@ -7,6 +7,7 @@ import SwiftUI
 import UIKit
 
 /// 主界面：启用说明 + 部署状态 + 输入方案选择。
+@MainActor
 struct ContentView: View {
     @Environment(\.openURL) private var openURL
     @StateObject private var model: DeploymentViewModel

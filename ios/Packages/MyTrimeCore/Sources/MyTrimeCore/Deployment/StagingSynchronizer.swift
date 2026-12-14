@@ -180,10 +180,11 @@ public struct StagingSynchronizer {
             .appendingPathComponent(url.lastPathComponent + ".tmp")
         do {
             try data.write(to: temporary, options: .atomic)
-            if fileManager.fileExists(atPath: url.path) {
-                _ = try fileManager.replaceItemAt(url, withItemAt: temporary)
-            } else {
-                try fileManager.moveItem(at: temporary, to: url)
+            // rename(2) 在同一文件系统内原子替换已存在的目标；不用
+            // FileManager.replaceItemAt：swift-corelibs-foundation 6.1 在 Linux 上
+            // 替换已存在文件时会报 ENOENT（CI 实测）。
+            if rename(temporary.path, url.path) != 0 {
+                throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
             }
         } catch {
             try? fileManager.removeItem(at: temporary)
