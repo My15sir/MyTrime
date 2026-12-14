@@ -12,8 +12,11 @@ struct ContentView: View {
     @Environment(\.openURL) private var openURL
     @StateObject private var model: DeploymentViewModel
 
-    init(model: DeploymentViewModel = DeploymentViewModel()) {
-        _model = StateObject(wrappedValue: model)
+    /// 不用 `= DeploymentViewModel()` 默认参数：项目为 Swift 5 语言模式，
+    /// 默认参数表达式总在 nonisolated 上下文求值，调用 `@MainActor` 初始化器
+    /// 会编译失败；改为在（`@MainActor` 的）init 体内构造。
+    init(model: DeploymentViewModel? = nil) {
+        _model = StateObject(wrappedValue: model ?? DeploymentViewModel())
     }
 
     var body: some View {
