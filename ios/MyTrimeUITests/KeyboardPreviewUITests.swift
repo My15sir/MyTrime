@@ -11,6 +11,8 @@ import XCTest
 /// 因此这里验证的正是扩展里那份输入链路。
 ///
 /// 前提：模拟器已部署（`deploy.status` 变成“已就绪”），最长等 600s。
+/// XCUIApplication / XCUIElement 在 Xcode 16+ 是 `@MainActor`：测试方法与辅助
+/// 函数显式标 `@MainActor`（与 Xcode 模板一致），`setUpWithError` 保持非隔离。
 final class KeyboardPreviewUITests: XCTestCase {
 
     private static let deploymentTimeout: TimeInterval = 600
@@ -22,6 +24,7 @@ final class KeyboardPreviewUITests: XCTestCase {
     // MARK: - 用例
 
     /// 中文：点 n-i-h-a-o → 出现候选 → 空格上屏“你好”。
+    @MainActor
     func testTypeNihaoProducesNihao() throws {
         let app = launchApp()
         waitForDeployment(app)
@@ -53,6 +56,7 @@ final class KeyboardPreviewUITests: XCTestCase {
     }
 
     /// 英文（Shift 一次性大写）与数字布局。
+    @MainActor
     func testEnglishAndNumberLayouts() throws {
         let app = launchApp()
         waitForDeployment(app)
@@ -78,6 +82,7 @@ final class KeyboardPreviewUITests: XCTestCase {
 
     // MARK: - 辅助
 
+    @MainActor
     private func launchApp() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments += ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
@@ -86,6 +91,7 @@ final class KeyboardPreviewUITests: XCTestCase {
     }
 
     /// 等部署就绪：`deploy.status` 的 label 含“已就绪”。
+    @MainActor
     private func waitForDeployment(_ app: XCUIApplication) {
         let status = app.staticTexts["deploy.status"]
         XCTAssertTrue(status.waitForExistence(timeout: 60), "主页找不到部署状态行")
@@ -98,6 +104,7 @@ final class KeyboardPreviewUITests: XCTestCase {
                        "部署未在 \(Int(Self.deploymentTimeout))s 内就绪，当前状态：\(status.label)")
     }
 
+    @MainActor
     private func openKeyboardPreview(_ app: XCUIApplication) {
         let entry = element(app, "nav.keyboardPreview")
         XCTAssertTrue(entry.waitForExistence(timeout: 30), "主页找不到“键盘预览”入口")
@@ -110,10 +117,12 @@ final class KeyboardPreviewUITests: XCTestCase {
     ///
     /// 用 `firstMatch`：SwiftUI / UIKit 都可能让容器和子视图同时带上同一个标识符，
     /// 直接下标取元素遇到多个匹配时 `tap()` 会报“Multiple matching elements”。
+    @MainActor
     private func element(_ app: XCUIApplication, _ identifier: String) -> XCUIElement {
         app.descendants(matching: .any).matching(identifier: identifier).firstMatch
     }
 
+    @MainActor
     private func tapKey(_ app: XCUIApplication, _ identifier: String) {
         let key = element(app, identifier)
         XCTAssertTrue(key.waitForExistence(timeout: 15),
@@ -121,6 +130,7 @@ final class KeyboardPreviewUITests: XCTestCase {
         key.tap()
     }
 
+    @MainActor
     private func textFieldValue(_ app: XCUIApplication) -> String {
         let field = app.textFields["preview.textField"]
         if let value = field.value as? String {
@@ -129,6 +139,7 @@ final class KeyboardPreviewUITests: XCTestCase {
         return ""
     }
 
+    @MainActor
     private func attachScreenshot(_ app: XCUIApplication, name: String) {
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = name

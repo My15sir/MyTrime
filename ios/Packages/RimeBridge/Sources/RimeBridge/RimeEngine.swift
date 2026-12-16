@@ -92,6 +92,8 @@ public final class RimeEngine {
 
     private static let setupLock = NSLock()
     private static var didSetup = false
+    /// `setup()` 实际生效的 `user_data_dir`（进程级，与 `didSetup` 同锁保护）。
+    private static var setupUserDataDir: String?
 
     // MARK: 实例状态
 
@@ -102,12 +104,13 @@ public final class RimeEngine {
     ///
     /// `setup()` 进程内只生效一次，因此部署方（``RimeDeployer``）必须确认
     /// 生效的目录就是自己的 staging 目录，否则部署产物会落到别处。
-    /// 只能在 `queue` 之外读取（内部走 `queue.sync`）。
+    /// librime 的 setup 是**进程级**的，所以这里返回进程级状态：任何实例
+    /// （包括 setup 被跳过的后建实例）读到的都是真正生效的目录；未 setup 为 nil。
     public var configuredUserDataDir: String? {
-        queue.sync { _configuredUserDataDir }
+        RimeEngine.setupLock.lock()
+        defer { RimeEngine.setupLock.unlock() }
+        return RimeEngine.setupUserDataDir
     }
-
-    private var _configuredUserDataDir: String?
 
     /// librime 版本串，例如 "1.18.0"。
     public let librimeVersion: String
@@ -173,7 +176,7 @@ public final class RimeEngine {
             api.pointee.setup?(&traits)
             api.pointee.initialize?(&traits)
 
-            _configuredUserDataDir = userDataDir
+            RimeEngine.setupUserDataDir = userDataDir
             RimeEngine.didSetup = true
         }
     }
