@@ -241,6 +241,7 @@ jobs:
         # 用例内部等 `deploy.status` 变成“已就绪”，最长 600s。
         run: |
           set -o pipefail
+          mkdir -p build
           rm -rf build/MyTrimeUITests.xcresult
           xcodebuild test \
             -project MyTrime.xcodeproj \

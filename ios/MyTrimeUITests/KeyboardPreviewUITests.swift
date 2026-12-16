@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 MyTrime contributors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import UIKit
 import XCTest
 
 /// 键盘预览页的端到端 UI 测试。
@@ -46,16 +47,34 @@ final class KeyboardPreviewUITests: XCTestCase {
         XCTAssertTrue(value.contains("你好"), "空格应上屏“你好”，实际文本：\(value)")
         attachScreenshot(app, name: "03-nihao-committed")
 
-        // 深色模式截图（XCUIDevice.appearance 只有 iOS 17+ 可用）。
-        if #available(iOS 17.0, *) {
-            XCUIDevice.shared.appearance = .dark
-            Thread.sleep(forTimeInterval: 2)
-            attachScreenshot(app, name: "04-preview-dark")
-            XCUIDevice.shared.appearance = .light
-        }
+        // 浅色模式读回：页面空白区应接近白色（与深色用例互为对照）。
+        let light = try XCTUnwrap(luminance(of: app.screenshot(), x: 0.5, y: 0.5))
+        XCTAssertGreaterThan(light, 0.8, "浅色模式下页面背景应为浅色，亮度 \(light)")
     }
 
     /// 英文（Shift 一次性大写）与数字布局。
+    /// 深色模式：启动参数强制深色，输入 nihao 后截图，并对像素做亮度断言。
+    @MainActor
+    func testDarkModeRendersDarkPalette() throws {
+        let app = launchApp(extraArguments: ["-MyTrimeUITestDarkMode"])
+        waitForDeployment(app)
+        openKeyboardPreview(app)
+
+        for identifier in ["key.n", "key.i", "key.h", "key.a", "key.o"] {
+            tapKey(app, identifier)
+        }
+        XCTAssertTrue(element(app, "candidate.0").waitForExistence(timeout: 15))
+
+        let screenshot = app.screenshot()
+        let attachment = XCTAttachment(screenshot: screenshot)
+        attachment.name = "04-preview-dark"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+
+        let page = try XCTUnwrap(luminance(of: screenshot, x: 0.5, y: 0.5))
+        XCTAssertLessThan(page, 0.2, "深色模式下页面背景应为深色，亮度 \(page)")
+    }
+
     @MainActor
     func testEnglishAndNumberLayouts() throws {
         let app = launchApp()
@@ -83,9 +102,10 @@ final class KeyboardPreviewUITests: XCTestCase {
     // MARK: - 辅助
 
     @MainActor
-    private func launchApp() -> XCUIApplication {
+    private func launchApp(extraArguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments += ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
+        app.launchArguments += extraArguments
         app.launch()
         return app
     }
@@ -137,6 +157,29 @@ final class KeyboardPreviewUITests: XCTestCase {
             return value
         }
         return ""
+    }
+
+    /// 截图上相对坐标 (x, y)（左上为原点，0…1）处像素的亮度（0 黑 … 1 白）。
+    @MainActor
+    private func luminance(of screenshot: XCUIScreenshot, x: CGFloat, y: CGFloat) -> CGFloat? {
+        guard let image = screenshot.image.cgImage else { return nil }
+        let px = min(image.width - 1, max(0, Int(CGFloat(image.width) * x)))
+        let py = min(image.height - 1, max(0, Int(CGFloat(image.height) * y)))
+        var pixel = [UInt8](repeating: 0, count: 4)
+        let drawn: Bool = pixel.withUnsafeMutableBytes { buffer in
+            guard let context = CGContext(data: buffer.baseAddress, width: 1, height: 1,
+                                          bitsPerComponent: 8, bytesPerRow: 4,
+                                          space: CGColorSpaceCreateDeviceRGB(),
+                                          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+            else { return false }
+            // CoreGraphics 原点在左下：平移整张图，让目标像素落在 (0, 0)。
+            context.draw(image, in: CGRect(x: -px, y: py - image.height + 1,
+                                           width: image.width, height: image.height))
+            return true
+        }
+        guard drawn else { return nil }
+        let r = CGFloat(pixel[0]), g = CGFloat(pixel[1]), b = CGFloat(pixel[2])
+        return (0.299 * r + 0.587 * g + 0.114 * b) / 255
     }
 
     @MainActor
