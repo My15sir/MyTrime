@@ -21,6 +21,8 @@ packages:
     path: Packages/MyTrimeCore
   RimeBridge:
     path: Packages/RimeBridge
+  KeyboardUI:
+    path: Packages/KeyboardUI
 
 settings:
   base:
@@ -42,11 +44,16 @@ targets:
     deploymentTarget: "16.0"
     sources:
       - path: MyTrime
+      # 配色 JSON 与扩展共用同一份文件（仓库里只有一份，两边各自打包一份）：
+      # 主 App 的“键盘预览”也要按同一套配色渲染。
+      - path: MyTrimeKeyboard/Resources/color_schemes.json
     dependencies:
       - package: MyTrimeCore
         product: MyTrimeCore
       - package: RimeBridge
         product: RimeBridge
+      - package: KeyboardUI
+        product: KeyboardUI
       - target: MyTrimeKeyboard
         embed: true
     info:
@@ -116,10 +123,14 @@ targets:
     sources:
       - path: MyTrimeKeyboard
     dependencies:
-      # 本阶段扩展**不**链接 RimeBridge（P3 才接入）：避免扩展体积与内存
-      # 提前膨胀，也避免扩展进程内提前 setup（setup 进程内只能一次）。
+      # P3 起扩展接入 librime：但只在扩展里做 setup + 建会话，
+      # 绝不调用 maintenance / deploy（内存上限 48–77MB）。
       - package: MyTrimeCore
         product: MyTrimeCore
+      - package: RimeBridge
+        product: RimeBridge
+      - package: KeyboardUI
+        product: KeyboardUI
     info:
       path: MyTrimeKeyboard/Info.plist
       properties:
@@ -148,6 +159,21 @@ targets:
         APPLICATION_EXTENSION_API_ONLY: "YES"
         SKIP_INSTALL: "YES"
 
+  MyTrimeUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: MyTrimeUITests
+    dependencies:
+      - target: MyTrime
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(MYTRIME_APP_BUNDLE_ID).uitests
+        GENERATE_INFOPLIST_FILE: "YES"
+        # UI 测试不链接 librime，也不需要 App Group
+        TEST_TARGET_NAME: MyTrime
+
 schemes:
   MyTrime:
     build:
@@ -157,6 +183,8 @@ schemes:
       config: Debug
     test:
       config: Debug
+      targets:
+        - MyTrimeUITests
     profile:
       config: Release
     analyze:

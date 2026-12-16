@@ -1,0 +1,582 @@
+{
+  "schemaVersion": 1,
+  "generatedFrom": "app/src/main/assets/shared/mytrime.trime.yaml",
+  "generator": "ios/Scripts/gen-color-schemes.py",
+  "fallbackColors": {
+    "candidate_text_color": "text_color"
+  },
+  "schemes": [
+    {
+      "id": "android",
+      "name": "安卓／Android",
+      "colors": {
+        "back_color": 4280054681,
+        "candidate_text_color": 4294967295,
+        "comment_text_color": 4294967295,
+        "hilited_candidate_back_color": 4289250384,
+        "hilited_candidate_text_color": 4294967295,
+        "text_color": 4294967295
+      }
+    },
+    {
+      "id": "aqua",
+      "name": "碧水／Aqua",
+      "colors": {
+        "back_color": 4293848812,
+        "hilited_candidate_back_color": 4278860538,
+        "hilited_candidate_text_color": 4294967295,
+        "text_color": 4278190080
+      }
+    },
+    {
+      "id": "azure",
+      "name": "青天／Azure",
+      "colors": {
+        "back_color": 4278275723,
+        "candidate_text_color": 4293851391,
+        "comment_text_color": 4284782278,
+        "hilited_candidate_back_color": 4278279849,
+        "hilited_candidate_text_color": 4294966911,
+        "text_color": 4291487999
+      }
+    },
+    {
+      "id": "brasil",
+      "name": "笆悉／Brasil",
+      "colors": {
+        "back_color": 4279341909,
+        "candidate_text_color": 4294967295,
+        "comment_text_color": 4294967295,
+        "hilited_candidate_back_color": 4294428438,
+        "hilited_candidate_text_color": 4294967295,
+        "text_color": 4294967295
+      }
+    },
+    {
+      "id": "brisk",
+      "name": "輕盈／Brisk",
+      "colors": {
+        "back_color": 4294967295,
+        "candidate_text_color": 4283914071,
+        "hilited_candidate_back_color": 4294967295,
+        "hilited_candidate_text_color": 4292622370,
+        "text_color": 4292622370
+      }
+    },
+    {
+      "id": "cool_breeze",
+      "name": "清風／Cool Breeze",
+      "colors": {
+        "back_color": 4294704127,
+        "candidate_text_color": 4278227200,
+        "hilited_candidate_back_color": 4289517311,
+        "hilited_candidate_text_color": 4281991279,
+        "text_color": 4294901760
+      }
+    },
+    {
+      "id": "dark_temple",
+      "name": "暗堂／Dark Temple",
+      "colors": {
+        "back_color": 4280427042,
+        "candidate_text_color": 4293321688,
+        "comment_text_color": 4294929504,
+        "hilited_candidate_back_color": 4281545523,
+        "hilited_candidate_text_color": 4292540050,
+        "text_color": 4292540050
+      }
+    },
+    {
+      "id": "default",
+      "name": "默认.同文风优化版",
+      "colors": {
+        "back_color": 4294967295,
+        "candidate_text_color": 4278190080,
+        "comment_text_color": 4291414734,
+        "hilited_candidate_back_color": 0,
+        "hilited_candidate_text_color": 4278222279,
+        "hilited_key_back_color": 4291414734,
+        "key_back_color": 4294967295,
+        "key_symbol_color": 4285496195,
+        "key_text_color": 4278190080,
+        "keyboard_back_color": 4293256939,
+        "off_key_back_color": 4289508034,
+        "off_key_text_color": 4278190080,
+        "on_key_back_color": 4278342273,
+        "on_key_text_color": 4294967295,
+        "text_color": 4278233222
+      }
+    },
+    {
+      "id": "doraemon",
+      "name": "銅鑼衛門／Doraemon",
+      "colors": {
+        "back_color": 4294967295,
+        "candidate_text_color": 4278231016,
+        "comment_text_color": 4278231016,
+        "hilited_candidate_back_color": 4278231016,
+        "hilited_candidate_text_color": 4294967295,
+        "text_color": 4293197842
+      }
+    },
+    {
+      "id": "dota_2",
+      "name": "DOTA 2",
+      "colors": {
+        "back_color": 4279242514,
+        "candidate_text_color": 4287591772,
+        "comment_text_color": 4287591772,
+        "hilited_candidate_back_color": 4292690200,
+        "hilited_candidate_text_color": 4294967295,
+        "text_color": 4294967295
+      }
+    },
+    {
+      "id": "espagna",
+      "name": "埃斯巴尼亞／España",
+      "colors": {
+        "back_color": 4290972963,
+        "candidate_text_color": 4294967295,
+        "comment_text_color": 4294967295,
+        "hilited_candidate_back_color": 4294423852,
+        "hilited_candidate_text_color": 4294967295,
+        "text_color": 4294967295
+      }
+    },
+    {
+      "id": "feng01",
+      "name": "奈々",
+      "colors": {
+        "back_color": 4294503889,
+        "candidate_text_color": 4288971876,
+        "comment_text_color": 4294967295,
+        "hilited_candidate_back_color": 4294239938,
+        "hilited_candidate_text_color": 4290407781,
+        "off_key_text_color": 4290407781,
+        "text_color": 4288971876
+      }
+    },
+    {
+      "id": "feng02",
+      "name": "独立日",
+      "colors": {
+        "back_color": 4283662226,
+        "candidate_text_color": 4294638335,
+        "comment_text_color": 4294967295,
+        "hilited_candidate_back_color": 4288059030,
+        "hilited_candidate_text_color": 4294966010,
+        "text_color": 4294966010
+      }
+    },
+    {
+      "id": "feng03",
+      "name": "一叶清荷",
+      "colors": {
+        "back_color": 4284061778,
+        "candidate_text_color": 4294967295,
+        "comment_text_color": 4288059030,
+        "hilited_candidate_back_color": 4284061778,
+        "hilited_candidate_text_color": 4294288715,
+        "key_back_color": 4294967295,
+        "key_text_color": 4284061778,
+        "off_key_text_color": 4294288715,
+        "text_color": 4285177938
+      }
+    },
+    {
+      "id": "feng04",
+      "name": "往事回忆",
+      "colors": {
+        "back_color": 4286092970,
+        "candidate_text_color": 4294967295,
+        "comment_text_color": 4288059030,
+        "hilited_candidate_back_color": 4286092970,
+        "hilited_candidate_text_color": 4294967168,
+        "key_back_color": 4283599271,
+        "text_color": 4294967295
+      }
+    },
+    {
+      "id": "feng05",
+      "name": "黄黑",
+      "colors": {
+        "back_color": 4278190080,
+        "candidate_text_color": 4294967295,
+        "comment_text_color": 4294967295,
+        "hilited_candidate_back_color": 4278190080,
+        "hilited_candidate_text_color": 4294900045,
+        "key_back_color": 4294900045,
+        "key_symbol_color": 4278190080,
+        "key_text_color": 4278190080,
+        "text_color": 4278190080
+      }
+    },
+    {
+      "id": "feng06",
+      "name": "花香流转",
+      "colors": {
+        "back_color": 4286094464,
+        "candidate_text_color": 4294967228,
+        "comment_text_color": 4294967228,
+        "hilited_candidate_back_color": 4286094464,
+        "hilited_candidate_text_color": 4294872867,
+        "key_back_color": 4281758322,
+        "text_color": 4294967295
+      }
+    },
+    {
+      "id": "feng07",
+      "name": "巴黎遗梦",
+      "colors": {
+        "back_color": 4292518218,
+        "candidate_text_color": 4294304180,
+        "comment_text_color": 4286743170,
+        "hilited_candidate_back_color": 4292518218,
+        "hilited_candidate_text_color": 4281210631,
+        "key_back_color": 4281210631,
+        "off_key_text_color": 4292385862,
+        "text_color": 4294967295
+      }
+    },
+    {
+      "id": "flypy",
+      "name": "小鶴飛揚／flypy",
+      "colors": {
+        "back_color": 4294967295,
+        "candidate_text_color": 4278223103,
+        "comment_text_color": 4278223103,
+        "hilited_candidate_back_color": 4294967295,
+        "hilited_candidate_text_color": 4289724416,
+        "text_color": 4278190080
+      }
+    },
+    {
+      "id": "gholabok",
+      "name": "胡蘿菔／Gholabok",
+      "colors": {
+        "back_color": 4293409065,
+        "candidate_text_color": 4294967295,
+        "comment_text_color": 4294967295,
+        "hilited_candidate_back_color": 4293750077,
+        "hilited_candidate_text_color": 4294967295,
+        "text_color": 4294967295
+      }
+    },
+    {
+      "id": "google",
+      "name": "谷歌／Google",
+      "colors": {
+        "back_color": 4294967295,
+        "candidate_text_color": 4278190080,
+        "hilited_candidate_back_color": 4281955790,
+        "hilited_candidate_text_color": 4294967295,
+        "text_color": 4284900966
+      }
+    },
+    {
+      "id": "google_plus",
+      "name": "Google+",
+      "colors": {
+        "back_color": 4294967295,
+        "candidate_text_color": 4292692793,
+        "comment_text_color": 4291348938,
+        "hilited_candidate_back_color": 4292692793,
+        "hilited_candidate_text_color": 4294967295,
+        "text_color": 4291348938
+      }
+    },
+    {
+      "id": "hong",
+      "name": "黑橙／hong",
+      "colors": {
+        "back_color": 4281677368,
+        "candidate_text_color": 4294967295,
+        "hilited_candidate_back_color": 811156017,
+        "hilited_candidate_text_color": 4294967295,
+        "key_back_color": 4279506455,
+        "off_key_text_color": 4292335575,
+        "text_color": 4291660882
+      }
+    },
+    {
+      "id": "ink",
+      "name": "墨池／Ink",
+      "colors": {
+        "back_color": 4294967295,
+        "hilited_candidate_back_color": 4278190080,
+        "hilited_candidate_text_color": 4294967295,
+        "text_color": 4278190080
+      }
+    },
+    {
+      "id": "kuma_shuzboz",
+      "name": "熊出沒／Kuma Shuzboz",
+      "colors": {
+        "back_color": 4294489645,
+        "candidate_text_color": 4294967295,
+        "comment_text_color": 4294967295,
+        "hilited_candidate_back_color": 4278190080,
+        "hilited_candidate_text_color": 4294967295,
+        "text_color": 4278190080
+      }
+    },
+    {
+      "id": "kuon",
+      "name": "琨／Kuon",
+      "colors": {
+        "back_color": 4282299248,
+        "candidate_text_color": 4294967295,
+        "comment_text_color": 4294967295,
+        "hilited_candidate_back_color": 4294967295,
+        "hilited_candidate_text_color": 4282299248,
+        "text_color": 4294967295
+      }
+    },
+    {
+      "id": "lost_temple",
+      "name": "孤寺／Lost Temple",
+      "colors": {
+        "back_color": 4282664004,
+        "hilited_candidate_back_color": 4291487362,
+        "hilited_candidate_text_color": 4278190080,
+        "text_color": 4294374376
+      }
+    },
+    {
+      "id": "luna",
+      "name": "明月／Luna",
+      "colors": {
+        "back_color": 4294967295,
+        "hilited_candidate_back_color": 4278190080,
+        "hilited_candidate_text_color": 4294967295,
+        "text_color": 4278190080
+      }
+    },
+    {
+      "id": "macau",
+      "name": "澳門／Macau",
+      "colors": {
+        "back_color": 4278231937,
+        "candidate_text_color": 4294967295,
+        "comment_text_color": 4294967295,
+        "hilited_candidate_back_color": 4294967295,
+        "hilited_candidate_text_color": 4294957312,
+        "text_color": 4294957312
+      }
+    },
+    {
+      "id": "modern_warfare",
+      "name": "現代戰爭／Modern Warfare",
+      "colors": {
+        "back_color": 4279048970,
+        "candidate_text_color": 4292673195,
+        "comment_text_color": 4294704636,
+        "hilited_candidate_back_color": 4284706663,
+        "hilited_candidate_text_color": 4292673195,
+        "text_color": 4285578260
+      }
+    },
+    {
+      "id": "nba",
+      "name": "NBA",
+      "colors": {
+        "back_color": 4278217399,
+        "candidate_text_color": 4294967295,
+        "comment_text_color": 4294967295,
+        "hilited_candidate_back_color": 4292288084,
+        "hilited_candidate_text_color": 4294967295,
+        "text_color": 4294967295
+      }
+    },
+    {
+      "id": "ps4",
+      "name": "遊驛四／PS4",
+      "colors": {
+        "back_color": 4278190080,
+        "candidate_text_color": 4294967295,
+        "comment_text_color": 4294967295,
+        "hilited_candidate_back_color": 4278231016,
+        "hilited_candidate_text_color": 4294967295,
+        "text_color": 4294967295
+      }
+    },
+    {
+      "id": "skype",
+      "name": "斯蓋普／Skype",
+      "colors": {
+        "back_color": 4278234607,
+        "candidate_text_color": 4294967295,
+        "comment_text_color": 4294967295,
+        "hilited_candidate_back_color": 4294967295,
+        "hilited_candidate_text_color": 4278234607,
+        "text_color": 4294967295
+      }
+    },
+    {
+      "id": "smurfs",
+      "name": "藍精靈／Smurfs",
+      "colors": {
+        "back_color": 4279728319,
+        "candidate_text_color": 4294375158,
+        "comment_text_color": 4294375158,
+        "hilited_candidate_back_color": 4285381851,
+        "hilited_candidate_text_color": 4294375158,
+        "text_color": 4294967295
+      }
+    },
+    {
+      "id": "so_young",
+      "name": "致青春／So Young",
+      "colors": {
+        "back_color": 4294833891,
+        "candidate_text_color": 4284840835,
+        "comment_text_color": 4280716242,
+        "hilited_candidate_back_color": 4280983960,
+        "hilited_candidate_text_color": 4293847253,
+        "text_color": 4292032130
+      }
+    },
+    {
+      "id": "solarized_rock",
+      "name": "曬經石／Solarized Rock",
+      "colors": {
+        "back_color": 4278201142,
+        "candidate_text_color": 4286813334,
+        "hilited_candidate_back_color": 4292032130,
+        "hilited_candidate_text_color": 4294967295,
+        "text_color": 4286945536
+      }
+    },
+    {
+      "id": "starcraft",
+      "name": "星際我爭霸／StarCraft",
+      "colors": {
+        "back_color": 4278190080,
+        "candidate_text_color": 4283808560,
+        "hilited_candidate_back_color": 4278190080,
+        "hilited_candidate_text_color": 4289265504,
+        "text_color": 4287146700
+      }
+    },
+    {
+      "id": "starcraft_ii",
+      "name": "星際爭霸Ⅱ／StarCraft Ⅱ",
+      "colors": {
+        "back_color": 4278851881,
+        "candidate_text_color": 4294967295,
+        "comment_text_color": 4294967295,
+        "hilited_candidate_back_color": 4280200687,
+        "hilited_candidate_text_color": 4294967295,
+        "text_color": 4294967295
+      }
+    },
+    {
+      "id": "steam",
+      "name": "Steam",
+      "lightScheme": "default",
+      "colors": {
+        "back_color": 4279703060,
+        "candidate_text_color": 4294967295,
+        "comment_text_color": 4289308583,
+        "hilited_candidate_back_color": 4281418329,
+        "hilited_candidate_text_color": 4294967295,
+        "text_color": 4283600077
+      }
+    },
+    {
+      "id": "tantsing",
+      "name": "丹青",
+      "colors": {
+        "back_color": 4293125091,
+        "candidate_text_color": 4278190080,
+        "comment_text_color": 4282861383,
+        "hilited_candidate_back_color": 4285729647,
+        "hilited_candidate_text_color": 4293125091,
+        "text_color": 4278190080
+      }
+    },
+    {
+      "id": "tintin",
+      "name": "丁丁／ Tintin",
+      "colors": {
+        "back_color": 4278228441,
+        "candidate_text_color": 4294967295,
+        "comment_text_color": 4294967295,
+        "hilited_candidate_back_color": 4294009889,
+        "hilited_candidate_text_color": 4294967295,
+        "text_color": 4294967295
+      }
+    },
+    {
+      "id": "wii",
+      "name": "Wii",
+      "colors": {
+        "back_color": 4293914607,
+        "candidate_text_color": 4284045143,
+        "comment_text_color": 4291348938,
+        "hilited_candidate_back_color": 4281584895,
+        "hilited_candidate_text_color": 4294967295,
+        "text_color": 4284045143
+      }
+    },
+    {
+      "id": "xbox_silver",
+      "name": "銀色叉盒／Xbox Silver",
+      "colors": {
+        "back_color": 4293848815,
+        "candidate_text_color": 4287480351,
+        "comment_text_color": 4287480351,
+        "hilited_candidate_back_color": 4280847428,
+        "hilited_candidate_text_color": 4294967295,
+        "text_color": 4287480351
+      }
+    },
+    {
+      "id": "youtube",
+      "name": "YouTube",
+      "colors": {
+        "back_color": 4292796126,
+        "candidate_text_color": 4278190080,
+        "comment_text_color": 4278190080,
+        "hilited_candidate_back_color": 4290972963,
+        "hilited_candidate_text_color": 4294967295,
+        "text_color": 4278190080
+      }
+    },
+    {
+      "id": "yushe",
+      "name": "預設／default",
+      "colors": {
+        "back_color": 4293191657,
+        "candidate_text_color": 4284114798,
+        "comment_text_color": 4286285452,
+        "hilited_candidate_back_color": 4292073434,
+        "hilited_candidate_text_color": 4278190080,
+        "hilited_key_back_color": 4292073434,
+        "key_back_color": 4293718001,
+        "key_symbol_color": 4284443507,
+        "key_text_color": 4281812815,
+        "keyboard_back_color": 4294967295,
+        "off_key_back_color": 4292073434,
+        "off_key_text_color": 4278190080,
+        "on_key_back_color": 4280521870,
+        "on_key_text_color": 4281812815,
+        "text_color": 4284114798
+      }
+    },
+    {
+      "id": "yygc",
+      "name": "一葉孤城",
+      "colors": {
+        "back_color": 4294967295,
+        "candidate_text_color": 4286545791,
+        "comment_text_color": 4286545791,
+        "hilited_candidate_back_color": 4294967295,
+        "hilited_candidate_text_color": 4286545791,
+        "key_text_color": 4286545791,
+        "off_key_text_color": 4286545791,
+        "text_color": 4286545791
+      }
+    }
+  ]
+}

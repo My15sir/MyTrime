@@ -48,6 +48,17 @@ jobs:
       - name: Test MyTrimeCore
         run: swift test --package-path ios/Packages/MyTrimeCore
 
+      # 配色 JSON 由共享数据（app/src/main/assets/shared/mytrime.trime.yaml）
+      # 生成并提交进仓库；这里重新生成一次，和提交内容不一致就失败，
+      # 防止有人改了 yaml/脚本却忘了重新生成。
+      - name: 校验配色 JSON 与共享数据一致
+        run: |
+          set -euo pipefail
+          python3 -m venv .venv-color
+          .venv-color/bin/pip install --quiet pyyaml
+          .venv-color/bin/python ios/Scripts/gen-color-schemes.py
+          git diff --exit-code -- ios/MyTrimeKeyboard/Resources/color_schemes.json
+
   librime:
     name: 交叉编译 librime (CRime.xcframework)
     runs-on: macos-latest
@@ -182,6 +193,161 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+  ui-tests:
+    name: 键盘预览 UI 测试 (iOS 模拟器)
+    runs-on: macos-latest
+    needs: librime
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: 下载 CRime.xcframework
+        uses: actions/download-artifact@v4
+        with:
+          name: CRime-xcframework
+          path: ios/Vendor/CRime.xcframework
+
+      - name: 安装 XcodeGen
+        run: brew install xcodegen
+
+      - name: 生成 Xcode 工程
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: 选择可用 iPhone 模拟器
+        id: simulator
+        run: |
+          set -euo pipefail
+          udid="$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          for runtime in sorted(devices, reverse=True):
+              if "iOS" not in runtime:
+                  continue
+              for device in devices[runtime]:
+                  if device.get("isAvailable") and device.get("name", "").startswith("iPhone"):
+                      print(device["udid"])
+                      sys.exit(0)
+          sys.exit("没有可用的 iPhone 模拟器")
+          ')"
+          echo "选中模拟器: ${udid}"
+          echo "udid=${udid}" >> "$GITHUB_OUTPUT"
+
+      - name: 运行 UI 测试
+        id: ui
+        working-directory: ios
+        # 预览页里第一次进 App 会触发部署（模拟器上约 1 分钟），
+        # 用例内部等 `deploy.status` 变成“已就绪”，最长 600s。
+        run: |
+          set -o pipefail
+          rm -rf build/MyTrimeUITests.xcresult
+          xcodebuild test \
+            -project MyTrime.xcodeproj \
+            -scheme MyTrime \
+            -destination "platform=iOS Simulator,id=${{ steps.simulator.outputs.udid }}" \
+            -derivedDataPath build \
+            -resultBundlePath build/MyTrimeUITests.xcresult \
+            -only-testing:MyTrimeUITests \
+            -parallel-testing-enabled NO \
+            CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee build/ui-tests.log
+
+      - name: 打印用例结果
+        if: always()
+        working-directory: ios
+        run: |
+          set -uo pipefail
+          result="build/MyTrimeUITests.xcresult"
+          if [ ! -d "$result" ]; then
+            echo "::warning::没有生成 xcresult"
+            exit 0
+          fi
+          echo "--- 汇总"
+          xcrun xcresulttool get test-results summary --path "$result" --format json 2>/dev/null || true
+          echo "--- 逐个用例"
+          xcrun xcresulttool get test-results tests --path "$result" --format json 2>/dev/null > build/tests.json || true
+          python3 - <<'PY' || true
+          import json
+          try:
+              data = json.load(open("build/tests.json"))
+          except Exception as error:  # noqa: BLE001
+              print("解析 tests.json 失败:", error)
+              raise SystemExit(0)
+          rows = []
+
+          def walk(node):
+              kind = node.get("nodeType", "")
+              if kind == "Test Case":
+                  rows.append((node.get("result", "?"), node.get("name", "")))
+              for child in node.get("children", []) or []:
+                  walk(child)
+
+          for plan in data.get("testNodes", []):
+              walk(plan)
+          for result, name in rows:
+              print(f"{'PASS' if result == 'Passed' else 'FAIL'}  {name}")
+          passed = sum(1 for result, _ in rows if result == "Passed")
+          print(f"合计: {passed}/{len(rows)} 通过")
+          PY
+
+      - name: 导出截图
+        if: always()
+        working-directory: ios
+        run: |
+          set -uo pipefail
+          result="build/MyTrimeUITests.xcresult"
+          rm -rf build/screenshots
+          mkdir -p build/screenshots
+          if [ ! -d "$result" ]; then
+            echo "::warning::没有 xcresult，跳过截图导出"
+            exit 0
+          fi
+          # Xcode 16+ 才有 `export attachments`；老版本就把截图留在 xcresult 里，
+          # 不引入第三方工具（xcparse 之类）。
+          if xcrun xcresulttool export attachments --path "$result" \
+               --output-path build/screenshots > build/export.log 2>&1; then
+            echo "--- 截图文件"
+            find build/screenshots \( -name '*.png' -o -name '*.jpeg' -o -name '*.jpg' \) \
+              | sort | while read -r file; do
+                printf '%s  %s 字节\n' "$(basename "$file")" "$(stat -f%z "$file")"
+              done
+            if [ -f build/screenshots/manifest.json ]; then
+              echo "--- manifest.json"
+              cat build/screenshots/manifest.json
+            fi
+          else
+            echo "::warning::当前 xcresulttool 不支持 export attachments（需要 Xcode 16+），截图保留在 xcresult 内"
+            cat build/export.log || true
+          fi
+
+      - name: 上传截图
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: keyboard-screenshots
+          path: ios/build/screenshots
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: 上传测试结果
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: MyTrimeUITests-xcresult
+          path: ios/build/MyTrimeUITests.xcresult
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: 上传构建日志
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: MyTrimeUITests-log
+          path: ios/build/ui-tests.log
+          if-no-files-found: warn
+          retention-days: 14
+
   build-ios:
     name: 构建 iOS 模拟器包
     runs-on: macos-latest
@@ -255,8 +421,22 @@ jobs:
           fi
           test -x "$app/MyTrime"
           test -d "$app/PlugIns/MyTrimeKeyboard.appex"
+          # P3：配色资源必须同时打进 App 与扩展（同一份文件，两边各自一份副本）
+          appex="$app/PlugIns/MyTrimeKeyboard.appex"
+          for bundle in "$app" "$appex"; do
+            if [ ! -f "$bundle/color_schemes.json" ]; then
+              echo "error: $bundle 内缺少 color_schemes.json" >&2
+              ls -la "$bundle" >&2
+              exit 1
+            fi
+            printf 'OK   %-40s %s 字节\n' "${bundle#*/}/color_schemes.json" \
+              "$(stat -f%z "$bundle/color_schemes.json")"
+          done
+          # 46 套方案（生成器的输入固定，数量变了说明共享数据或脚本动了）
+          python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); n=len(d["schemes"]); print("方案数:", n); sys.exit(0 if n == 46 else 1)' \
+            "$appex/color_schemes.json"
           echo "--- 体积"
-          du -sh "$app" "$app/RimeShared"
+          du -sh "$app" "$app/RimeShared" "$appex"
           echo "--- RimeShared 文件数: $(find "$app/RimeShared" -type f | wc -l | tr -d ' ')"
 
       - name: 打包 .app

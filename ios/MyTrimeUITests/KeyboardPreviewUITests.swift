@@ -1,0 +1,138 @@
+// SPDX-FileCopyrightText: 2026 MyTrime contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+import XCTest
+
+/// 键盘预览页的端到端 UI 测试。
+///
+/// 为什么测预览页而不是系统键盘：键盘扩展要用户在系统设置里手动启用、还要跨
+/// 进程驱动，CI 上不可靠；预览页嵌入的是**同一套** `KeyboardView` /
+/// `CandidateBarView` / `InputController`（见 `ios/MyTrime/KeyboardPreviewView.swift`），
+/// 因此这里验证的正是扩展里那份输入链路。
+///
+/// 前提：模拟器已部署（`deploy.status` 变成“已就绪”），最长等 600s。
+final class KeyboardPreviewUITests: XCTestCase {
+
+    private static let deploymentTimeout: TimeInterval = 600
+
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+    }
+
+    // MARK: - 用例
+
+    /// 中文：点 n-i-h-a-o → 出现候选 → 空格上屏“你好”。
+    func testTypeNihaoProducesNihao() throws {
+        let app = launchApp()
+        waitForDeployment(app)
+        openKeyboardPreview(app)
+        attachScreenshot(app, name: "01-preview-light")
+
+        for identifier in ["key.n", "key.i", "key.h", "key.a", "key.o"] {
+            tapKey(app, identifier)
+        }
+
+        let firstCandidate = element(app, "candidate.0")
+        XCTAssertTrue(firstCandidate.waitForExistence(timeout: 15),
+                      "输入 nihao 后没有出现候选：\n\(app.debugDescription)")
+        attachScreenshot(app, name: "02-nihao-candidates")
+
+        tapKey(app, "key.space")
+
+        let value = textFieldValue(app)
+        XCTAssertTrue(value.contains("你好"), "空格应上屏“你好”，实际文本：\(value)")
+        attachScreenshot(app, name: "03-nihao-committed")
+
+        // 深色模式截图（XCUIDevice.appearance 只有 iOS 17+ 可用）。
+        if #available(iOS 17.0, *) {
+            XCUIDevice.shared.appearance = .dark
+            Thread.sleep(forTimeInterval: 2)
+            attachScreenshot(app, name: "04-preview-dark")
+            XCUIDevice.shared.appearance = .light
+        }
+    }
+
+    /// 英文（Shift 一次性大写）与数字布局。
+    func testEnglishAndNumberLayouts() throws {
+        let app = launchApp()
+        waitForDeployment(app)
+        openKeyboardPreview(app)
+
+        tapKey(app, "key.layout.english")
+        tapKey(app, "key.shift")
+        tapKey(app, "key.h")
+        tapKey(app, "key.i")
+        attachScreenshot(app, name: "05-english-shift")
+
+        var value = textFieldValue(app)
+        XCTAssertTrue(value.contains("Hi"), "Shift + h + i 应输出“Hi”，实际：\(value)")
+
+        tapKey(app, "key.layout.number")
+        tapKey(app, "key.1")
+        tapKey(app, "key.2")
+        attachScreenshot(app, name: "06-number-layout")
+
+        value = textFieldValue(app)
+        XCTAssertTrue(value.contains("12"), "数字布局应输出“12”，实际：\(value)")
+    }
+
+    // MARK: - 辅助
+
+    private func launchApp() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments += ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
+        app.launch()
+        return app
+    }
+
+    /// 等部署就绪：`deploy.status` 的 label 含“已就绪”。
+    private func waitForDeployment(_ app: XCUIApplication) {
+        let status = app.staticTexts["deploy.status"]
+        XCTAssertTrue(status.waitForExistence(timeout: 60), "主页找不到部署状态行")
+        let ready = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label CONTAINS %@", "已就绪"),
+            object: status
+        )
+        let result = XCTWaiter().wait(for: [ready], timeout: Self.deploymentTimeout)
+        XCTAssertEqual(result, .completed,
+                       "部署未在 \(Int(Self.deploymentTimeout))s 内就绪，当前状态：\(status.label)")
+    }
+
+    private func openKeyboardPreview(_ app: XCUIApplication) {
+        let entry = element(app, "nav.keyboardPreview")
+        XCTAssertTrue(entry.waitForExistence(timeout: 30), "主页找不到“键盘预览”入口")
+        entry.tap()
+        let field = app.textFields["preview.textField"]
+        XCTAssertTrue(field.waitForExistence(timeout: 30), "预览页没有文本框")
+    }
+
+    /// 按标识符取元素。
+    ///
+    /// 用 `firstMatch`：SwiftUI / UIKit 都可能让容器和子视图同时带上同一个标识符，
+    /// 直接下标取元素遇到多个匹配时 `tap()` 会报“Multiple matching elements”。
+    private func element(_ app: XCUIApplication, _ identifier: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(identifier: identifier).firstMatch
+    }
+
+    private func tapKey(_ app: XCUIApplication, _ identifier: String) {
+        let key = element(app, identifier)
+        XCTAssertTrue(key.waitForExistence(timeout: 15),
+                      "找不到按键 \(identifier)：\n\(app.debugDescription)")
+        key.tap()
+    }
+
+    private func textFieldValue(_ app: XCUIApplication) -> String {
+        let field = app.textFields["preview.textField"]
+        if let value = field.value as? String {
+            return value
+        }
+        return ""
+    }
+
+    private func attachScreenshot(_ app: XCUIApplication, name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}

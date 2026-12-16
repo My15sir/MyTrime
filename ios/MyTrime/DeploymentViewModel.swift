@@ -33,6 +33,7 @@ final class DeploymentViewModel: ObservableObject {
     private let engine: RimeEngine?
     private let deployer: RimeDeployer?
     private let defaults: UserDefaults
+    private var previewEngineCache: RimeInputEngine?
     private var deployTask: Task<Void, Never>?
     private var tickerTask: Task<Void, Never>?
 
@@ -64,6 +65,23 @@ final class DeploymentViewModel: ObservableObject {
     var isDeploying: Bool {
         if case .deploying = state { return true }
         return false
+    }
+
+    /// 键盘预览页用的引擎。
+    ///
+    /// 复用主 App 已经 `setup()` 过的 `RimeEngine`（staging 目录），只额外建一个
+    /// 会话；每访问一次都新建会不停开会话，所以缓存一份。未部署完成时返回 nil，
+    /// 预览页会在候选栏显示提示。
+    var previewEngine: RimeInputEngine? {
+        if let previewEngineCache { return previewEngineCache }
+        guard let engine, case .succeeded = state else { return nil }
+        previewEngineCache = RimeInputEngine(engine: engine, schemaId: selectedSchemaId)
+        return previewEngineCache
+    }
+
+    /// 预览页候选栏的提示（引擎未就绪时）。
+    var previewStatusMessage: String? {
+        previewEngine == nil ? "请先在上一页完成部署" : nil
     }
 
     var librimeVersion: String {
@@ -123,6 +141,8 @@ final class DeploymentViewModel: ObservableObject {
         guard selectedSchemaId != schemaId else { return }
         selectedSchemaId = schemaId
         defaults.set(schemaId, forKey: AppGroup.selectedSchemaIdKey)
+        // 预览页的会话绑在方案上，换方案要重建（下次访问 previewEngine 时）。
+        previewEngineCache = nil
     }
 
     // MARK: - 部署

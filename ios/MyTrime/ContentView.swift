@@ -24,6 +24,7 @@ struct ContentView: View {
             List {
                 deploymentSection
                 schemaSection
+                previewSection
 
                 if let warning = model.appGroupWarning {
                     Section {
@@ -51,15 +52,26 @@ struct ContentView: View {
     @ViewBuilder
     private var deploymentSection: some View {
         Section {
+            // UI 测试的锚点（`MyTrimeUITests` 等它变成“已就绪”）。
+            // 不用 LabeledContent：那样标识符会落在聚合容器上，label 不可控；
+            // 单独给值文字挂标识符，`app.staticTexts["deploy.status"]` 就是它。
+            HStack {
+                Text("状态")
+                Spacer()
+                Text(statusText)
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("deploy.status")
+            }
+
             switch model.state {
             case .idle:
-                LabeledContent("状态", value: "未部署")
+                EmptyView()
 
             case let .deploying(startedAt):
                 HStack(spacing: 10) {
                     ProgressView()
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("正在部署")
+                        Text("正在编译词典")
                         Text("已用 \(model.elapsedSeconds) 秒")
                             .font(.caption)
                             .foregroundStyle(.secondary)
@@ -75,7 +87,6 @@ struct ContentView: View {
                     .foregroundStyle(.tertiary)
 
             case let .succeeded(stamp):
-                LabeledContent("状态", value: "已就绪")
                 LabeledContent("版本", value: "\(stamp.appVersion) (\(stamp.appBuild))")
                 LabeledContent("部署时间", value: stamp.deployedAt.formatted(date: .numeric, time: .shortened))
 
@@ -136,6 +147,36 @@ struct ContentView: View {
             Text("输入方案")
         } footer: {
             Text("选择结果写入 App Group（键 \(AppGroup.selectedSchemaIdKey)），键盘扩展读取后生效。")
+        }
+    }
+
+    // MARK: - 键盘预览
+
+    @ViewBuilder
+    private var previewSection: some View {
+        Section {
+            NavigationLink {
+                KeyboardPreviewView(engine: model.previewEngine,
+                                    statusMessage: model.previewStatusMessage)
+            } label: {
+                Label("键盘预览", systemImage: "keyboard")
+            }
+            .accessibilityIdentifier("nav.keyboardPreview")
+        } header: {
+            Text("键盘")
+        } footer: {
+            Text("预览页与扩展共用同一套视图与输入状态机，输出写入页面上的文本框。")
+        }
+    }
+
+    // MARK: - 部署状态文案
+
+    private var statusText: String {
+        switch model.state {
+        case .idle: return "未部署"
+        case .deploying: return "正在部署"
+        case .succeeded: return "已就绪"
+        case .failed: return "部署失败"
         }
     }
 

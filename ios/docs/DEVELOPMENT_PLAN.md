@@ -96,6 +96,16 @@ ios/
 | P4 功能 | 工具栏、符号表情面板、计算器、剪贴板、开关选项 | 计算器单测全绿；UI 截图读回 |
 | P5 交付 | 未签名 IPA、`ios/README.md`、`ios-v*` tag 发布 | Release 页存在 IPA，下载校验 |
 
+### P3 实现备注（键盘）
+
+落地时与本节前文不完全一致、需要后续注意的几点：
+
+1. **跨隔离边界用 `TextOutputBuffer`**：`InputController` 是纯状态机（不绑线程、Linux 可测），它把 `insertText` / `deleteBackward` 记进缓冲区；宿主（扩展的 `KeyboardViewController`、预览页的 `KeyboardPreviewController`）在主线程 `drain()` 后落盘到 `textDocumentProxy` / `UITextField`。这样状态机不用碰 UIKit，也不需要为 `textDocumentProxy` 造协议。
+2. **UI 不订阅 `InputController.onStateChange`**：那是非隔离回调，`@MainActor` 的 `KeyboardPanel` 里给它赋值会在 Swift 6 隔离检查下编译失败（P2 已踩过一次）。面板改为在每次 `handle` / `selectCandidate` 之后主动读 `controller.state` 刷新，宿主要感知状态时用 `panel.onStateChange`（`@MainActor` 闭包）。
+3. **`color_schemes.json` 同时放进 App 与扩展两个 target 的资源**，而不是 `KeyboardUI` 的 `Bundle.module`：视图包里不放资源就不需要 `Bundle.module` 访问器，`KeyboardUI` 保持“纯代码”包，宿主自己 `Bundle.main` 读文件即可；两处各 ~17KB，代价可以忽略。
+4. **UI 测试跑主 App 里的“键盘预览”页**，不是系统键盘：扩展要在系统设置里启用、还要跨进程驱动，模拟器上不稳定；预览页用同一套 `KeyboardView` / `CandidateBarView` / `InputController`，确定性可测。
+5. **回车交给 rime**（主模型 V2 修正）：组字中回车送 `XK_Return`，由方案 editor 决定上屏内容（`express_editor` → `commit_composition`，`fluid_editor` → `commit_raw_input`，见 librime `gear/editor.cc`）；前端不从 preedit 反推原码（双拼 preedit 为全拼，部分选词后混有汉字）。
+
 ## 6. 风险
 1. **librime iOS 交叉编译**（最高风险）：具体风险点见 3.2 的 iOS 专项选项；备选为 `ghostflyby/librime-xcframework`。插件 commit 与 librime 1.18.0 的兼容性需在 P1 CI 中验证。
 2. **扩展内存**：PY_c 词库最大，需在真机测量；超限时 PY_c 改为可选下载方案。

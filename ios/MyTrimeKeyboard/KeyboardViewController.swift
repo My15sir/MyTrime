@@ -1,103 +1,221 @@
 // SPDX-FileCopyrightText: 2026 MyTrime contributors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import KeyboardUI
 import MyTrimeCore
+import RimeBridge
 import UIKit
 
-/// P0 阶段的最小键盘：一行功能键（地球 / 空格 / 删除 / 回车）。
-/// 候选栏、布局与 librime 输入引擎在后续阶段接入。
+/// P3 键盘扩展：librime 会话 + 布局 + 候选栏 + 配色。
+///
+/// 边界（`ios/docs/DEVELOPMENT_PLAN.md` §3.1、`ios/docs/RESEARCH.md` §7）：
+/// - 扩展进程内存上限 48–77MB，**只**做 `setup()` + 建一个会话，
+///   绝不调用 maintenance / deploy（部署由主 App 完成，扩展只读版本戳）；
+/// - 版本戳缺失或与当前 `appBuild` / `librimeVersion` 不符时不 setup，
+///   候选栏显示“请打开 MyTrime 完成部署”，键盘仍可输入英文/符号；
+/// - App Group 不可用（未签名构建）时同样降级。
+///
+/// 引擎初始化放在后台串行队列，界面先装好、英文立即可用，等引擎就绪后再切到
+/// 中文布局，因此不会出现“键盘空白几百毫秒”。
+@MainActor
 final class KeyboardViewController: UIInputViewController {
-    /// 键盘高度，与系统中文键盘（含候选栏）接近。
-    private static let keyboardHeight: CGFloat = 216
 
-    private lazy var globeButton = makeButton(systemImage: "globe", accessibilityLabel: "切换输入法")
-    private lazy var spaceButton = makeButton(title: "空格", accessibilityLabel: "空格")
-    private lazy var deleteButton = makeButton(systemImage: "delete.left", accessibilityLabel: "删除")
-    private lazy var returnButton = makeButton(systemImage: "return", accessibilityLabel: "回车")
+    /// 键盘总高：候选栏 44pt + 键盘 216pt，接近系统中文键盘。
+    static let keyboardHeight: CGFloat = 260
+
+    private var panel: KeyboardPanel?
+    private var engine: RimeInputEngine?
+    /// `InputController` 记录的文本操作在这里落盘到 `textDocumentProxy`。
+    private let textOutput = TextOutputBuffer()
+    private var didStartBootstrap = false
+    private weak var globeTargetView: KeyView?
+    private var appliedStyle: UIUserInterfaceStyle?
+
+    /// 引导只在后台串行队列跑一次；librime 的 setup 进程内只生效一次。
+    private let bootstrapQueue = DispatchQueue(label: "com.my15sir.mytrime.keyboard.bootstrap",
+                                               qos: .userInitiated)
+
+    // MARK: - 生命周期
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .secondarySystemBackground
-        configureButtons()
-        configureLayout()
-        #if DEBUG
-        NSLog("[MyTrime] app group = \(AppGroup.appGroupIdentifier)")
-        #endif
+        installPanel()
+        addHeightConstraint()
     }
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        // 系统只提供部分输入模式时无需地球键
-        globeButton.isHidden = !needsInputModeSwitchKey
+        panel?.needsInputModeSwitchKey = needsInputModeSwitchKey
+        attachGlobeAction()
+        updateReturnKeyType()
+        startEngineBootstrapIfNeeded()
     }
 
-    // MARK: - 布局
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        panel?.frame = view.bounds
+        // `traitCollectionDidChange` 在 iOS 17 起被弃用，这里用布局时机比对外观，
+        // 避免为了一个配色切换引入 `registerForTraitChanges` 的版本分支。
+        if appliedStyle != traitCollection.userInterfaceStyle {
+            applyTheme()
+        }
+    }
 
-    private func configureLayout() {
-        let stack = UIStackView(arrangedSubviews: [globeButton, spaceButton, deleteButton, returnButton])
-        stack.axis = .horizontal
-        stack.spacing = 8
-        stack.distribution = .fill
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(stack)
+    override func textDidChange(_ textInput: UITextInput?) {
+        super.textDidChange(textInput)
+        updateReturnKeyType()
+    }
 
-        // 空格键占据剩余宽度
-        spaceButton.setContentHuggingPriority(.defaultLow, for: .horizontal)
-        for button in [globeButton, deleteButton, returnButton] {
-            button.setContentHuggingPriority(.required, for: .horizontal)
-            button.widthAnchor.constraint(equalToConstant: 64).isActive = true
+    override func didReceiveMemoryWarning() {
+        super.didReceiveMemoryWarning()
+        // 只丢候选缓存：重建引擎会重新 setup 并重新读词库，扩展里既慢又吃内存。
+        // refresh 是必须的——候选快照在 CandidateBarView 里也有一份，不刷视图
+        // 等于没释放。
+        panel?.controller.releaseCandidates()
+        panel?.refresh()
+    }
+
+    // MARK: - 装配
+
+    private func installPanel() {
+        let theme = makeTheme()
+        let controller = InputController(engine: nil, output: textOutput)
+        let panel = KeyboardPanel(controller: controller, theme: theme)
+        panel.frame = view.bounds
+        panel.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        panel.onStateChange = { [weak self] _ in
+            self?.attachGlobeAction()
+        }
+        panel.onAfterAction = { [weak self] in
+            self?.flushTextOutput()
+        }
+        view.addSubview(panel)
+        self.panel = panel
+        view.backgroundColor = theme.keyboardBackground
+        appliedStyle = traitCollection.userInterfaceStyle
+    }
+
+    private func addHeightConstraint() {
+        // 高优先级而非必需：系统对 inputView 高度有自己的约束，必需约束会冲突。
+        let height = view.heightAnchor.constraint(equalToConstant: Self.keyboardHeight)
+        height.priority = .defaultHigh
+        height.isActive = true
+    }
+
+    /// 地球键必须走 `handleInputModeList(from:with:)`，系统会把手势事件一并传进来。
+    ///
+    /// 切换布局会重建按键视图，所以每次状态变化后都要重新挂一次 target-action。
+    private func attachGlobeAction() {
+        guard let globe = panel?.globeKeyView else { return }
+        guard globe !== globeTargetView else { return }
+        globe.addTarget(self,
+                        action: #selector(handleInputModeList(from:with:)),
+                        for: .allTouchEvents)
+        globeTargetView = globe
+    }
+
+    private func updateReturnKeyType() {
+        panel?.updateReturnKeyType(textDocumentProxy.returnKeyType ?? .default)
+    }
+
+    // MARK: - 配色
+
+    private func makeTheme() -> KeyboardTheme {
+        let isDark = traitCollection.userInterfaceStyle == .dark
+        if let store = try? ColorSchemeStore.load(),
+           let theme = KeyboardTheme(store: store,
+                                     schemeId: ColorSchemeStore.defaultSchemeId,
+                                     isDark: isDark) {
+            return theme
+        }
+        #if DEBUG
+        NSLog("[MyTrime] 键盘配色资源缺失，使用 systemFallback")
+        #endif
+        return KeyboardTheme(scheme: .systemFallback, isDark: isDark)
+    }
+
+    private func applyTheme() {
+        let theme = makeTheme()
+        appliedStyle = traitCollection.userInterfaceStyle
+        view.backgroundColor = theme.keyboardBackground
+        panel?.theme = theme
+    }
+
+    // MARK: - 引擎
+
+    /// 后台完成“读版本戳 → setup → 建会话”，完成前键盘可用英文。
+    private func startEngineBootstrapIfNeeded() {
+        guard !didStartBootstrap else { return }
+        didStartBootstrap = true
+
+        guard let container = FileManager.default.containerURL(
+            forSecurityApplicationGroupIdentifier: AppGroup.appGroupIdentifier
+        ) else {
+            panel?.controller.setStatusMessage(KeyboardBootstrapFailure.appGroupUnavailable.userMessage)
+            panel?.refresh()
+            return
         }
 
-        // 高度用高优先级约束，避免与系统的输入视图高度约束冲突
-        let heightConstraint = view.heightAnchor.constraint(equalToConstant: Self.keyboardHeight)
-        heightConstraint.priority = .defaultHigh
-        heightConstraint.isActive = true
-
-        NSLayoutConstraint.activate([
-            stack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
-            stack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -8),
-            stack.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 8),
-            stack.heightAnchor.constraint(equalToConstant: 56),
-        ])
-    }
-
-    private func makeButton(title: String? = nil, systemImage: String? = nil, accessibilityLabel: String) -> UIButton {
-        var configuration = UIButton.Configuration.gray()
-        configuration.title = title
-        if let systemImage {
-            configuration.image = UIImage(systemName: systemImage)
-        }
-        configuration.cornerStyle = .medium
-        let button = UIButton(configuration: configuration)
-        button.accessibilityLabel = accessibilityLabel
-        button.translatesAutoresizingMaskIntoConstraints = false
-        return button
-    }
-
-    // MARK: - 按键动作
-
-    private func configureButtons() {
-        // 地球键直接复用 UIInputViewController 的 handleInputModeList(from:with:)，
-        // 系统会把手势事件一并传给该方法。
-        globeButton.addTarget(
-            self,
-            action: #selector(handleInputModeList(from:with:)),
-            for: .allTouchEvents
+        let appSupport = FileManager.default.urls(for: .applicationSupportDirectory,
+                                                  in: .userDomainMask).first ?? container
+        let paths = RimePaths(appGroupContainer: container, appSupportDirectory: appSupport)
+        let sharedDataDir = KeyboardRimeBootstrap.extensionSharedDataDir(
+            extensionBundleURL: Bundle.main.bundleURL
         )
-        spaceButton.addTarget(self, action: #selector(insertSpace), for: .touchUpInside)
-        deleteButton.addTarget(self, action: #selector(deleteBackwardKey), for: .touchUpInside)
-        returnButton.addTarget(self, action: #selector(insertReturn), for: .touchUpInside)
+        let appBuild = KeyboardRimeBootstrap.currentAppBuild()
+        let defaults = UserDefaults(suiteName: AppGroup.appGroupIdentifier)
+        let bootstrap = KeyboardRimeBootstrap(paths: paths,
+                                              sharedDataDir: sharedDataDir,
+                                              appBuild: appBuild,
+                                              userDefaults: defaults)
+        panel?.controller.setStatusMessage("正在加载词库…")
+        panel?.refresh()
+
+        bootstrapQueue.async { [weak self] in
+            let result = bootstrap.start()
+            Task { @MainActor in
+                self?.apply(result)
+            }
+        }
     }
 
-    @objc private func insertSpace() {
-        textDocumentProxy.insertText(" ")
+    private func apply(_ result: Result<RimeInputEngine, KeyboardBootstrapFailure>) {
+        switch result {
+        case let .success(engine):
+            self.engine = engine
+            panel?.controller.setEngine(engine)
+            panel?.refresh()
+        case let .failure(reason):
+            engine = nil
+            panel?.controller.setEngine(nil)
+            panel?.controller.setStatusMessage(reason.userMessage)
+            panel?.refresh()
+            #if DEBUG
+            NSLog("[MyTrime] 键盘引擎不可用：\(reason.description)")
+            #endif
+        }
     }
+}
 
-    @objc private func deleteBackwardKey() {
-        textDocumentProxy.deleteBackward()
-    }
+// MARK: - 文本落盘
 
-    @objc private func insertReturn() {
-        textDocumentProxy.insertText("\n")
+extension KeyboardViewController {
+
+    /// 把状态机记录的上屏/删除操作按序写进宿主文档。
+    ///
+    /// 顺序由 ``TextOutputBuffer`` 保证；这里只在主线程跑（面板的所有回调都是
+    /// `@MainActor`），因此可以直接访问 `textDocumentProxy`。
+    fileprivate func flushTextOutput() {
+        let effects = textOutput.drain()
+        guard !effects.isEmpty else { return }
+        for effect in effects {
+            switch effect {
+            case let .insert(text):
+                textDocumentProxy.insertText(text)
+            case .deleteBackward:
+                textDocumentProxy.deleteBackward()
+            }
+        }
+        textOutput.hasText = textDocumentProxy.hasText
     }
 }
