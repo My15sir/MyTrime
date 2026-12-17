@@ -8,6 +8,13 @@ on:
   push:
     tags:
       - 'ios-v*'
+    # 开发分支上打包链路变更时只构建并上传 artifact（发布步骤仅限 tag）；
+    # workflow_dispatch 需要工作流存在于默认分支，合并前用此触发做验证。
+    branches:
+      - feature/ios
+    paths:
+      - '.github/workflows/ios-release.yml'
+      - 'ios/Scripts/package-ipa.sh'
   workflow_dispatch:
 
 concurrency:
