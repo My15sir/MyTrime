@@ -139,12 +139,18 @@ final class KeyboardPreviewUITests: XCTestCase {
         tapKey(app, "calc.commit")
         let value = textFieldValue(app)
         XCTAssertTrue(value.contains("7"), "提交计算结果后文本框应含 7，实际：\(value)")
+        // 与 Android CalculatorWindow.commitText 一致：上屏后自动回到键盘。
+        XCTAssertTrue(element(app, "toolbar.settings").waitForExistence(timeout: 5),
+                      "上屏后应自动回到普通键盘")
         attachScreenshot(app, name: "10-calculator-committed")
 
-        // 返回键盘按钮恢复普通键盘。
+        // “返回键盘”按钮：重新打开计算器后不上屏直接返回。
+        tapKey(app, "toolbar.calculator")
+        XCTAssertTrue(display.waitForExistence(timeout: 10))
         tapKey(app, "calc.back")
         XCTAssertTrue(element(app, "toolbar.settings").waitForExistence(timeout: 5),
                       "计算器返回后应回到普通键盘工具栏")
+        XCTAssertEqual(textFieldValue(app), value, "返回键盘不应改动文本")
     }
 
     /// 符号面板：中文 Tab 点“，”上屏；切 emoji Tab 截图；深色模式亮度断言。
@@ -203,7 +209,7 @@ final class KeyboardPreviewUITests: XCTestCase {
         attachScreenshot(app, name: "15-clipboard-inserted")
     }
 
-    /// 选项面板：列出开关与 3 个方案，切到小鹤双拼后输入 nihk 得“你好”。
+    /// 选项面板：列出开关与 3 个方案，切到小鹤双拼后输入 nihc 得“你好”（小鹤 hao=hc）。
     @MainActor
     func testOptionsPanelSwitchesSchema() throws {
         let app = launchApp()
@@ -225,14 +231,14 @@ final class KeyboardPreviewUITests: XCTestCase {
         attachScreenshot(app, name: "17-options-schema")
         tapKey(app, "options.back")
 
-        for identifier in ["key.n", "key.i", "key.h", "key.k"] {
+        for identifier in ["key.n", "key.i", "key.h", "key.c"] {
             tapKey(app, identifier)
         }
         let candidate = element(app, "candidate.0")
         XCTAssertTrue(candidate.waitForExistence(timeout: 15),
-                      "小鹤双拼输入 nihk 后没有候选：\n\(app.debugDescription)")
+                      "小鹤双拼输入 nihc 后没有候选：\n\(app.debugDescription)")
         XCTAssertTrue(candidate.label.contains("你好"),
-                      "小鹤双拼 nihk 首选应为“你好”，实际：\(candidate.label)")
+                      "小鹤双拼 nihc 首选应为“你好”，实际：\(candidate.label)")
         attachScreenshot(app, name: "18-options-flypy-nihao")
 
         // 恢复默认方案，避免本用例写回 App Group 的选择影响后续用例。
@@ -248,6 +254,8 @@ final class KeyboardPreviewUITests: XCTestCase {
     private func launchApp(extraArguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments += ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
+        // 每个用例从干净状态开始（方案选择、符号历史跨用例持久化）。
+        app.launchArguments += ["-MyTrimeUITestResetState"]
         app.launchArguments += extraArguments
         app.launch()
         return app

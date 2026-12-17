@@ -37,6 +37,9 @@ final class DeploymentViewModel: ObservableObject {
     private var deployTask: Task<Void, Never>?
     private var tickerTask: Task<Void, Never>?
 
+    /// UI 测试启动参数：清掉跨用例持久化的方案选择与符号历史。
+    static let uiTestResetStateArgument = "-MyTrimeUITestResetState"
+
     init(environment: DeploymentEnvironment = .resolve()) {
         self.environment = environment
 
@@ -53,6 +56,12 @@ final class DeploymentViewModel: ObservableObject {
         }
 
         self.defaults = UserDefaults(suiteName: AppGroup.appGroupIdentifier) ?? .standard
+        // UI 测试隔离：每个用例都是全新启动，但 UserDefaults 会跨用例保留，
+        // 前一个用例切的方案会污染后一个（P4 CI：双拼泄漏导致 nihao→“你哈偶”）。
+        if ProcessInfo.processInfo.arguments.contains(Self.uiTestResetStateArgument) {
+            defaults.removeObject(forKey: AppGroup.selectedSchemaIdKey)
+            UserDefaults.standard.removeObject(forKey: SymbolHistory.defaultsKey)
+        }
         self.selectedSchemaId = defaults.string(forKey: AppGroup.selectedSchemaIdKey)
             ?? AppGroup.defaultSchemaId
         if !environment.isAppGroupAvailable {
