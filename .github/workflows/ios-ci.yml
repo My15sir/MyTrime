@@ -238,6 +238,15 @@ jobs:
           echo "选中模拟器: ${udid}"
           echo "udid=${udid}" >> "$GITHUB_OUTPUT"
 
+      - name: 预热模拟器
+        # 冷模拟器上首个 UI 用例的无障碍快照会超时（P5 CI：首个用例
+        # "Failed to get matching snapshots"，其余 8 个通过）；先启动并等待就绪。
+        run: |
+          set -euo pipefail
+          xcrun simctl boot "${{ steps.simulator.outputs.udid }}" || true
+          xcrun simctl bootstatus "${{ steps.simulator.outputs.udid }}" -b
+          sleep 20
+
       - name: 运行 UI 测试
         id: ui
         working-directory: ios
