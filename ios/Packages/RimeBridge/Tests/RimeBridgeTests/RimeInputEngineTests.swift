@@ -120,6 +120,21 @@ final class RimeInputEngineTests: XCTestCase {
         XCTAssertFalse(system.controller.state.snapshot.isComposing)
     }
 
+    /// 端到端：工具栏切到 En 后，字母经 InputController 直接上屏（rime 拒绝键，
+    /// 前端负责插入）。
+    func testToggleModeThenLettersCommitDirectly() throws {
+        let system = try makeSystem()
+        system.controller.toggleMode()
+        XCTAssertTrue(system.controller.state.asciiMode)
+
+        type("ab", into: system.controller)
+
+        XCTAssertEqual(system.output.text, "ab")
+        XCTAssertFalse(system.controller.state.snapshot.isComposing)
+        system.controller.toggleMode()
+        XCTAssertFalse(system.controller.state.asciiMode)
+    }
+
     func testBackspaceClearsCompositionWithoutTouchingHostText() throws {
         let system = try makeSystem()
         type("nihao", into: system.controller)

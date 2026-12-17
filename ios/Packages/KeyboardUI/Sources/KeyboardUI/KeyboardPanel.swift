@@ -264,7 +264,7 @@ public final class KeyboardPanel: UIView {
         }
         symbols.onDelete = { [weak self] in
             guard let self else { return }
-            self.controller.handle(.deleteBackward)
+            self.controller.handle(.backspace)
             self.apply(self.controller.state)
             self.onAfterAction?()
         }

@@ -162,9 +162,14 @@ final class RimeEngineTests: XCTestCase {
         engine.setOption("ascii_mode", value: true, session: session)
         XCTAssertTrue(engine.option("ascii_mode", session: session))
 
-        XCTAssertTrue(engine.inputString("a", session: session))
-        XCTAssertEqual(engine.commitText(session: session), "a",
-                       "ascii_mode 开启后输入 a 应直接上屏")
+        // librime 约定：ascii_mode 下 ascii_composer 拒绝字母键（返回未处理），
+        // 由前端自行上屏；不会产生 commit，也不进入组字。
+        XCTAssertFalse(engine.processKey(keycode: 0x61, mask: 0, session: session),
+                       "ascii_mode 下 rime 应拒绝字母键，交给前端上屏")
+        XCTAssertNil(engine.commitText(session: session))
+        let context = try candidates(engine, session: session, maxCandidates: 5)
+        XCTAssertEqual(context.preedit, "", "ascii_mode 下不应进入组字")
+        engine.setOption("ascii_mode", value: false, session: session)
     }
 
     func testHalfWidthCommaCommitsChineseComma() throws {
