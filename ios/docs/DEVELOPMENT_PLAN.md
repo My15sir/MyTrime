@@ -106,6 +106,21 @@ ios/
 4. **UI 测试跑主 App 里的“键盘预览”页**，不是系统键盘：扩展要在系统设置里启用、还要跨进程驱动，模拟器上不稳定；预览页用同一套 `KeyboardView` / `CandidateBarView` / `InputController`，确定性可测。
 5. **回车交给 rime**（主模型 V2 修正）：组字中回车送 `XK_Return`，由方案 editor 决定上屏内容（`express_editor` → `commit_composition`，`fluid_editor` → `commit_raw_input`，见 librime `gear/editor.cc`）；前端不从 preedit 反推原码（双拼 preedit 为全拼，部分选词后混有汉字）。
 
+### P4 实现备注（工具栏 / 符号表情 / 计算器 / 剪贴板 / 选项）
+
+1. **“设置”键是键盘内选项面板**（不是跳转主 App）：扩展里不能直接使用 `UIApplication.shared`（扩展 API 限制），也拿不到稳定的宿主跳转入口；P3 工具栏末端的设置键改为打开选项面板，列出当前方案 switches（`set_option`）与方案列表（`select_schema` 并写 App Group `selectedSchemaId`）。面板内另放“打开 MyTrime”按钮：主 App 在 `project.yml` 注册 `mytrime` URL scheme，扩展通过单一辅助函数 `openHostApp()` 在响应链上查找响应 `openURL:options:completionHandler:`（Swift 名为 `open(_:options:completionHandler:)`）的对象尽力打开（侧载非官方路径），失败时面板提示“请从主屏幕打开 MyTrime”。
+2. **选项状态读取走 rime config API**：`RimeEngine.schemaSwitches(schemaId:)` 用 `schema_open` + `config_list_size("switches")` + `switches/@N/{name,states/@0,states/@1}` 只取二态开关；`options` 多选组不在本轮 UI 范围（跳过并记录）；Mock 引擎同步实现接口，Linux 也只测核心模型与控制器。
+3. **符号/表情数据生成**：`gen-symbol-panels.py` 从 Android 共享 `mytrime.trime.yaml` 的 `liquid_keyboard.keyboards` 顺序生成 `symbol_panels.json`，不复制共享数据进 `ios/`；`SINGLE` 按键按 Unicode 字素簇拆（覆盖组合 emoji 与变体选择符），`HISTORY` 运行时最近 30 个去重置顶，`TABS` 忽略（面板本身是 Tab 容器），`symbollist` 映射点击把 `/code` 经 `inputString` 送 rime 后关闭面板。依据 `LiquidWindow.kt` 的 `triggerSymbolInput`：若 `ascii_mode`/`ascii_punct` 开启，输入前均临时关闭；输入后只恢复 `ascii_punct`，`ascii_mode` 保持关闭。其他类型按列表处理。脚本对未识别类型告警跳过并打印各面板条目数。
+4. **符号点击的组字处理**：`LiquidWindow.kt` 中 `SYMBOL` 分支走 `triggerSymbolInput`（先 `clearComposition()` 再 `simulateKeySequence(symbol)`），其余类型直接 `service.commitText(this.text)`（Android `InputConnection.commitText` 会替换当前 composing 文本，并不显式先上屏首选）。本实现按需求约定：普通符号在中文组字中先提交首选候选再插入符号（`InputController.insertLiteral`），`/code` 型条目则与 Android 一致先 `clearComposition` 再送入 rime；工具栏在组字中本就隐藏，以上仅在面板打开后外部状态变化等边缘路径触发。
+5. **计算器与 Android 对齐**：按键布局/表达式规则、自动补乘号、`=` 求值后数字重起/运算符续写、错误显示 `表达式错误` 与禁止上屏均照 `CalculatorUi.kt` / `CalculatorWindow.kt`；键盘内额外提供 `calc.commit` 按钮（与显示区长按）上屏，返回键标识 `calc.back`。
+6. **剪贴板**：扩展仅在 `hasFullAccess` 时读 `UIPasteboard.general`，在 `viewWillAppear` / `textDidChange` 检查 `changeCount`；历史持久化路径为 App Group 容器下 `Rime/../clipboard.json`，不可用时不持久化。预览页**不读系统剪贴板**（避免 iOS 16+ 粘贴提示阻塞 UI 测试），改注入 `ClipboardHistory`，`-MyTrimeUITestClipboardSeed` 预置两条测试数据；无完全访问时面板显示授权提示。
+7. **`KeyboardRimeBootstrap` 改为 `Sendable`**：后台 bootstrap 闭包捕获不再触发 Swift 6 警告，体现“`setup` 进程级只执行一次、扩展不做 deploy/maintenance”的约定。
+
+**主模型 V2 修正：**
+- 组字中插入符号/剪贴板文本时，循环选首选直到组字结束（上限 32 次）：长句分段确认时，只选一次会让符号落在未上屏文字之前。
+- 剪贴板历史跳过带 `org.nspasteboard.ConcealedType` / `TransientType` 标记的内容（密码管理器复制的密码），避免密码持久化进 App Group；历史文件为 App Group 根目录 `clipboard.json`。
+- 符号拆分遵循 Unicode UAX#29：源数据中“👣 + 5 个独立肤色修饰符”按标准归为一个字素簇（与 Android `BreakIterator` 一致），不做特殊处理。
+
 ## 6. 风险
 1. **librime iOS 交叉编译**（最高风险）：具体风险点见 3.2 的 iOS 专项选项；备选为 `ghostflyby/librime-xcframework`。插件 commit 与 librime 1.18.0 的兼容性需在 P1 CI 中验证。
 2. **扩展内存**：PY_c 词库最大，需在真机测量；超限时 PY_c 改为可选下载方案。

@@ -51,6 +51,42 @@ public protocol TextOutput: AnyObject {
     var hasText: Bool { get }
 }
 
+/// 一个二态方案开关（rime `switches` 中带 `name` 且有 `states/@0`、`states/@1` 的条目）。
+public struct SwitchInfo: Hashable, Sendable {
+    public let name: String
+    /// `[关闭状态文字, 开启状态文字]`。
+    public let states: [String]
+    public let isOn: Bool
+
+    public init(name: String, states: [String], isOn: Bool) {
+        self.name = name
+        self.states = states
+        self.isOn = isOn
+    }
+
+    /// 当前状态文字（`false` 取 `states[0]`，`true` 取 `states[1]`）。
+    public var stateLabel: String {
+        guard !states.isEmpty else { return isOn ? "on" : "off" }
+        let index = isOn ? min(1, states.count - 1) : 0
+        return states[index]
+    }
+}
+
+/// 方案列表项。
+public struct SchemaInfo: Hashable, Sendable {
+    public let schemaId: String
+    public let name: String
+
+    public init(schemaId: String, name: String) {
+        self.schemaId = schemaId
+        self.name = name
+    }
+
+    public var displayName: String {
+        name.isEmpty ? schemaId : name
+    }
+}
+
 /// 抽象出来的 rime 会话。
 ///
 /// 这样 `InputController` 完全不知道 librime 的存在：Linux 单测用
@@ -74,6 +110,22 @@ public protocol InputEngine: AnyObject {
     func snapshot(limit: Int) -> InputSnapshot
 
     func setOption(_ name: String, value: Bool)
+
+    /// 读取当前会话的选项（如 `ascii_mode`）。
+    func option(_ name: String) -> Bool
+
+    /// 当前方案的所有二态开关（含当前值）。
+    func switches() -> [SwitchInfo]
+
+    /// 可用方案列表。
+    func schemaList() -> [SchemaInfo]
+
+    /// 当前会话的方案 id。
+    func currentSchemaId() -> String?
+
+    /// 送一串字符给 rime（符号表中的 `/code`）。
+    @discardableResult
+    func inputString(_ text: String) -> Bool
 
     @discardableResult
     func selectSchema(_ schemaId: String) -> Bool

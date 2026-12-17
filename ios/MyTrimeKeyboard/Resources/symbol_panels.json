@@ -1,0 +1,10981 @@
+{
+  "schemaVersion": 1,
+  "generatedFrom": "app/src/main/assets/shared/mytrime.trime.yaml",
+  "generator": "ios/Scripts/gen-symbol-panels.py",
+  "panels": [
+    {
+      "id": "emoji",
+      "name": "emoji",
+      "type": "SINGLE",
+      "items": [
+        {
+          "label": "🙂",
+          "text": "🙂"
+        },
+        {
+          "label": "😂",
+          "text": "😂"
+        },
+        {
+          "label": "🤣",
+          "text": "🤣"
+        },
+        {
+          "label": "😆",
+          "text": "😆"
+        },
+        {
+          "label": "🙃",
+          "text": "🙃"
+        },
+        {
+          "label": "😅",
+          "text": "😅"
+        },
+        {
+          "label": "🥺",
+          "text": "🥺"
+        },
+        {
+          "label": "😎",
+          "text": "😎"
+        },
+        {
+          "label": "👀",
+          "text": "👀"
+        },
+        {
+          "label": "🙈",
+          "text": "🙈"
+        },
+        {
+          "label": "🙉",
+          "text": "🙉"
+        },
+        {
+          "label": "🙊",
+          "text": "🙊"
+        },
+        {
+          "label": "☹",
+          "text": "☹"
+        },
+        {
+          "label": "😑",
+          "text": "😑"
+        },
+        {
+          "label": "😄",
+          "text": "😄"
+        },
+        {
+          "label": "🤐",
+          "text": "🤐"
+        },
+        {
+          "label": "😨",
+          "text": "😨"
+        },
+        {
+          "label": "😱",
+          "text": "😱"
+        },
+        {
+          "label": "🌚",
+          "text": "🌚"
+        },
+        {
+          "label": "🌝",
+          "text": "🌝"
+        },
+        {
+          "label": "🤔",
+          "text": "🤔"
+        },
+        {
+          "label": "❤",
+          "text": "❤"
+        },
+        {
+          "label": "💔",
+          "text": "💔"
+        },
+        {
+          "label": "🌹",
+          "text": "🌹"
+        },
+        {
+          "label": "💣",
+          "text": "💣"
+        },
+        {
+          "label": "👌",
+          "text": "👌"
+        },
+        {
+          "label": "👍",
+          "text": "👍"
+        },
+        {
+          "label": "😣",
+          "text": "😣"
+        },
+        {
+          "label": "😥",
+          "text": "😥"
+        },
+        {
+          "label": "😮",
+          "text": "😮"
+        },
+        {
+          "label": "🙄",
+          "text": "🙄"
+        },
+        {
+          "label": "😏",
+          "text": "😏"
+        },
+        {
+          "label": "😕",
+          "text": "😕"
+        },
+        {
+          "label": "😯",
+          "text": "😯"
+        },
+        {
+          "label": "😪",
+          "text": "😪"
+        },
+        {
+          "label": "😫",
+          "text": "😫"
+        },
+        {
+          "label": "😴",
+          "text": "😴"
+        },
+        {
+          "label": "😌",
+          "text": "😌"
+        },
+        {
+          "label": "🤑",
+          "text": "🤑"
+        },
+        {
+          "label": "😉",
+          "text": "😉"
+        },
+        {
+          "label": "😋",
+          "text": "😋"
+        },
+        {
+          "label": "😎",
+          "text": "😎"
+        },
+        {
+          "label": "😍",
+          "text": "😍"
+        },
+        {
+          "label": "😘",
+          "text": "😘"
+        },
+        {
+          "label": "😚",
+          "text": "😚"
+        },
+        {
+          "label": "😛",
+          "text": "😛"
+        },
+        {
+          "label": "😜",
+          "text": "😜"
+        },
+        {
+          "label": "😝",
+          "text": "😝"
+        },
+        {
+          "label": "😒",
+          "text": "😒"
+        },
+        {
+          "label": "😓",
+          "text": "😓"
+        },
+        {
+          "label": "😔",
+          "text": "😔"
+        },
+        {
+          "label": "😲",
+          "text": "😲"
+        },
+        {
+          "label": "😷",
+          "text": "😷"
+        },
+        {
+          "label": "🤒",
+          "text": "🤒"
+        },
+        {
+          "label": "😇",
+          "text": "😇"
+        },
+        {
+          "label": "🤓",
+          "text": "🤓"
+        },
+        {
+          "label": "🤗",
+          "text": "🤗"
+        },
+        {
+          "label": "🤕",
+          "text": "🤕"
+        },
+        {
+          "label": "🙁",
+          "text": "🙁"
+        },
+        {
+          "label": "😖",
+          "text": "😖"
+        },
+        {
+          "label": "😞",
+          "text": "😞"
+        },
+        {
+          "label": "😟",
+          "text": "😟"
+        },
+        {
+          "label": "😤",
+          "text": "😤"
+        },
+        {
+          "label": "😢",
+          "text": "😢"
+        },
+        {
+          "label": "😭",
+          "text": "😭"
+        },
+        {
+          "label": "😦",
+          "text": "😦"
+        },
+        {
+          "label": "😧",
+          "text": "😧"
+        },
+        {
+          "label": "😨",
+          "text": "😨"
+        },
+        {
+          "label": "😩",
+          "text": "😩"
+        },
+        {
+          "label": "😬",
+          "text": "😬"
+        },
+        {
+          "label": "😰",
+          "text": "😰"
+        },
+        {
+          "label": "😳",
+          "text": "😳"
+        },
+        {
+          "label": "😵",
+          "text": "😵"
+        },
+        {
+          "label": "😡",
+          "text": "😡"
+        },
+        {
+          "label": "😠",
+          "text": "😠"
+        },
+        {
+          "label": "☝",
+          "text": "☝"
+        },
+        {
+          "label": "✌",
+          "text": "✌"
+        },
+        {
+          "label": "🖕",
+          "text": "🖕"
+        },
+        {
+          "label": "👎",
+          "text": "👎"
+        },
+        {
+          "label": "🙏",
+          "text": "🙏"
+        },
+        {
+          "label": "🤘",
+          "text": "🤘"
+        },
+        {
+          "label": "👏",
+          "text": "👏"
+        },
+        {
+          "label": "💪",
+          "text": "💪"
+        },
+        {
+          "label": "💋",
+          "text": "💋"
+        },
+        {
+          "label": "☘",
+          "text": "☘"
+        },
+        {
+          "label": "🍀",
+          "text": "🍀"
+        },
+        {
+          "label": "🌸",
+          "text": "🌸"
+        },
+        {
+          "label": "☕",
+          "text": "☕"
+        },
+        {
+          "label": "🍵",
+          "text": "🍵"
+        },
+        {
+          "label": "🍺",
+          "text": "🍺"
+        },
+        {
+          "label": "🍻",
+          "text": "🍻"
+        },
+        {
+          "label": "🍦",
+          "text": "🍦"
+        },
+        {
+          "label": "🍬",
+          "text": "🍬"
+        },
+        {
+          "label": "🍚",
+          "text": "🍚"
+        },
+        {
+          "label": "🍜",
+          "text": "🍜"
+        },
+        {
+          "label": "🍲",
+          "text": "🍲"
+        },
+        {
+          "label": "🍖",
+          "text": "🍖"
+        },
+        {
+          "label": "🎂",
+          "text": "🎂"
+        },
+        {
+          "label": "💤",
+          "text": "💤"
+        }
+      ]
+    },
+    {
+      "id": "math",
+      "name": "数学",
+      "type": "SINGLE",
+      "items": [
+        {
+          "label": "≈",
+          "text": "≈"
+        },
+        {
+          "label": "＝",
+          "text": "＝"
+        },
+        {
+          "label": "≠",
+          "text": "≠"
+        },
+        {
+          "label": "≌",
+          "text": "≌"
+        },
+        {
+          "label": "<",
+          "text": "<"
+        },
+        {
+          "label": ">",
+          "text": ">"
+        },
+        {
+          "label": "≤",
+          "text": "≤"
+        },
+        {
+          "label": "≥",
+          "text": "≥"
+        },
+        {
+          "label": "≡",
+          "text": "≡"
+        },
+        {
+          "label": "(",
+          "text": "("
+        },
+        {
+          "label": ")",
+          "text": ")"
+        },
+        {
+          "label": "[",
+          "text": "["
+        },
+        {
+          "label": "]",
+          "text": "]"
+        },
+        {
+          "label": "{",
+          "text": "{"
+        },
+        {
+          "label": "}",
+          "text": "}"
+        },
+        {
+          "label": "-",
+          "text": "-"
+        },
+        {
+          "label": "+",
+          "text": "+"
+        },
+        {
+          "label": "±",
+          "text": "±"
+        },
+        {
+          "label": "×",
+          "text": "×"
+        },
+        {
+          "label": "*",
+          "text": "*"
+        },
+        {
+          "label": "/",
+          "text": "/"
+        },
+        {
+          "label": "÷",
+          "text": "÷"
+        },
+        {
+          "label": "&",
+          "text": "&"
+        },
+        {
+          "label": "∥",
+          "text": "∥"
+        },
+        {
+          "label": "%",
+          "text": "%"
+        },
+        {
+          "label": "‰",
+          "text": "‰"
+        },
+        {
+          "label": "‱",
+          "text": "‱"
+        },
+        {
+          "label": "°",
+          "text": "°"
+        },
+        {
+          "label": "′",
+          "text": "′"
+        },
+        {
+          "label": "″",
+          "text": "″"
+        },
+        {
+          "label": "∫",
+          "text": "∫"
+        },
+        {
+          "label": "∮",
+          "text": "∮"
+        },
+        {
+          "label": "∯",
+          "text": "∯"
+        },
+        {
+          "label": "∬",
+          "text": "∬"
+        },
+        {
+          "label": "∭",
+          "text": "∭"
+        },
+        {
+          "label": "∰",
+          "text": "∰"
+        },
+        {
+          "label": "∞",
+          "text": "∞"
+        },
+        {
+          "label": "∑",
+          "text": "∑"
+        },
+        {
+          "label": "∧",
+          "text": "∧"
+        },
+        {
+          "label": "∏",
+          "text": "∏"
+        },
+        {
+          "label": "∈",
+          "text": "∈"
+        },
+        {
+          "label": "∵",
+          "text": "∵"
+        },
+        {
+          "label": "∴",
+          "text": "∴"
+        },
+        {
+          "label": "⊥",
+          "text": "⊥"
+        },
+        {
+          "label": "∝",
+          "text": "∝"
+        },
+        {
+          "label": "∨",
+          "text": "∨"
+        },
+        {
+          "label": "∪",
+          "text": "∪"
+        },
+        {
+          "label": "•",
+          "text": "•"
+        },
+        {
+          "label": "√",
+          "text": "√"
+        },
+        {
+          "label": "〒",
+          "text": "〒"
+        },
+        {
+          "label": "∝",
+          "text": "∝"
+        },
+        {
+          "label": "∽",
+          "text": "∽"
+        },
+        {
+          "label": "∈",
+          "text": "∈"
+        },
+        {
+          "label": "∩",
+          "text": "∩"
+        },
+        {
+          "label": "∧",
+          "text": "∧"
+        },
+        {
+          "label": "⊙",
+          "text": "⊙"
+        },
+        {
+          "label": "⌒",
+          "text": "⌒"
+        },
+        {
+          "label": "∥",
+          "text": "∥"
+        },
+        {
+          "label": "∟",
+          "text": "∟"
+        },
+        {
+          "label": "∣",
+          "text": "∣"
+        },
+        {
+          "label": "∂",
+          "text": "∂"
+        },
+        {
+          "label": "∆",
+          "text": "∆"
+        },
+        {
+          "label": "∞",
+          "text": "∞"
+        },
+        {
+          "label": "≌",
+          "text": "≌"
+        },
+        {
+          "label": "∉",
+          "text": "∉"
+        },
+        {
+          "label": "∪",
+          "text": "∪"
+        },
+        {
+          "label": "∨",
+          "text": "∨"
+        },
+        {
+          "label": "⊕",
+          "text": "⊕"
+        },
+        {
+          "label": "⊿",
+          "text": "⊿"
+        },
+        {
+          "label": "⊥",
+          "text": "⊥"
+        },
+        {
+          "label": "∠",
+          "text": "∠"
+        },
+        {
+          "label": "∫",
+          "text": "∫"
+        },
+        {
+          "label": "∬",
+          "text": "∬"
+        },
+        {
+          "label": "∭",
+          "text": "∭"
+        }
+      ]
+    },
+    {
+      "id": "ascii",
+      "name": "英文",
+      "type": "SINGLE",
+      "items": [
+        {
+          "label": ",",
+          "text": ","
+        },
+        {
+          "label": ".",
+          "text": "."
+        },
+        {
+          "label": "?",
+          "text": "?"
+        },
+        {
+          "label": "!",
+          "text": "!"
+        },
+        {
+          "label": ":",
+          "text": ":"
+        },
+        {
+          "label": ";",
+          "text": ";"
+        },
+        {
+          "label": "/",
+          "text": "/"
+        },
+        {
+          "label": "\\",
+          "text": "\\"
+        },
+        {
+          "label": "|",
+          "text": "|"
+        },
+        {
+          "label": "*",
+          "text": "*"
+        },
+        {
+          "label": "-",
+          "text": "-"
+        },
+        {
+          "label": "+",
+          "text": "+"
+        },
+        {
+          "label": "=",
+          "text": "="
+        },
+        {
+          "label": "^",
+          "text": "^"
+        },
+        {
+          "label": "$",
+          "text": "$"
+        },
+        {
+          "label": "`",
+          "text": "`"
+        },
+        {
+          "label": "'",
+          "text": "'"
+        },
+        {
+          "label": "\"",
+          "text": "\""
+        },
+        {
+          "label": "^",
+          "text": "^"
+        },
+        {
+          "label": "~",
+          "text": "~"
+        },
+        {
+          "label": "@",
+          "text": "@"
+        },
+        {
+          "label": "#",
+          "text": "#"
+        },
+        {
+          "label": "%",
+          "text": "%"
+        },
+        {
+          "label": "&",
+          "text": "&"
+        },
+        {
+          "label": "(",
+          "text": "("
+        },
+        {
+          "label": ")",
+          "text": ")"
+        },
+        {
+          "label": "[",
+          "text": "["
+        },
+        {
+          "label": "]",
+          "text": "]"
+        },
+        {
+          "label": "{",
+          "text": "{"
+        },
+        {
+          "label": "}",
+          "text": "}"
+        },
+        {
+          "label": "_",
+          "text": "_"
+        }
+      ]
+    },
+    {
+      "id": "cn",
+      "name": "中文",
+      "type": "SINGLE",
+      "items": [
+        {
+          "label": "，",
+          "text": "，"
+        },
+        {
+          "label": "。",
+          "text": "。"
+        },
+        {
+          "label": "？",
+          "text": "？"
+        },
+        {
+          "label": "！",
+          "text": "！"
+        },
+        {
+          "label": "：",
+          "text": "："
+        },
+        {
+          "label": "、",
+          "text": "、"
+        },
+        {
+          "label": "“",
+          "text": "“"
+        },
+        {
+          "label": "”",
+          "text": "”"
+        },
+        {
+          "label": "‘",
+          "text": "‘"
+        },
+        {
+          "label": "···",
+          "text": "···"
+        },
+        {
+          "label": "……",
+          "text": "……"
+        },
+        {
+          "label": "-",
+          "text": "-"
+        },
+        {
+          "label": "破折",
+          "text": "——"
+        },
+        {
+          "label": "（",
+          "text": "（"
+        },
+        {
+          "label": "）",
+          "text": "）"
+        },
+        {
+          "label": "【",
+          "text": "【"
+        },
+        {
+          "label": "】",
+          "text": "】"
+        },
+        {
+          "label": "《",
+          "text": "《"
+        },
+        {
+          "label": "》",
+          "text": "》"
+        },
+        {
+          "label": "［",
+          "text": "［"
+        },
+        {
+          "label": "］",
+          "text": "］"
+        },
+        {
+          "label": "｛",
+          "text": "｛"
+        },
+        {
+          "label": "｝",
+          "text": "｝"
+        },
+        {
+          "label": "「",
+          "text": "「"
+        },
+        {
+          "label": "」",
+          "text": "」"
+        },
+        {
+          "label": "『",
+          "text": "『"
+        },
+        {
+          "label": "』",
+          "text": "』"
+        },
+        {
+          "label": "～",
+          "text": "～"
+        }
+      ]
+    },
+    {
+      "id": "history",
+      "name": "常用",
+      "type": "HISTORY",
+      "items": []
+    },
+    {
+      "id": "symbollist",
+      "name": "符号表",
+      "type": "SYMBOL",
+      "items": [
+        {
+          "label": "符号",
+          "text": "/fh"
+        },
+        {
+          "label": "电脑",
+          "text": "/dn"
+        },
+        {
+          "label": "象棋",
+          "text": "/xq"
+        },
+        {
+          "label": "麻将",
+          "text": "/mj"
+        },
+        {
+          "label": "骰子",
+          "text": "/sz"
+        },
+        {
+          "label": "扑克",
+          "text": "/pk"
+        },
+        {
+          "label": "天气",
+          "text": "/tq"
+        },
+        {
+          "label": "音乐",
+          "text": "/yy"
+        },
+        {
+          "label": "八卦",
+          "text": "/bg"
+        },
+        {
+          "label": "易经",
+          "text": "/lssg"
+        },
+        {
+          "label": "天体",
+          "text": "/tt"
+        },
+        {
+          "label": "星座",
+          "text": "/xz"
+        },
+        {
+          "label": "星号",
+          "text": "/xh"
+        },
+        {
+          "label": "方块",
+          "text": "/fk"
+        },
+        {
+          "label": "几何",
+          "text": "/jh"
+        },
+        {
+          "label": "箭头",
+          "text": "/jt"
+        },
+        {
+          "label": "数学",
+          "text": "/sx"
+        },
+        {
+          "label": "上标",
+          "text": "/sb"
+        },
+        {
+          "label": "下标",
+          "text": "/xb"
+        },
+        {
+          "label": "单位",
+          "text": "/dw"
+        },
+        {
+          "label": "货币",
+          "text": "/hb"
+        },
+        {
+          "label": "拼音",
+          "text": "/py"
+        },
+        {
+          "label": "注音",
+          "text": "/zy"
+        },
+        {
+          "label": "假名",
+          "text": "/jm"
+        },
+        {
+          "label": "片假",
+          "text": "/pjm"
+        },
+        {
+          "label": "韩文",
+          "text": "/hw"
+        },
+        {
+          "label": "希腊",
+          "text": "/xl"
+        },
+        {
+          "label": "希大",
+          "text": "/xld"
+        },
+        {
+          "label": "罗马",
+          "text": "/lm"
+        },
+        {
+          "label": "罗大",
+          "text": "/lmd"
+        },
+        {
+          "label": "俄语",
+          "text": "/ey"
+        },
+        {
+          "label": "俄大",
+          "text": "/eyd"
+        },
+        {
+          "label": "表情",
+          "text": "/bq"
+        },
+        {
+          "label": "一",
+          "text": "/1"
+        },
+        {
+          "label": "二",
+          "text": "/2"
+        },
+        {
+          "label": "三",
+          "text": "/3"
+        },
+        {
+          "label": "四",
+          "text": "/4"
+        },
+        {
+          "label": "五",
+          "text": "/5"
+        },
+        {
+          "label": "六",
+          "text": "/6"
+        },
+        {
+          "label": "七",
+          "text": "/7"
+        },
+        {
+          "label": "八",
+          "text": "/8"
+        },
+        {
+          "label": "九",
+          "text": "/9"
+        },
+        {
+          "label": "零",
+          "text": "/0"
+        },
+        {
+          "label": "十",
+          "text": "/10"
+        },
+        {
+          "label": "分数",
+          "text": "/fs"
+        },
+        {
+          "label": "标点",
+          "text": "/bd"
+        },
+        {
+          "label": "偏旁",
+          "text": "/pp"
+        },
+        {
+          "label": "竖标",
+          "text": "/bdz"
+        }
+      ]
+    },
+    {
+      "id": "list",
+      "name": "列表",
+      "type": "SINGLE",
+      "items": [
+        {
+          "label": "①",
+          "text": "①"
+        },
+        {
+          "label": "②",
+          "text": "②"
+        },
+        {
+          "label": "③",
+          "text": "③"
+        },
+        {
+          "label": "④",
+          "text": "④"
+        },
+        {
+          "label": "⑤",
+          "text": "⑤"
+        },
+        {
+          "label": "⑥",
+          "text": "⑥"
+        },
+        {
+          "label": "⑦",
+          "text": "⑦"
+        },
+        {
+          "label": "⑧",
+          "text": "⑧"
+        },
+        {
+          "label": "⑨",
+          "text": "⑨"
+        },
+        {
+          "label": "⑩",
+          "text": "⑩"
+        },
+        {
+          "label": "⒈",
+          "text": "⒈"
+        },
+        {
+          "label": "⒉",
+          "text": "⒉"
+        },
+        {
+          "label": "⒊",
+          "text": "⒊"
+        },
+        {
+          "label": "⒋",
+          "text": "⒋"
+        },
+        {
+          "label": "⒌",
+          "text": "⒌"
+        },
+        {
+          "label": "⒍",
+          "text": "⒍"
+        },
+        {
+          "label": "⒎",
+          "text": "⒎"
+        },
+        {
+          "label": "⒏",
+          "text": "⒏"
+        },
+        {
+          "label": "⒐",
+          "text": "⒐"
+        },
+        {
+          "label": "⒑",
+          "text": "⒑"
+        },
+        {
+          "label": "⒒",
+          "text": "⒒"
+        },
+        {
+          "label": "⒓",
+          "text": "⒓"
+        },
+        {
+          "label": "⒔",
+          "text": "⒔"
+        },
+        {
+          "label": "⒕",
+          "text": "⒕"
+        },
+        {
+          "label": "⒖",
+          "text": "⒖"
+        },
+        {
+          "label": "⒗",
+          "text": "⒗"
+        },
+        {
+          "label": "⒘",
+          "text": "⒘"
+        },
+        {
+          "label": "⒙",
+          "text": "⒙"
+        },
+        {
+          "label": "⒚",
+          "text": "⒚"
+        },
+        {
+          "label": "⒛",
+          "text": "⒛"
+        },
+        {
+          "label": "⑴",
+          "text": "⑴"
+        },
+        {
+          "label": "⑵",
+          "text": "⑵"
+        },
+        {
+          "label": "⑶",
+          "text": "⑶"
+        },
+        {
+          "label": "⑷",
+          "text": "⑷"
+        },
+        {
+          "label": "⑸",
+          "text": "⑸"
+        },
+        {
+          "label": "⑹",
+          "text": "⑹"
+        },
+        {
+          "label": "⑺",
+          "text": "⑺"
+        },
+        {
+          "label": "⑻",
+          "text": "⑻"
+        },
+        {
+          "label": "⑼",
+          "text": "⑼"
+        },
+        {
+          "label": "⑽",
+          "text": "⑽"
+        },
+        {
+          "label": "⑾",
+          "text": "⑾"
+        },
+        {
+          "label": "⑿",
+          "text": "⑿"
+        },
+        {
+          "label": "⒀",
+          "text": "⒀"
+        },
+        {
+          "label": "⒁",
+          "text": "⒁"
+        },
+        {
+          "label": "⒂",
+          "text": "⒂"
+        },
+        {
+          "label": "⒃",
+          "text": "⒃"
+        },
+        {
+          "label": "⒄",
+          "text": "⒄"
+        },
+        {
+          "label": "⒅",
+          "text": "⒅"
+        },
+        {
+          "label": "⒆",
+          "text": "⒆"
+        },
+        {
+          "label": "⒇",
+          "text": "⒇"
+        },
+        {
+          "label": "㈠",
+          "text": "㈠"
+        },
+        {
+          "label": "㈡",
+          "text": "㈡"
+        },
+        {
+          "label": "㈢",
+          "text": "㈢"
+        },
+        {
+          "label": "㈣",
+          "text": "㈣"
+        },
+        {
+          "label": "㈤",
+          "text": "㈤"
+        },
+        {
+          "label": "㈥",
+          "text": "㈥"
+        },
+        {
+          "label": "㈦",
+          "text": "㈦"
+        },
+        {
+          "label": "㈧",
+          "text": "㈧"
+        },
+        {
+          "label": "㈨",
+          "text": "㈨"
+        },
+        {
+          "label": "㈩",
+          "text": "㈩"
+        },
+        {
+          "label": "➊",
+          "text": "➊"
+        },
+        {
+          "label": "➋",
+          "text": "➋"
+        },
+        {
+          "label": "➌",
+          "text": "➌"
+        },
+        {
+          "label": "➍",
+          "text": "➍"
+        },
+        {
+          "label": "➎",
+          "text": "➎"
+        },
+        {
+          "label": "➏",
+          "text": "➏"
+        },
+        {
+          "label": "➐",
+          "text": "➐"
+        },
+        {
+          "label": "➑",
+          "text": "➑"
+        },
+        {
+          "label": "➒",
+          "text": "➒"
+        },
+        {
+          "label": "➓",
+          "text": "➓"
+        },
+        {
+          "label": "㊀",
+          "text": "㊀"
+        },
+        {
+          "label": "㊁",
+          "text": "㊁"
+        },
+        {
+          "label": "㊂",
+          "text": "㊂"
+        },
+        {
+          "label": "㊃",
+          "text": "㊃"
+        },
+        {
+          "label": "㊄",
+          "text": "㊄"
+        },
+        {
+          "label": "㊅",
+          "text": "㊅"
+        },
+        {
+          "label": "㊆",
+          "text": "㊆"
+        },
+        {
+          "label": "㊇",
+          "text": "㊇"
+        },
+        {
+          "label": "㊈",
+          "text": "㊈"
+        },
+        {
+          "label": "㊉",
+          "text": "㊉"
+        },
+        {
+          "label": "ⅰ",
+          "text": "ⅰ"
+        },
+        {
+          "label": "ⅱ",
+          "text": "ⅱ"
+        },
+        {
+          "label": "ⅲ",
+          "text": "ⅲ"
+        },
+        {
+          "label": "ⅳ",
+          "text": "ⅳ"
+        },
+        {
+          "label": "ⅴ",
+          "text": "ⅴ"
+        },
+        {
+          "label": "ⅵ",
+          "text": "ⅵ"
+        },
+        {
+          "label": "ⅶ",
+          "text": "ⅶ"
+        },
+        {
+          "label": "ⅷ",
+          "text": "ⅷ"
+        },
+        {
+          "label": "ⅸ",
+          "text": "ⅸ"
+        },
+        {
+          "label": "ⅹ",
+          "text": "ⅹ"
+        },
+        {
+          "label": "Ⅰ",
+          "text": "Ⅰ"
+        },
+        {
+          "label": "Ⅱ",
+          "text": "Ⅱ"
+        },
+        {
+          "label": "Ⅲ",
+          "text": "Ⅲ"
+        },
+        {
+          "label": "Ⅳ",
+          "text": "Ⅳ"
+        },
+        {
+          "label": "Ⅴ",
+          "text": "Ⅴ"
+        },
+        {
+          "label": "Ⅵ",
+          "text": "Ⅵ"
+        },
+        {
+          "label": "Ⅶ",
+          "text": "Ⅶ"
+        },
+        {
+          "label": "Ⅷ",
+          "text": "Ⅷ"
+        },
+        {
+          "label": "Ⅸ",
+          "text": "Ⅸ"
+        },
+        {
+          "label": "Ⅹ",
+          "text": "Ⅹ"
+        }
+      ]
+    },
+    {
+      "id": "ids",
+      "name": "IDS",
+      "type": "SINGLE",
+      "items": [
+        {
+          "label": "⿰",
+          "text": "⿰"
+        },
+        {
+          "label": "⿱",
+          "text": "⿱"
+        },
+        {
+          "label": "⿲",
+          "text": "⿲"
+        },
+        {
+          "label": "⿳",
+          "text": "⿳"
+        },
+        {
+          "label": "⿴",
+          "text": "⿴"
+        },
+        {
+          "label": "⿵",
+          "text": "⿵"
+        },
+        {
+          "label": "⿶",
+          "text": "⿶"
+        },
+        {
+          "label": "⿷",
+          "text": "⿷"
+        },
+        {
+          "label": "⿸",
+          "text": "⿸"
+        },
+        {
+          "label": "⿹",
+          "text": "⿹"
+        },
+        {
+          "label": "⿺",
+          "text": "⿺"
+        },
+        {
+          "label": "⿻",
+          "text": "⿻"
+        },
+        {
+          "label": "↷",
+          "text": "↷"
+        },
+        {
+          "label": "↔",
+          "text": "↔"
+        }
+      ]
+    },
+    {
+      "id": "symbol",
+      "name": "特殊",
+      "type": "SINGLE",
+      "items": [
+        {
+          "label": "△",
+          "text": "△"
+        },
+        {
+          "label": "▽",
+          "text": "▽"
+        },
+        {
+          "label": "○",
+          "text": "○"
+        },
+        {
+          "label": "◇",
+          "text": "◇"
+        },
+        {
+          "label": "□",
+          "text": "□"
+        },
+        {
+          "label": "☆",
+          "text": "☆"
+        },
+        {
+          "label": "▲",
+          "text": "▲"
+        },
+        {
+          "label": "▼",
+          "text": "▼"
+        },
+        {
+          "label": "●",
+          "text": "●"
+        },
+        {
+          "label": "◆",
+          "text": "◆"
+        },
+        {
+          "label": "■",
+          "text": "■"
+        },
+        {
+          "label": "★",
+          "text": "★"
+        },
+        {
+          "label": "▷",
+          "text": "▷"
+        },
+        {
+          "label": "◁",
+          "text": "◁"
+        },
+        {
+          "label": "▶",
+          "text": "▶"
+        },
+        {
+          "label": "◀",
+          "text": "◀"
+        },
+        {
+          "label": "♻",
+          "text": "♻"
+        },
+        {
+          "label": "♲",
+          "text": "♲"
+        },
+        {
+          "label": "†",
+          "text": "†"
+        },
+        {
+          "label": "⚝",
+          "text": "⚝"
+        },
+        {
+          "label": "✡",
+          "text": "✡"
+        },
+        {
+          "label": "⚹",
+          "text": "⚹"
+        },
+        {
+          "label": "✦",
+          "text": "✦"
+        },
+        {
+          "label": "✸",
+          "text": "✸"
+        },
+        {
+          "label": "✹",
+          "text": "✹"
+        },
+        {
+          "label": "￼",
+          "text": "￼"
+        },
+        {
+          "label": "�",
+          "text": "�"
+        },
+        {
+          "label": "×",
+          "text": "×"
+        },
+        {
+          "label": "⌫",
+          "text": "⌫"
+        },
+        {
+          "label": "☑",
+          "text": "☑"
+        },
+        {
+          "label": "☒",
+          "text": "☒"
+        },
+        {
+          "label": "✅",
+          "text": "✅"
+        },
+        {
+          "label": "❎",
+          "text": "❎"
+        },
+        {
+          "label": "✔",
+          "text": "✔"
+        },
+        {
+          "label": "✘",
+          "text": "✘"
+        },
+        {
+          "label": "✓",
+          "text": "✓"
+        },
+        {
+          "label": "✗",
+          "text": "✗"
+        },
+        {
+          "label": "☀",
+          "text": "☀"
+        },
+        {
+          "label": "☼",
+          "text": "☼"
+        },
+        {
+          "label": "☽",
+          "text": "☽"
+        },
+        {
+          "label": "☾",
+          "text": "☾"
+        },
+        {
+          "label": "◑",
+          "text": "◑"
+        },
+        {
+          "label": "◐",
+          "text": "◐"
+        },
+        {
+          "label": "㏂",
+          "text": "㏂"
+        },
+        {
+          "label": "㏘",
+          "text": "㏘"
+        },
+        {
+          "label": "☭",
+          "text": "☭"
+        },
+        {
+          "label": "♀",
+          "text": "♀"
+        },
+        {
+          "label": "♂",
+          "text": "♂"
+        },
+        {
+          "label": "☹",
+          "text": "☹"
+        },
+        {
+          "label": "☻",
+          "text": "☻"
+        },
+        {
+          "label": "☠",
+          "text": "☠"
+        },
+        {
+          "label": "☜",
+          "text": "☜"
+        },
+        {
+          "label": "☝",
+          "text": "☝"
+        },
+        {
+          "label": "☞",
+          "text": "☞"
+        },
+        {
+          "label": "☚",
+          "text": "☚"
+        },
+        {
+          "label": "☟",
+          "text": "☟"
+        },
+        {
+          "label": "☛",
+          "text": "☛"
+        },
+        {
+          "label": "▪",
+          "text": "▪"
+        },
+        {
+          "label": "•",
+          "text": "•"
+        },
+        {
+          "label": "‥",
+          "text": "‥"
+        },
+        {
+          "label": "…",
+          "text": "…"
+        },
+        {
+          "label": "∷",
+          "text": "∷"
+        },
+        {
+          "label": "※",
+          "text": "※"
+        },
+        {
+          "label": "♩",
+          "text": "♩"
+        },
+        {
+          "label": "♪",
+          "text": "♪"
+        },
+        {
+          "label": "♫",
+          "text": "♫"
+        },
+        {
+          "label": "♬",
+          "text": "♬"
+        },
+        {
+          "label": "§",
+          "text": "§"
+        },
+        {
+          "label": "°",
+          "text": "°"
+        },
+        {
+          "label": "♭",
+          "text": "♭"
+        },
+        {
+          "label": "♯",
+          "text": "♯"
+        },
+        {
+          "label": "♮",
+          "text": "♮"
+        },
+        {
+          "label": "‖",
+          "text": "‖"
+        },
+        {
+          "label": "¶",
+          "text": "¶"
+        },
+        {
+          "label": "№",
+          "text": "№"
+        },
+        {
+          "label": "◎",
+          "text": "◎"
+        },
+        {
+          "label": "¤",
+          "text": "¤"
+        },
+        {
+          "label": "۞",
+          "text": "۞"
+        },
+        {
+          "label": "℗",
+          "text": "℗"
+        },
+        {
+          "label": "®",
+          "text": "®"
+        },
+        {
+          "label": "©",
+          "text": "©"
+        },
+        {
+          "label": "卍",
+          "text": "卍"
+        },
+        {
+          "label": "卐",
+          "text": "卐"
+        },
+        {
+          "label": "℡",
+          "text": "℡"
+        },
+        {
+          "label": "™",
+          "text": "™"
+        },
+        {
+          "label": "㏇",
+          "text": "㏇"
+        },
+        {
+          "label": "Φ",
+          "text": "Φ"
+        },
+        {
+          "label": "⇦",
+          "text": "⇦"
+        },
+        {
+          "label": "⇧",
+          "text": "⇧"
+        },
+        {
+          "label": "⇨",
+          "text": "⇨"
+        },
+        {
+          "label": "⇩",
+          "text": "⇩"
+        },
+        {
+          "label": "⇪",
+          "text": "⇪"
+        },
+        {
+          "label": "↖",
+          "text": "↖"
+        },
+        {
+          "label": "↑",
+          "text": "↑"
+        },
+        {
+          "label": "↗",
+          "text": "↗"
+        },
+        {
+          "label": "←",
+          "text": "←"
+        },
+        {
+          "label": "↔",
+          "text": "↔"
+        },
+        {
+          "label": "→",
+          "text": "→"
+        },
+        {
+          "label": "↙",
+          "text": "↙"
+        },
+        {
+          "label": "↓",
+          "text": "↓"
+        },
+        {
+          "label": "↘",
+          "text": "↘"
+        },
+        {
+          "label": "⇄",
+          "text": "⇄"
+        },
+        {
+          "label": "⇅",
+          "text": "⇅"
+        },
+        {
+          "label": "⇆",
+          "text": "⇆"
+        },
+        {
+          "label": "⇤",
+          "text": "⇤"
+        },
+        {
+          "label": "↩",
+          "text": "↩"
+        },
+        {
+          "label": "⇥",
+          "text": "⇥"
+        },
+        {
+          "label": "▸",
+          "text": "▸"
+        },
+        {
+          "label": "◂",
+          "text": "◂"
+        },
+        {
+          "label": "▴",
+          "text": "▴"
+        },
+        {
+          "label": "▾",
+          "text": "▾"
+        },
+        {
+          "label": "◤",
+          "text": "◤"
+        },
+        {
+          "label": "◥",
+          "text": "◥"
+        },
+        {
+          "label": "◣",
+          "text": "◣"
+        },
+        {
+          "label": "◢",
+          "text": "◢"
+        },
+        {
+          "label": "㊤",
+          "text": "㊤"
+        },
+        {
+          "label": "㊧",
+          "text": "㊧"
+        },
+        {
+          "label": "㊥",
+          "text": "㊥"
+        },
+        {
+          "label": "㊨",
+          "text": "㊨"
+        },
+        {
+          "label": "㊦",
+          "text": "㊦"
+        },
+        {
+          "label": "❏",
+          "text": "❏"
+        },
+        {
+          "label": "❐",
+          "text": "❐"
+        },
+        {
+          "label": "◲",
+          "text": "◲"
+        },
+        {
+          "label": "〼",
+          "text": "〼"
+        },
+        {
+          "label": "▢",
+          "text": "▢"
+        },
+        {
+          "label": "▣",
+          "text": "▣"
+        },
+        {
+          "label": "↶",
+          "text": "↶"
+        },
+        {
+          "label": "✁",
+          "text": "✁"
+        },
+        {
+          "label": "↷",
+          "text": "↷"
+        },
+        {
+          "label": "✍",
+          "text": "✍"
+        },
+        {
+          "label": "⏍",
+          "text": "⏍"
+        },
+        {
+          "label": "ϟ",
+          "text": "ϟ"
+        },
+        {
+          "label": "📝",
+          "text": "📝"
+        },
+        {
+          "label": "✎",
+          "text": "✎"
+        },
+        {
+          "label": "✆",
+          "text": "✆"
+        },
+        {
+          "label": "☱",
+          "text": "☱"
+        },
+        {
+          "label": "☰",
+          "text": "☰"
+        },
+        {
+          "label": "☴",
+          "text": "☴"
+        },
+        {
+          "label": "⚿",
+          "text": "⚿"
+        },
+        {
+          "label": "⛮",
+          "text": "⛮"
+        },
+        {
+          "label": "⚙",
+          "text": "⚙"
+        },
+        {
+          "label": "☲",
+          "text": "☲"
+        },
+        {
+          "label": "☯",
+          "text": "☯"
+        },
+        {
+          "label": "☵",
+          "text": "☵"
+        },
+        {
+          "label": "⛶",
+          "text": "⛶"
+        },
+        {
+          "label": "☩",
+          "text": "☩"
+        },
+        {
+          "label": "☐",
+          "text": "☐"
+        },
+        {
+          "label": "☳",
+          "text": "☳"
+        },
+        {
+          "label": "☷",
+          "text": "☷"
+        },
+        {
+          "label": "☶",
+          "text": "☶"
+        },
+        {
+          "label": "💬",
+          "text": "💬"
+        },
+        {
+          "label": "🗨",
+          "text": "🗨"
+        },
+        {
+          "label": "⟲",
+          "text": "⟲"
+        },
+        {
+          "label": "ღ",
+          "text": "ღ"
+        },
+        {
+          "label": "✈",
+          "text": "✈"
+        },
+        {
+          "label": "☂",
+          "text": "☂"
+        },
+        {
+          "label": "🎤",
+          "text": "🎤"
+        },
+        {
+          "label": "🌐",
+          "text": "🌐"
+        },
+        {
+          "label": "🔍",
+          "text": "🔍"
+        }
+      ]
+    },
+    {
+      "id": "pinyin",
+      "name": "拼音",
+      "type": "SINGLE",
+      "items": [
+        {
+          "label": "ā",
+          "text": "ā"
+        },
+        {
+          "label": "á",
+          "text": "á"
+        },
+        {
+          "label": "ǎ",
+          "text": "ǎ"
+        },
+        {
+          "label": "à",
+          "text": "à"
+        },
+        {
+          "label": "ō",
+          "text": "ō"
+        },
+        {
+          "label": "ó",
+          "text": "ó"
+        },
+        {
+          "label": "ē",
+          "text": "ē"
+        },
+        {
+          "label": "é",
+          "text": "é"
+        },
+        {
+          "label": "ě",
+          "text": "ě"
+        },
+        {
+          "label": "è",
+          "text": "è"
+        },
+        {
+          "label": "ǒ",
+          "text": "ǒ"
+        },
+        {
+          "label": "ò",
+          "text": "ò"
+        },
+        {
+          "label": "ī",
+          "text": "ī"
+        },
+        {
+          "label": "í",
+          "text": "í"
+        },
+        {
+          "label": "ǐ",
+          "text": "ǐ"
+        },
+        {
+          "label": "ì",
+          "text": "ì"
+        },
+        {
+          "label": "ū",
+          "text": "ū"
+        },
+        {
+          "label": "ú",
+          "text": "ú"
+        },
+        {
+          "label": "ǖ",
+          "text": "ǖ"
+        },
+        {
+          "label": "ǘ",
+          "text": "ǘ"
+        },
+        {
+          "label": "ǚ",
+          "text": "ǚ"
+        },
+        {
+          "label": "ǜ",
+          "text": "ǜ"
+        },
+        {
+          "label": "ǔ",
+          "text": "ǔ"
+        },
+        {
+          "label": "ù",
+          "text": "ù"
+        },
+        {
+          "label": "ê",
+          "text": "ê"
+        },
+        {
+          "label": "",
+          "text": ""
+        },
+        {
+          "label": "ü",
+          "text": "ü"
+        },
+        {
+          "label": "ń",
+          "text": "ń"
+        },
+        {
+          "label": "ň",
+          "text": "ň"
+        },
+        {
+          "label": "",
+          "text": ""
+        },
+        {
+          "label": "ㄚ",
+          "text": "ㄚ"
+        },
+        {
+          "label": "ㄛ",
+          "text": "ㄛ"
+        },
+        {
+          "label": "ㄜ",
+          "text": "ㄜ"
+        },
+        {
+          "label": "ㄧ",
+          "text": "ㄧ"
+        },
+        {
+          "label": "ㄨ",
+          "text": "ㄨ"
+        },
+        {
+          "label": "ㄩ",
+          "text": "ㄩ"
+        },
+        {
+          "label": "ㄝ",
+          "text": "ㄝ"
+        },
+        {
+          "label": "ㄞ",
+          "text": "ㄞ"
+        },
+        {
+          "label": "ㄟ",
+          "text": "ㄟ"
+        },
+        {
+          "label": "ㄠ",
+          "text": "ㄠ"
+        },
+        {
+          "label": "ㄡ",
+          "text": "ㄡ"
+        },
+        {
+          "label": "ㄢ",
+          "text": "ㄢ"
+        },
+        {
+          "label": "ㄣ",
+          "text": "ㄣ"
+        },
+        {
+          "label": "ㄤ",
+          "text": "ㄤ"
+        },
+        {
+          "label": "ㄥ",
+          "text": "ㄥ"
+        },
+        {
+          "label": "ㄦ",
+          "text": "ㄦ"
+        },
+        {
+          "label": "ㄅ",
+          "text": "ㄅ"
+        },
+        {
+          "label": "ㄆ",
+          "text": "ㄆ"
+        },
+        {
+          "label": "ㄇ",
+          "text": "ㄇ"
+        },
+        {
+          "label": "ㄈ",
+          "text": "ㄈ"
+        },
+        {
+          "label": "ㄉ",
+          "text": "ㄉ"
+        },
+        {
+          "label": "ㄊ",
+          "text": "ㄊ"
+        },
+        {
+          "label": "ㄋ",
+          "text": "ㄋ"
+        },
+        {
+          "label": "ㄌ",
+          "text": "ㄌ"
+        },
+        {
+          "label": "ㄍ",
+          "text": "ㄍ"
+        },
+        {
+          "label": "ㄎ",
+          "text": "ㄎ"
+        },
+        {
+          "label": "ㄏ",
+          "text": "ㄏ"
+        },
+        {
+          "label": "ㄐ",
+          "text": "ㄐ"
+        },
+        {
+          "label": "ㄑ",
+          "text": "ㄑ"
+        },
+        {
+          "label": "ㄒ",
+          "text": "ㄒ"
+        },
+        {
+          "label": "ㄓ",
+          "text": "ㄓ"
+        },
+        {
+          "label": "ㄔ",
+          "text": "ㄔ"
+        },
+        {
+          "label": "ㄕ",
+          "text": "ㄕ"
+        },
+        {
+          "label": "ㄖ",
+          "text": "ㄖ"
+        },
+        {
+          "label": "ㄗ",
+          "text": "ㄗ"
+        },
+        {
+          "label": "ㄘ",
+          "text": "ㄘ"
+        },
+        {
+          "label": "ㄙ",
+          "text": "ㄙ"
+        }
+      ]
+    },
+    {
+      "id": "script_symbols",
+      "name": "𝒶𝒜",
+      "type": "SINGLE",
+      "items": [
+        {
+          "label": "𝒶",
+          "text": "𝒶"
+        },
+        {
+          "label": "𝒷",
+          "text": "𝒷"
+        },
+        {
+          "label": "𝒸",
+          "text": "𝒸"
+        },
+        {
+          "label": "𝒹",
+          "text": "𝒹"
+        },
+        {
+          "label": "ℯ",
+          "text": "ℯ"
+        },
+        {
+          "label": "𝒻",
+          "text": "𝒻"
+        },
+        {
+          "label": "ℊ",
+          "text": "ℊ"
+        },
+        {
+          "label": "𝒽",
+          "text": "𝒽"
+        },
+        {
+          "label": "𝒾",
+          "text": "𝒾"
+        },
+        {
+          "label": "𝒿",
+          "text": "𝒿"
+        },
+        {
+          "label": "𝓀",
+          "text": "𝓀"
+        },
+        {
+          "label": "𝓁",
+          "text": "𝓁"
+        },
+        {
+          "label": "𝓂",
+          "text": "𝓂"
+        },
+        {
+          "label": "𝓃",
+          "text": "𝓃"
+        },
+        {
+          "label": "ℴ",
+          "text": "ℴ"
+        },
+        {
+          "label": "𝓅",
+          "text": "𝓅"
+        },
+        {
+          "label": "𝓆",
+          "text": "𝓆"
+        },
+        {
+          "label": "𝓇",
+          "text": "𝓇"
+        },
+        {
+          "label": "𝓈",
+          "text": "𝓈"
+        },
+        {
+          "label": "𝓉",
+          "text": "𝓉"
+        },
+        {
+          "label": "𝓊",
+          "text": "𝓊"
+        },
+        {
+          "label": "𝓋",
+          "text": "𝓋"
+        },
+        {
+          "label": "𝓌",
+          "text": "𝓌"
+        },
+        {
+          "label": "𝓍",
+          "text": "𝓍"
+        },
+        {
+          "label": "𝓎",
+          "text": "𝓎"
+        },
+        {
+          "label": "𝓏",
+          "text": "𝓏"
+        },
+        {
+          "label": "𝒜",
+          "text": "𝒜"
+        },
+        {
+          "label": "ℬ",
+          "text": "ℬ"
+        },
+        {
+          "label": "𝒞",
+          "text": "𝒞"
+        },
+        {
+          "label": "𝒟",
+          "text": "𝒟"
+        },
+        {
+          "label": "ℰ",
+          "text": "ℰ"
+        },
+        {
+          "label": "ℱ",
+          "text": "ℱ"
+        },
+        {
+          "label": "𝒢",
+          "text": "𝒢"
+        },
+        {
+          "label": "ℋ",
+          "text": "ℋ"
+        },
+        {
+          "label": "ℐ",
+          "text": "ℐ"
+        },
+        {
+          "label": "𝒥",
+          "text": "𝒥"
+        },
+        {
+          "label": "𝒦",
+          "text": "𝒦"
+        },
+        {
+          "label": "ℒ",
+          "text": "ℒ"
+        },
+        {
+          "label": "ℳ",
+          "text": "ℳ"
+        },
+        {
+          "label": "𝒩",
+          "text": "𝒩"
+        },
+        {
+          "label": "𝒪",
+          "text": "𝒪"
+        },
+        {
+          "label": "𝒫",
+          "text": "𝒫"
+        },
+        {
+          "label": "𝒬",
+          "text": "𝒬"
+        },
+        {
+          "label": "ℛ",
+          "text": "ℛ"
+        },
+        {
+          "label": "𝒮",
+          "text": "𝒮"
+        },
+        {
+          "label": "𝒯",
+          "text": "𝒯"
+        },
+        {
+          "label": "𝒰",
+          "text": "𝒰"
+        },
+        {
+          "label": "𝒱",
+          "text": "𝒱"
+        },
+        {
+          "label": "𝒲",
+          "text": "𝒲"
+        },
+        {
+          "label": "𝒳",
+          "text": "𝒳"
+        },
+        {
+          "label": "𝒴",
+          "text": "𝒴"
+        },
+        {
+          "label": "𝒵",
+          "text": "𝒵"
+        }
+      ]
+    },
+    {
+      "id": "jp",
+      "name": "假名",
+      "type": "SINGLE",
+      "items": [
+        {
+          "label": "あ",
+          "text": "あ"
+        },
+        {
+          "label": "い",
+          "text": "い"
+        },
+        {
+          "label": "う",
+          "text": "う"
+        },
+        {
+          "label": "え",
+          "text": "え"
+        },
+        {
+          "label": "お",
+          "text": "お"
+        },
+        {
+          "label": "か",
+          "text": "か"
+        },
+        {
+          "label": "が",
+          "text": "が"
+        },
+        {
+          "label": "き",
+          "text": "き"
+        },
+        {
+          "label": "ぎ",
+          "text": "ぎ"
+        },
+        {
+          "label": "く",
+          "text": "く"
+        },
+        {
+          "label": "ぐ",
+          "text": "ぐ"
+        },
+        {
+          "label": "け",
+          "text": "け"
+        },
+        {
+          "label": "げ",
+          "text": "げ"
+        },
+        {
+          "label": "こ",
+          "text": "こ"
+        },
+        {
+          "label": "ご",
+          "text": "ご"
+        },
+        {
+          "label": "さ",
+          "text": "さ"
+        },
+        {
+          "label": "ざ",
+          "text": "ざ"
+        },
+        {
+          "label": "し",
+          "text": "し"
+        },
+        {
+          "label": "じ",
+          "text": "じ"
+        },
+        {
+          "label": "す",
+          "text": "す"
+        },
+        {
+          "label": "ず",
+          "text": "ず"
+        },
+        {
+          "label": "せ",
+          "text": "せ"
+        },
+        {
+          "label": "ぜ",
+          "text": "ぜ"
+        },
+        {
+          "label": "そ",
+          "text": "そ"
+        },
+        {
+          "label": "ぞ",
+          "text": "ぞ"
+        },
+        {
+          "label": "た",
+          "text": "た"
+        },
+        {
+          "label": "だ",
+          "text": "だ"
+        },
+        {
+          "label": "ち",
+          "text": "ち"
+        },
+        {
+          "label": "ぢ",
+          "text": "ぢ"
+        },
+        {
+          "label": "つ",
+          "text": "つ"
+        },
+        {
+          "label": "づ",
+          "text": "づ"
+        },
+        {
+          "label": "て",
+          "text": "て"
+        },
+        {
+          "label": "で",
+          "text": "で"
+        },
+        {
+          "label": "と",
+          "text": "と"
+        },
+        {
+          "label": "ど",
+          "text": "ど"
+        },
+        {
+          "label": "な",
+          "text": "な"
+        },
+        {
+          "label": "に",
+          "text": "に"
+        },
+        {
+          "label": "ぬ",
+          "text": "ぬ"
+        },
+        {
+          "label": "ね",
+          "text": "ね"
+        },
+        {
+          "label": "の",
+          "text": "の"
+        },
+        {
+          "label": "は",
+          "text": "は"
+        },
+        {
+          "label": "ば",
+          "text": "ば"
+        },
+        {
+          "label": "ぱ",
+          "text": "ぱ"
+        },
+        {
+          "label": "ひ",
+          "text": "ひ"
+        },
+        {
+          "label": "び",
+          "text": "び"
+        },
+        {
+          "label": "ぴ",
+          "text": "ぴ"
+        },
+        {
+          "label": "ふ",
+          "text": "ふ"
+        },
+        {
+          "label": "ぶ",
+          "text": "ぶ"
+        },
+        {
+          "label": "ぷ",
+          "text": "ぷ"
+        },
+        {
+          "label": "へ",
+          "text": "へ"
+        },
+        {
+          "label": "べ",
+          "text": "べ"
+        },
+        {
+          "label": "ぺ",
+          "text": "ぺ"
+        },
+        {
+          "label": "ほ",
+          "text": "ほ"
+        },
+        {
+          "label": "ぼ",
+          "text": "ぼ"
+        },
+        {
+          "label": "ぽ",
+          "text": "ぽ"
+        },
+        {
+          "label": "ま",
+          "text": "ま"
+        },
+        {
+          "label": "み",
+          "text": "み"
+        },
+        {
+          "label": "む",
+          "text": "む"
+        },
+        {
+          "label": "め",
+          "text": "め"
+        },
+        {
+          "label": "も",
+          "text": "も"
+        },
+        {
+          "label": "ゃ",
+          "text": "ゃ"
+        },
+        {
+          "label": "や",
+          "text": "や"
+        },
+        {
+          "label": "ゅ",
+          "text": "ゅ"
+        },
+        {
+          "label": "ゆ",
+          "text": "ゆ"
+        },
+        {
+          "label": "ょ",
+          "text": "ょ"
+        },
+        {
+          "label": "よ",
+          "text": "よ"
+        },
+        {
+          "label": "ら",
+          "text": "ら"
+        },
+        {
+          "label": "り",
+          "text": "り"
+        },
+        {
+          "label": "る",
+          "text": "る"
+        },
+        {
+          "label": "れ",
+          "text": "れ"
+        },
+        {
+          "label": "ろ",
+          "text": "ろ"
+        },
+        {
+          "label": "わ",
+          "text": "わ"
+        },
+        {
+          "label": "を",
+          "text": "を"
+        },
+        {
+          "label": "ん",
+          "text": "ん"
+        },
+        {
+          "label": "ア",
+          "text": "ア"
+        },
+        {
+          "label": "ィ",
+          "text": "ィ"
+        },
+        {
+          "label": "イ",
+          "text": "イ"
+        },
+        {
+          "label": "ウ",
+          "text": "ウ"
+        },
+        {
+          "label": "ェ",
+          "text": "ェ"
+        },
+        {
+          "label": "エ",
+          "text": "エ"
+        },
+        {
+          "label": "オ",
+          "text": "オ"
+        },
+        {
+          "label": "カ",
+          "text": "カ"
+        },
+        {
+          "label": "ガ",
+          "text": "ガ"
+        },
+        {
+          "label": "キ",
+          "text": "キ"
+        },
+        {
+          "label": "ギ",
+          "text": "ギ"
+        },
+        {
+          "label": "ク",
+          "text": "ク"
+        },
+        {
+          "label": "グ",
+          "text": "グ"
+        },
+        {
+          "label": "ケ",
+          "text": "ケ"
+        },
+        {
+          "label": "ゲ",
+          "text": "ゲ"
+        },
+        {
+          "label": "コ",
+          "text": "コ"
+        },
+        {
+          "label": "ゴ",
+          "text": "ゴ"
+        },
+        {
+          "label": "サ",
+          "text": "サ"
+        },
+        {
+          "label": "ザ",
+          "text": "ザ"
+        },
+        {
+          "label": "シ",
+          "text": "シ"
+        },
+        {
+          "label": "ジ",
+          "text": "ジ"
+        },
+        {
+          "label": "ス",
+          "text": "ス"
+        },
+        {
+          "label": "ズ",
+          "text": "ズ"
+        },
+        {
+          "label": "セ",
+          "text": "セ"
+        },
+        {
+          "label": "ゼ",
+          "text": "ゼ"
+        },
+        {
+          "label": "ソ",
+          "text": "ソ"
+        },
+        {
+          "label": "ゾ",
+          "text": "ゾ"
+        },
+        {
+          "label": "タ",
+          "text": "タ"
+        },
+        {
+          "label": "ダ",
+          "text": "ダ"
+        },
+        {
+          "label": "チ",
+          "text": "チ"
+        },
+        {
+          "label": "ヂ",
+          "text": "ヂ"
+        },
+        {
+          "label": "ツ",
+          "text": "ツ"
+        },
+        {
+          "label": "ヅ",
+          "text": "ヅ"
+        },
+        {
+          "label": "テ",
+          "text": "テ"
+        },
+        {
+          "label": "デ",
+          "text": "デ"
+        },
+        {
+          "label": "ト",
+          "text": "ト"
+        },
+        {
+          "label": "ド",
+          "text": "ド"
+        },
+        {
+          "label": "ナ",
+          "text": "ナ"
+        },
+        {
+          "label": "ニ",
+          "text": "ニ"
+        },
+        {
+          "label": "ヌ",
+          "text": "ヌ"
+        },
+        {
+          "label": "ネ",
+          "text": "ネ"
+        },
+        {
+          "label": "ノ",
+          "text": "ノ"
+        },
+        {
+          "label": "ハ",
+          "text": "ハ"
+        },
+        {
+          "label": "バ",
+          "text": "バ"
+        },
+        {
+          "label": "パ",
+          "text": "パ"
+        },
+        {
+          "label": "ヒ",
+          "text": "ヒ"
+        },
+        {
+          "label": "ビ",
+          "text": "ビ"
+        },
+        {
+          "label": "ピ",
+          "text": "ピ"
+        },
+        {
+          "label": "フ",
+          "text": "フ"
+        },
+        {
+          "label": "ブ",
+          "text": "ブ"
+        },
+        {
+          "label": "プ",
+          "text": "プ"
+        },
+        {
+          "label": "ヘ",
+          "text": "ヘ"
+        },
+        {
+          "label": "ベ",
+          "text": "ベ"
+        },
+        {
+          "label": "ペ",
+          "text": "ペ"
+        },
+        {
+          "label": "ホ",
+          "text": "ホ"
+        },
+        {
+          "label": "ボ",
+          "text": "ボ"
+        },
+        {
+          "label": "ポ",
+          "text": "ポ"
+        },
+        {
+          "label": "マ",
+          "text": "マ"
+        },
+        {
+          "label": "ミ",
+          "text": "ミ"
+        },
+        {
+          "label": "ム",
+          "text": "ム"
+        },
+        {
+          "label": "メ",
+          "text": "メ"
+        },
+        {
+          "label": "モ",
+          "text": "モ"
+        },
+        {
+          "label": "ャ",
+          "text": "ャ"
+        },
+        {
+          "label": "ヤ",
+          "text": "ヤ"
+        },
+        {
+          "label": "ュ",
+          "text": "ュ"
+        },
+        {
+          "label": "ユ",
+          "text": "ユ"
+        },
+        {
+          "label": "ョ",
+          "text": "ョ"
+        },
+        {
+          "label": "ヨ",
+          "text": "ヨ"
+        },
+        {
+          "label": "ラ",
+          "text": "ラ"
+        },
+        {
+          "label": "リ",
+          "text": "リ"
+        },
+        {
+          "label": "ル",
+          "text": "ル"
+        },
+        {
+          "label": "レ",
+          "text": "レ"
+        },
+        {
+          "label": "ロ",
+          "text": "ロ"
+        },
+        {
+          "label": "ワ",
+          "text": "ワ"
+        },
+        {
+          "label": "ヲ",
+          "text": "ヲ"
+        },
+        {
+          "label": "ン",
+          "text": "ン"
+        }
+      ]
+    },
+    {
+      "id": "grease",
+      "name": "希腊",
+      "type": "SINGLE",
+      "items": [
+        {
+          "label": "Α",
+          "text": "Α"
+        },
+        {
+          "label": "Β",
+          "text": "Β"
+        },
+        {
+          "label": "Γ",
+          "text": "Γ"
+        },
+        {
+          "label": "Δ",
+          "text": "Δ"
+        },
+        {
+          "label": "Ε",
+          "text": "Ε"
+        },
+        {
+          "label": "Ζ",
+          "text": "Ζ"
+        },
+        {
+          "label": "Η",
+          "text": "Η"
+        },
+        {
+          "label": "Θ",
+          "text": "Θ"
+        },
+        {
+          "label": "Ι",
+          "text": "Ι"
+        },
+        {
+          "label": "Κ",
+          "text": "Κ"
+        },
+        {
+          "label": "Λ",
+          "text": "Λ"
+        },
+        {
+          "label": "Μ",
+          "text": "Μ"
+        },
+        {
+          "label": "Ν",
+          "text": "Ν"
+        },
+        {
+          "label": "Ξ",
+          "text": "Ξ"
+        },
+        {
+          "label": "Ο",
+          "text": "Ο"
+        },
+        {
+          "label": "Π",
+          "text": "Π"
+        },
+        {
+          "label": "Ρ",
+          "text": "Ρ"
+        },
+        {
+          "label": "Σ",
+          "text": "Σ"
+        },
+        {
+          "label": "Τ",
+          "text": "Τ"
+        },
+        {
+          "label": "Υ",
+          "text": "Υ"
+        },
+        {
+          "label": "Φ",
+          "text": "Φ"
+        },
+        {
+          "label": "Χ",
+          "text": "Χ"
+        },
+        {
+          "label": "Ψ",
+          "text": "Ψ"
+        },
+        {
+          "label": "Ω",
+          "text": "Ω"
+        },
+        {
+          "label": "α",
+          "text": "α"
+        },
+        {
+          "label": "β",
+          "text": "β"
+        },
+        {
+          "label": "γ",
+          "text": "γ"
+        },
+        {
+          "label": "δ",
+          "text": "δ"
+        },
+        {
+          "label": "ε",
+          "text": "ε"
+        },
+        {
+          "label": "ζ",
+          "text": "ζ"
+        },
+        {
+          "label": "η",
+          "text": "η"
+        },
+        {
+          "label": "θ",
+          "text": "θ"
+        },
+        {
+          "label": "ι",
+          "text": "ι"
+        },
+        {
+          "label": "κ",
+          "text": "κ"
+        },
+        {
+          "label": "λ",
+          "text": "λ"
+        },
+        {
+          "label": "μ",
+          "text": "μ"
+        },
+        {
+          "label": "ν",
+          "text": "ν"
+        },
+        {
+          "label": "ξ",
+          "text": "ξ"
+        },
+        {
+          "label": "ο",
+          "text": "ο"
+        },
+        {
+          "label": "π",
+          "text": "π"
+        },
+        {
+          "label": "ρ",
+          "text": "ρ"
+        },
+        {
+          "label": "σ",
+          "text": "σ"
+        },
+        {
+          "label": "τ",
+          "text": "τ"
+        },
+        {
+          "label": "υ",
+          "text": "υ"
+        },
+        {
+          "label": "φ",
+          "text": "φ"
+        },
+        {
+          "label": "χ",
+          "text": "χ"
+        },
+        {
+          "label": "ψ",
+          "text": "ψ"
+        },
+        {
+          "label": "ω",
+          "text": "ω"
+        }
+      ]
+    },
+    {
+      "id": "rusa",
+      "name": "俄语",
+      "type": "SINGLE",
+      "items": [
+        {
+          "label": "А",
+          "text": "А"
+        },
+        {
+          "label": "Б",
+          "text": "Б"
+        },
+        {
+          "label": "В",
+          "text": "В"
+        },
+        {
+          "label": "Г",
+          "text": "Г"
+        },
+        {
+          "label": "Д",
+          "text": "Д"
+        },
+        {
+          "label": "Е",
+          "text": "Е"
+        },
+        {
+          "label": "Ё",
+          "text": "Ё"
+        },
+        {
+          "label": "Ж",
+          "text": "Ж"
+        },
+        {
+          "label": "З",
+          "text": "З"
+        },
+        {
+          "label": "И",
+          "text": "И"
+        },
+        {
+          "label": "Й",
+          "text": "Й"
+        },
+        {
+          "label": "К",
+          "text": "К"
+        },
+        {
+          "label": "Л",
+          "text": "Л"
+        },
+        {
+          "label": "М",
+          "text": "М"
+        },
+        {
+          "label": "Н",
+          "text": "Н"
+        },
+        {
+          "label": "О",
+          "text": "О"
+        },
+        {
+          "label": "П",
+          "text": "П"
+        },
+        {
+          "label": "Р",
+          "text": "Р"
+        },
+        {
+          "label": "С",
+          "text": "С"
+        },
+        {
+          "label": "Т",
+          "text": "Т"
+        },
+        {
+          "label": "У",
+          "text": "У"
+        },
+        {
+          "label": "Ф",
+          "text": "Ф"
+        },
+        {
+          "label": "Х",
+          "text": "Х"
+        },
+        {
+          "label": "Ц",
+          "text": "Ц"
+        },
+        {
+          "label": "Ч",
+          "text": "Ч"
+        },
+        {
+          "label": "Ш",
+          "text": "Ш"
+        },
+        {
+          "label": "Щ",
+          "text": "Щ"
+        },
+        {
+          "label": "Ъ",
+          "text": "Ъ"
+        },
+        {
+          "label": "Ы",
+          "text": "Ы"
+        },
+        {
+          "label": "Ь",
+          "text": "Ь"
+        },
+        {
+          "label": "Э",
+          "text": "Э"
+        },
+        {
+          "label": "Ю",
+          "text": "Ю"
+        },
+        {
+          "label": "Я",
+          "text": "Я"
+        },
+        {
+          "label": "а",
+          "text": "а"
+        },
+        {
+          "label": "б",
+          "text": "б"
+        },
+        {
+          "label": "в",
+          "text": "в"
+        },
+        {
+          "label": "г",
+          "text": "г"
+        },
+        {
+          "label": "д",
+          "text": "д"
+        },
+        {
+          "label": "е",
+          "text": "е"
+        },
+        {
+          "label": "ё",
+          "text": "ё"
+        },
+        {
+          "label": "ж",
+          "text": "ж"
+        },
+        {
+          "label": "з",
+          "text": "з"
+        },
+        {
+          "label": "и",
+          "text": "и"
+        },
+        {
+          "label": "й",
+          "text": "й"
+        },
+        {
+          "label": "к",
+          "text": "к"
+        },
+        {
+          "label": "л",
+          "text": "л"
+        },
+        {
+          "label": "м",
+          "text": "м"
+        },
+        {
+          "label": "н",
+          "text": "н"
+        },
+        {
+          "label": "о",
+          "text": "о"
+        },
+        {
+          "label": "п",
+          "text": "п"
+        },
+        {
+          "label": "р",
+          "text": "р"
+        },
+        {
+          "label": "с",
+          "text": "с"
+        },
+        {
+          "label": "т",
+          "text": "т"
+        },
+        {
+          "label": "у",
+          "text": "у"
+        },
+        {
+          "label": "ф",
+          "text": "ф"
+        },
+        {
+          "label": "х",
+          "text": "х"
+        },
+        {
+          "label": "ц",
+          "text": "ц"
+        },
+        {
+          "label": "ч",
+          "text": "ч"
+        },
+        {
+          "label": "ш",
+          "text": "ш"
+        },
+        {
+          "label": "щ",
+          "text": "щ"
+        },
+        {
+          "label": "ъ",
+          "text": "ъ"
+        },
+        {
+          "label": "ы",
+          "text": "ы"
+        },
+        {
+          "label": "ь",
+          "text": "ь"
+        },
+        {
+          "label": "э",
+          "text": "э"
+        },
+        {
+          "label": "ю",
+          "text": "ю"
+        },
+        {
+          "label": "я",
+          "text": "я"
+        }
+      ]
+    },
+    {
+      "id": "korea",
+      "name": "韩文",
+      "type": "SINGLE",
+      "items": [
+        {
+          "label": "d",
+          "text": "d"
+        },
+        {
+          "label": "ㅏ",
+          "text": "ㅏ"
+        },
+        {
+          "label": "ㅑ",
+          "text": "ㅑ"
+        },
+        {
+          "label": "ㅓ",
+          "text": "ㅓ"
+        },
+        {
+          "label": "ㅕ",
+          "text": "ㅕ"
+        },
+        {
+          "label": "ㅗ",
+          "text": "ㅗ"
+        },
+        {
+          "label": "ㅛ",
+          "text": "ㅛ"
+        },
+        {
+          "label": "ㅜ",
+          "text": "ㅜ"
+        },
+        {
+          "label": "ㅠ",
+          "text": "ㅠ"
+        },
+        {
+          "label": "ㅡ",
+          "text": "ㅡ"
+        },
+        {
+          "label": "ㅣ",
+          "text": "ㅣ"
+        },
+        {
+          "label": "ㅐ",
+          "text": "ㅐ"
+        },
+        {
+          "label": "ㅒ",
+          "text": "ㅒ"
+        },
+        {
+          "label": "ㅔ",
+          "text": "ㅔ"
+        },
+        {
+          "label": "ㅖ",
+          "text": "ㅖ"
+        },
+        {
+          "label": "ㅘ",
+          "text": "ㅘ"
+        },
+        {
+          "label": "ㅙ",
+          "text": "ㅙ"
+        },
+        {
+          "label": "ㅚ",
+          "text": "ㅚ"
+        },
+        {
+          "label": "ㅝ",
+          "text": "ㅝ"
+        },
+        {
+          "label": "ㅞ",
+          "text": "ㅞ"
+        },
+        {
+          "label": "ㅟ",
+          "text": "ㅟ"
+        },
+        {
+          "label": "ㅢ",
+          "text": "ㅢ"
+        },
+        {
+          "label": "ㄱ",
+          "text": "ㄱ"
+        },
+        {
+          "label": "ㄴ",
+          "text": "ㄴ"
+        },
+        {
+          "label": "ㄷ",
+          "text": "ㄷ"
+        },
+        {
+          "label": "ㄹ",
+          "text": "ㄹ"
+        },
+        {
+          "label": "ㅁ",
+          "text": "ㅁ"
+        },
+        {
+          "label": "ㅂ",
+          "text": "ㅂ"
+        },
+        {
+          "label": "ㅅ",
+          "text": "ㅅ"
+        },
+        {
+          "label": "ㅇ",
+          "text": "ㅇ"
+        },
+        {
+          "label": "ㅈ",
+          "text": "ㅈ"
+        },
+        {
+          "label": "ㅊ",
+          "text": "ㅊ"
+        },
+        {
+          "label": "ㅋ",
+          "text": "ㅋ"
+        },
+        {
+          "label": "ㅌ",
+          "text": "ㅌ"
+        },
+        {
+          "label": "ㅍ",
+          "text": "ㅍ"
+        },
+        {
+          "label": "ㅎ",
+          "text": "ㅎ"
+        },
+        {
+          "label": "ㄲ",
+          "text": "ㄲ"
+        },
+        {
+          "label": "ㄸ",
+          "text": "ㄸ"
+        },
+        {
+          "label": "ㅚ",
+          "text": "ㅚ"
+        },
+        {
+          "label": "ㅆ",
+          "text": "ㅆ"
+        },
+        {
+          "label": "ㅉ",
+          "text": "ㅉ"
+        },
+        {
+          "label": "㉠",
+          "text": "㉠"
+        },
+        {
+          "label": "㉡",
+          "text": "㉡"
+        },
+        {
+          "label": "㉢",
+          "text": "㉢"
+        },
+        {
+          "label": "㉣",
+          "text": "㉣"
+        },
+        {
+          "label": "㉤",
+          "text": "㉤"
+        },
+        {
+          "label": "㉥",
+          "text": "㉥"
+        },
+        {
+          "label": "㉦",
+          "text": "㉦"
+        },
+        {
+          "label": "㉧",
+          "text": "㉧"
+        },
+        {
+          "label": "㉨",
+          "text": "㉨"
+        },
+        {
+          "label": "㉩",
+          "text": "㉩"
+        },
+        {
+          "label": "㉪",
+          "text": "㉪"
+        },
+        {
+          "label": "㉫",
+          "text": "㉫"
+        },
+        {
+          "label": "㉬",
+          "text": "㉬"
+        },
+        {
+          "label": "㉭",
+          "text": "㉭"
+        },
+        {
+          "label": "㉮",
+          "text": "㉮"
+        },
+        {
+          "label": "㉯",
+          "text": "㉯"
+        },
+        {
+          "label": "㉰",
+          "text": "㉰"
+        },
+        {
+          "label": "㉱",
+          "text": "㉱"
+        },
+        {
+          "label": "㉲",
+          "text": "㉲"
+        },
+        {
+          "label": "㉳",
+          "text": "㉳"
+        },
+        {
+          "label": "㉴",
+          "text": "㉴"
+        },
+        {
+          "label": "㉵",
+          "text": "㉵"
+        },
+        {
+          "label": "㉶",
+          "text": "㉶"
+        },
+        {
+          "label": "㉷",
+          "text": "㉷"
+        },
+        {
+          "label": "㉸",
+          "text": "㉸"
+        },
+        {
+          "label": "㉹",
+          "text": "㉹"
+        },
+        {
+          "label": "㉺",
+          "text": "㉺"
+        },
+        {
+          "label": "㉻",
+          "text": "㉻"
+        },
+        {
+          "label": "㈀",
+          "text": "㈀"
+        },
+        {
+          "label": "㈁",
+          "text": "㈁"
+        },
+        {
+          "label": "㈂",
+          "text": "㈂"
+        },
+        {
+          "label": "㈃",
+          "text": "㈃"
+        },
+        {
+          "label": "㈄",
+          "text": "㈄"
+        },
+        {
+          "label": "㈅",
+          "text": "㈅"
+        },
+        {
+          "label": "㈆",
+          "text": "㈆"
+        },
+        {
+          "label": "㈇",
+          "text": "㈇"
+        },
+        {
+          "label": "㈈",
+          "text": "㈈"
+        },
+        {
+          "label": "㈉",
+          "text": "㈉"
+        },
+        {
+          "label": "㈊",
+          "text": "㈊"
+        },
+        {
+          "label": "㈋",
+          "text": "㈋"
+        },
+        {
+          "label": "㈌",
+          "text": "㈌"
+        },
+        {
+          "label": "㈍",
+          "text": "㈍"
+        },
+        {
+          "label": "㈎",
+          "text": "㈎"
+        },
+        {
+          "label": "㈏",
+          "text": "㈏"
+        },
+        {
+          "label": "㈐",
+          "text": "㈐"
+        },
+        {
+          "label": "㈑",
+          "text": "㈑"
+        },
+        {
+          "label": "㈒",
+          "text": "㈒"
+        },
+        {
+          "label": "㈓",
+          "text": "㈓"
+        },
+        {
+          "label": "㈔",
+          "text": "㈔"
+        },
+        {
+          "label": "㈕",
+          "text": "㈕"
+        },
+        {
+          "label": "㈖",
+          "text": "㈖"
+        },
+        {
+          "label": "㈗",
+          "text": "㈗"
+        },
+        {
+          "label": "㈘",
+          "text": "㈘"
+        },
+        {
+          "label": "㈙",
+          "text": "㈙"
+        },
+        {
+          "label": "㈚",
+          "text": "㈚"
+        },
+        {
+          "label": "㈛",
+          "text": "㈛"
+        }
+      ]
+    },
+    {
+      "id": "lation",
+      "name": "拉丁",
+      "type": "SINGLE",
+      "items": [
+        {
+          "label": "À",
+          "text": "À"
+        },
+        {
+          "label": "Á",
+          "text": "Á"
+        },
+        {
+          "label": "Â",
+          "text": "Â"
+        },
+        {
+          "label": "Ã",
+          "text": "Ã"
+        },
+        {
+          "label": "Ä",
+          "text": "Ä"
+        },
+        {
+          "label": "Å",
+          "text": "Å"
+        },
+        {
+          "label": "Æ",
+          "text": "Æ"
+        },
+        {
+          "label": "Ç",
+          "text": "Ç"
+        },
+        {
+          "label": "È",
+          "text": "È"
+        },
+        {
+          "label": "É",
+          "text": "É"
+        },
+        {
+          "label": "Ê",
+          "text": "Ê"
+        },
+        {
+          "label": "Ë",
+          "text": "Ë"
+        },
+        {
+          "label": "Ì",
+          "text": "Ì"
+        },
+        {
+          "label": "Í",
+          "text": "Í"
+        },
+        {
+          "label": "Î",
+          "text": "Î"
+        },
+        {
+          "label": "Ï",
+          "text": "Ï"
+        },
+        {
+          "label": "Ð",
+          "text": "Ð"
+        },
+        {
+          "label": "Ñ",
+          "text": "Ñ"
+        },
+        {
+          "label": "Ò",
+          "text": "Ò"
+        },
+        {
+          "label": "Ó",
+          "text": "Ó"
+        },
+        {
+          "label": "Ô",
+          "text": "Ô"
+        },
+        {
+          "label": "Õ",
+          "text": "Õ"
+        },
+        {
+          "label": "Ö",
+          "text": "Ö"
+        },
+        {
+          "label": "Ø",
+          "text": "Ø"
+        },
+        {
+          "label": "Ù",
+          "text": "Ù"
+        },
+        {
+          "label": "Ú",
+          "text": "Ú"
+        },
+        {
+          "label": "Û",
+          "text": "Û"
+        },
+        {
+          "label": "Ü",
+          "text": "Ü"
+        },
+        {
+          "label": "Ý",
+          "text": "Ý"
+        },
+        {
+          "label": "Þ",
+          "text": "Þ"
+        },
+        {
+          "label": "Š",
+          "text": "Š"
+        },
+        {
+          "label": "Ÿ",
+          "text": "Ÿ"
+        },
+        {
+          "label": "Œ",
+          "text": "Œ"
+        },
+        {
+          "label": "à",
+          "text": "à"
+        },
+        {
+          "label": "á",
+          "text": "á"
+        },
+        {
+          "label": "â",
+          "text": "â"
+        },
+        {
+          "label": "ã",
+          "text": "ã"
+        },
+        {
+          "label": "ä",
+          "text": "ä"
+        },
+        {
+          "label": "å",
+          "text": "å"
+        },
+        {
+          "label": "æ",
+          "text": "æ"
+        },
+        {
+          "label": "ç",
+          "text": "ç"
+        },
+        {
+          "label": "è",
+          "text": "è"
+        },
+        {
+          "label": "é",
+          "text": "é"
+        },
+        {
+          "label": "ê",
+          "text": "ê"
+        },
+        {
+          "label": "ë",
+          "text": "ë"
+        },
+        {
+          "label": "ì",
+          "text": "ì"
+        },
+        {
+          "label": "í",
+          "text": "í"
+        },
+        {
+          "label": "î",
+          "text": "î"
+        },
+        {
+          "label": "ï",
+          "text": "ï"
+        },
+        {
+          "label": "ð",
+          "text": "ð"
+        },
+        {
+          "label": "ñ",
+          "text": "ñ"
+        },
+        {
+          "label": "ò",
+          "text": "ò"
+        },
+        {
+          "label": "ó",
+          "text": "ó"
+        },
+        {
+          "label": "õ",
+          "text": "õ"
+        },
+        {
+          "label": "ô",
+          "text": "ô"
+        },
+        {
+          "label": "ö",
+          "text": "ö"
+        },
+        {
+          "label": "ø",
+          "text": "ø"
+        },
+        {
+          "label": "ù",
+          "text": "ù"
+        },
+        {
+          "label": "ú",
+          "text": "ú"
+        },
+        {
+          "label": "û",
+          "text": "û"
+        },
+        {
+          "label": "ü",
+          "text": "ü"
+        },
+        {
+          "label": "ý",
+          "text": "ý"
+        },
+        {
+          "label": "þ",
+          "text": "þ"
+        },
+        {
+          "label": "š",
+          "text": "š"
+        },
+        {
+          "label": "ÿ",
+          "text": "ÿ"
+        },
+        {
+          "label": "œ",
+          "text": "œ"
+        }
+      ]
+    },
+    {
+      "id": "yinbiao",
+      "name": "音标",
+      "type": "SINGLE",
+      "items": [
+        {
+          "label": "a:",
+          "text": "a:"
+        },
+        {
+          "label": "ɔ:",
+          "text": "ɔ:"
+        },
+        {
+          "label": "ɜː",
+          "text": "ɜː"
+        },
+        {
+          "label": "i:",
+          "text": "i:"
+        },
+        {
+          "label": "u:",
+          "text": "u:"
+        },
+        {
+          "label": "ʌ",
+          "text": "ʌ"
+        },
+        {
+          "label": "ɒ",
+          "text": "ɒ"
+        },
+        {
+          "label": "ə",
+          "text": "ə"
+        },
+        {
+          "label": "ɪ",
+          "text": "ɪ"
+        },
+        {
+          "label": "ʊ",
+          "text": "ʊ"
+        },
+        {
+          "label": "e",
+          "text": "e"
+        },
+        {
+          "label": "æ",
+          "text": "æ"
+        },
+        {
+          "label": "eɪ",
+          "text": "eɪ"
+        },
+        {
+          "label": "aɪ",
+          "text": "aɪ"
+        },
+        {
+          "label": "ɔɪ",
+          "text": "ɔɪ"
+        },
+        {
+          "label": "ɪə",
+          "text": "ɪə"
+        },
+        {
+          "label": "eə",
+          "text": "eə"
+        },
+        {
+          "label": "ʊə",
+          "text": "ʊə"
+        },
+        {
+          "label": "əʊ",
+          "text": "əʊ"
+        },
+        {
+          "label": "aʊ",
+          "text": "aʊ"
+        },
+        {
+          "label": "p",
+          "text": "p"
+        },
+        {
+          "label": "t",
+          "text": "t"
+        },
+        {
+          "label": "k",
+          "text": "k"
+        },
+        {
+          "label": "f",
+          "text": "f"
+        },
+        {
+          "label": "θ",
+          "text": "θ"
+        },
+        {
+          "label": "s",
+          "text": "s"
+        },
+        {
+          "label": "b",
+          "text": "b"
+        },
+        {
+          "label": "d",
+          "text": "d"
+        },
+        {
+          "label": "g",
+          "text": "g"
+        },
+        {
+          "label": "v",
+          "text": "v"
+        },
+        {
+          "label": "ð",
+          "text": "ð"
+        },
+        {
+          "label": "z",
+          "text": "z"
+        },
+        {
+          "label": "ʃ",
+          "text": "ʃ"
+        },
+        {
+          "label": "h",
+          "text": "h"
+        },
+        {
+          "label": "ts",
+          "text": "ts"
+        },
+        {
+          "label": "tʃ",
+          "text": "tʃ"
+        },
+        {
+          "label": "j",
+          "text": "j"
+        },
+        {
+          "label": "tr",
+          "text": "tr"
+        },
+        {
+          "label": "ʒ",
+          "text": "ʒ"
+        },
+        {
+          "label": "r",
+          "text": "r"
+        },
+        {
+          "label": "dz",
+          "text": "dz"
+        },
+        {
+          "label": "dʒ",
+          "text": "dʒ"
+        },
+        {
+          "label": "dr",
+          "text": "dr"
+        },
+        {
+          "label": "w",
+          "text": "w"
+        },
+        {
+          "label": "m",
+          "text": "m"
+        },
+        {
+          "label": "n",
+          "text": "n"
+        },
+        {
+          "label": "ŋ",
+          "text": "ŋ"
+        },
+        {
+          "label": "l",
+          "text": "l"
+        }
+      ]
+    },
+    {
+      "id": "unit",
+      "name": "单位",
+      "type": "SINGLE",
+      "items": [
+        {
+          "label": "℃",
+          "text": "℃"
+        },
+        {
+          "label": "¥",
+          "text": "¥"
+        },
+        {
+          "label": "$",
+          "text": "$"
+        },
+        {
+          "label": "€",
+          "text": "€"
+        },
+        {
+          "label": "฿",
+          "text": "฿"
+        },
+        {
+          "label": "￡",
+          "text": "￡"
+        },
+        {
+          "label": "㎡",
+          "text": "㎡"
+        },
+        {
+          "label": "m",
+          "text": "m"
+        },
+        {
+          "label": "³",
+          "text": "³"
+        },
+        {
+          "label": "℉",
+          "text": "℉"
+        },
+        {
+          "label": "￥",
+          "text": "￥"
+        },
+        {
+          "label": "£",
+          "text": "£"
+        },
+        {
+          "label": "￠",
+          "text": "￠"
+        },
+        {
+          "label": "₠",
+          "text": "₠"
+        },
+        {
+          "label": "¹",
+          "text": "¹"
+        },
+        {
+          "label": "²",
+          "text": "²"
+        },
+        {
+          "label": "³",
+          "text": "³"
+        },
+        {
+          "label": "⁴",
+          "text": "⁴"
+        },
+        {
+          "label": "⁵",
+          "text": "⁵"
+        },
+        {
+          "label": "ⁿ",
+          "text": "ⁿ"
+        },
+        {
+          "label": "⁶",
+          "text": "⁶"
+        },
+        {
+          "label": "⁷",
+          "text": "⁷"
+        },
+        {
+          "label": "⁸",
+          "text": "⁸"
+        },
+        {
+          "label": "⁹",
+          "text": "⁹"
+        },
+        {
+          "label": "⁰",
+          "text": "⁰"
+        },
+        {
+          "label": "ˣ",
+          "text": "ˣ"
+        },
+        {
+          "label": "⁺",
+          "text": "⁺"
+        },
+        {
+          "label": "⁻",
+          "text": "⁻"
+        },
+        {
+          "label": "⁼",
+          "text": "⁼"
+        },
+        {
+          "label": "⁽",
+          "text": "⁽"
+        },
+        {
+          "label": "⁾",
+          "text": "⁾"
+        },
+        {
+          "label": "½",
+          "text": "½"
+        },
+        {
+          "label": "⅓",
+          "text": "⅓"
+        },
+        {
+          "label": "¼",
+          "text": "¼"
+        },
+        {
+          "label": "⅔",
+          "text": "⅔"
+        },
+        {
+          "label": "¾",
+          "text": "¾"
+        },
+        {
+          "label": "₁",
+          "text": "₁"
+        },
+        {
+          "label": "₂",
+          "text": "₂"
+        },
+        {
+          "label": "₃",
+          "text": "₃"
+        },
+        {
+          "label": "₄",
+          "text": "₄"
+        },
+        {
+          "label": "₅",
+          "text": "₅"
+        },
+        {
+          "label": "ₙ",
+          "text": "ₙ"
+        },
+        {
+          "label": "₆",
+          "text": "₆"
+        },
+        {
+          "label": "₇",
+          "text": "₇"
+        },
+        {
+          "label": "₈",
+          "text": "₈"
+        },
+        {
+          "label": "₉",
+          "text": "₉"
+        },
+        {
+          "label": "₀",
+          "text": "₀"
+        },
+        {
+          "label": "ₓ",
+          "text": "ₓ"
+        },
+        {
+          "label": "₊",
+          "text": "₊"
+        },
+        {
+          "label": "₋",
+          "text": "₋"
+        },
+        {
+          "label": "₌",
+          "text": "₌"
+        },
+        {
+          "label": "₍",
+          "text": "₍"
+        },
+        {
+          "label": "₎",
+          "text": "₎"
+        },
+        {
+          "label": "℅",
+          "text": "℅"
+        }
+      ]
+    },
+    {
+      "id": "yanwenzi",
+      "name": "颜文字",
+      "type": "SINGLE",
+      "items": [
+        {
+          "label": "⎛⎝≥⏝⏝≤⎠⎞",
+          "text": "⎛⎝≥⏝⏝≤⎠⎞"
+        },
+        {
+          "label": "^_^",
+          "text": "^_^"
+        },
+        {
+          "label": "^ω^",
+          "text": "^ω^"
+        },
+        {
+          "label": "^o^",
+          "text": "^o^"
+        },
+        {
+          "label": "~\\(≧▽≦)/~",
+          "text": "~\\(≧▽≦)/~"
+        },
+        {
+          "label": "*^_^*",
+          "text": "*^_^*"
+        },
+        {
+          "label": "↖(^ω^)↗",
+          "text": "↖(^ω^)↗"
+        },
+        {
+          "label": "(^o^)／",
+          "text": "(^o^)／"
+        },
+        {
+          "label": "(=^▽^=)",
+          "text": "(=^▽^=)"
+        },
+        {
+          "label": "=^_^=",
+          "text": "=^_^="
+        },
+        {
+          "label": "(*^ω^*)",
+          "text": "(*^ω^*)"
+        },
+        {
+          "label": "٩(๑^o^๑)۶",
+          "text": "٩(๑^o^๑)۶"
+        },
+        {
+          "label": "o(￣▽￣)o",
+          "text": "o(￣▽￣)o"
+        },
+        {
+          "label": "Y(^_^)Y",
+          "text": "Y(^_^)Y"
+        },
+        {
+          "label": "٩( 'ω' )و",
+          "text": "٩( 'ω' )و"
+        },
+        {
+          "label": "╰(*´︶`*)╯",
+          "text": "╰(*´︶`*)╯"
+        },
+        {
+          "label": "*罒▽罒*",
+          "text": "*罒▽罒*"
+        },
+        {
+          "label": "ヾ ^_^♪",
+          "text": "ヾ ^_^♪"
+        },
+        {
+          "label": "=￣ω￣=",
+          "text": "=￣ω￣="
+        },
+        {
+          "label": "︿(￣︶￣)︿",
+          "text": "︿(￣︶￣)︿"
+        },
+        {
+          "label": "(´▽｀)ノ♪",
+          "text": "(´▽｀)ノ♪"
+        },
+        {
+          "label": "乁( ˙ ω˙乁)",
+          "text": "乁( ˙ ω˙乁)"
+        },
+        {
+          "label": "✧*｡٩(ˊωˋ*)و✧*｡",
+          "text": "✧*｡٩(ˊωˋ*)و✧*｡"
+        },
+        {
+          "label": "～(￣▽￣～)(～￣▽￣)～",
+          "text": "～(￣▽￣～)(～￣▽￣)～"
+        },
+        {
+          "label": "QwQ",
+          "text": "QwQ"
+        },
+        {
+          "label": "(●—●)",
+          "text": "(●—●)"
+        },
+        {
+          "label": "(๑• . •๑)",
+          "text": "(๑• . •๑)"
+        },
+        {
+          "label": "ヾ(≧O≦)〃嗷~",
+          "text": "ヾ(≧O≦)〃嗷~"
+        },
+        {
+          "label": "罒ω罒",
+          "text": "罒ω罒"
+        },
+        {
+          "label": "(｡ì _ í｡)",
+          "text": "(｡ì _ í｡)"
+        },
+        {
+          "label": "(๑•ี_เ•ี๑)",
+          "text": "(๑•ี_เ•ี๑)"
+        },
+        {
+          "label": "ㄟ(≧◇≦)ㄏ",
+          "text": "ㄟ(≧◇≦)ㄏ"
+        },
+        {
+          "label": "(*/ω＼*)",
+          "text": "(*/ω＼*)"
+        },
+        {
+          "label": "●▽●",
+          "text": "●▽●"
+        },
+        {
+          "label": "٩(๑òωó๑)۶",
+          "text": "٩(๑òωó๑)۶"
+        },
+        {
+          "label": "✺◟(∗❛ัᴗ❛ั∗)◞✺",
+          "text": "✺◟(∗❛ัᴗ❛ั∗)◞✺"
+        },
+        {
+          "label": "( σ'ω')σ",
+          "text": "( σ'ω')σ"
+        },
+        {
+          "label": "♡＾▽＾♡",
+          "text": "♡＾▽＾♡"
+        },
+        {
+          "label": "(๑•̀ㅂ•́)و✧",
+          "text": "(๑•̀ㅂ•́)و✧"
+        },
+        {
+          "label": "(ง •̀_•́)ง",
+          "text": "(ง •̀_•́)ง"
+        },
+        {
+          "label": "(｡･ω･｡)ﾉ♡",
+          "text": "(｡･ω･｡)ﾉ♡"
+        },
+        {
+          "label": "(☆_☆)",
+          "text": "(☆_☆)"
+        },
+        {
+          "label": "(๑°3°๑)",
+          "text": "(๑°3°๑)"
+        },
+        {
+          "label": "_(•̀ω•́ 」∠)_",
+          "text": "_(•̀ω•́ 」∠)_"
+        },
+        {
+          "label": "♪～(´ε｀　)",
+          "text": "♪～(´ε｀　)"
+        },
+        {
+          "label": "～(^з^)-☆",
+          "text": "～(^з^)-☆"
+        },
+        {
+          "label": "(´∀｀)♡",
+          "text": "(´∀｀)♡"
+        },
+        {
+          "label": "ლ(´ڡ`ლ)",
+          "text": "ლ(´ڡ`ლ)"
+        },
+        {
+          "label": "(＞﹏＜)",
+          "text": "(＞﹏＜)"
+        },
+        {
+          "label": "T_T",
+          "text": "T_T"
+        },
+        {
+          "label": "⊙︿⊙",
+          "text": "⊙︿⊙"
+        },
+        {
+          "label": "〒▽〒",
+          "text": "〒▽〒"
+        },
+        {
+          "label": "⊙﹏⊙",
+          "text": "⊙﹏⊙"
+        },
+        {
+          "label": "π_π",
+          "text": "π_π"
+        },
+        {
+          "label": "(｡•́︿•̀｡)",
+          "text": "(｡•́︿•̀｡)"
+        },
+        {
+          "label": "(ToT)/~~~",
+          "text": "(ToT)/~~~"
+        },
+        {
+          "label": "╯﹏╰",
+          "text": "╯﹏╰"
+        },
+        {
+          "label": "ಥ_ಥ",
+          "text": "ಥ_ಥ"
+        },
+        {
+          "label": "(╥╯^╰╥)",
+          "text": "(╥╯^╰╥)"
+        },
+        {
+          "label": "(〃′o`)",
+          "text": "(〃′o`)"
+        },
+        {
+          "label": "●﹏●",
+          "text": "●﹏●"
+        },
+        {
+          "label": "( •̥́ ˍ •̀ू )",
+          "text": "( •̥́ ˍ •̀ू )"
+        },
+        {
+          "label": "(つд⊂)",
+          "text": "(つд⊂)"
+        },
+        {
+          "label": "心塞(´-ωก`)",
+          "text": "心塞(´-ωก`)"
+        },
+        {
+          "label": "(╥﹏╥)",
+          "text": "(╥﹏╥)"
+        },
+        {
+          "label": "┭┮﹏┭┮",
+          "text": "┭┮﹏┭┮"
+        },
+        {
+          "label": "（；´д｀）ゞ",
+          "text": "（；´д｀）ゞ"
+        },
+        {
+          "label": "(´;︵;`)",
+          "text": "(´;︵;`)"
+        },
+        {
+          "label": "(。﹏。)",
+          "text": "(。﹏。)"
+        },
+        {
+          "label": "┗( T﹏T )┛",
+          "text": "┗( T﹏T )┛"
+        },
+        {
+          "label": "QAQ",
+          "text": "QAQ"
+        },
+        {
+          "label": "ヘ(_ _ヘ)",
+          "text": "ヘ(_ _ヘ)"
+        },
+        {
+          "label": "╰（‵□′）╯",
+          "text": "╰（‵□′）╯"
+        },
+        {
+          "label": "(*￣︿￣)",
+          "text": "(*￣︿￣)"
+        },
+        {
+          "label": ">o<",
+          "text": ">o<"
+        },
+        {
+          "label": "(-`ェ´-怒)",
+          "text": "(-`ェ´-怒)"
+        },
+        {
+          "label": "ヽ(‘⌒´メ)ノ",
+          "text": "ヽ(‘⌒´メ)ノ"
+        },
+        {
+          "label": "(*｀Ω´*)v",
+          "text": "(*｀Ω´*)v"
+        },
+        {
+          "label": "(｡•ˇ‸ˇ•｡)",
+          "text": "(｡•ˇ‸ˇ•｡)"
+        },
+        {
+          "label": "(怒｀Д´怒)",
+          "text": "(怒｀Д´怒)"
+        },
+        {
+          "label": "٩(๑`^´๑)۶",
+          "text": "٩(๑`^´๑)۶"
+        },
+        {
+          "label": "(;｀O´)o",
+          "text": "(;｀O´)o"
+        },
+        {
+          "label": "╰_╯",
+          "text": "╰_╯"
+        },
+        {
+          "label": "(#｀皿´)<怒怒怒!!!",
+          "text": "(#｀皿´)<怒怒怒!!!"
+        },
+        {
+          "label": "<(｀^´)>",
+          "text": "<(｀^´)>"
+        },
+        {
+          "label": "（｀Δ´）！",
+          "text": "（｀Δ´）！"
+        },
+        {
+          "label": "ψ(｀∇´)ψ",
+          "text": "ψ(｀∇´)ψ"
+        },
+        {
+          "label": "(；′⌒`)",
+          "text": "(；′⌒`)"
+        },
+        {
+          "label": "s(・｀ヘ´・;)ゞ",
+          "text": "s(・｀ヘ´・;)ゞ"
+        },
+        {
+          "label": "(▼皿▼#)",
+          "text": "(▼皿▼#)"
+        },
+        {
+          "label": "￣へ￣",
+          "text": "￣へ￣"
+        },
+        {
+          "label": "←_←",
+          "text": "←_←"
+        },
+        {
+          "label": "（╯‵□′）╯︵┴─┴",
+          "text": "（╯‵□′）╯︵┴─┴"
+        },
+        {
+          "label": "（▼へ▼メ）",
+          "text": "（▼へ▼メ）"
+        },
+        {
+          "label": "☄ฺ(◣д◢)☄ฺ",
+          "text": "☄ฺ(◣д◢)☄ฺ"
+        },
+        {
+          "label": "→_→",
+          "text": "→_→"
+        },
+        {
+          "label": "⊙_⊙",
+          "text": "⊙_⊙"
+        },
+        {
+          "label": "d(ŐдŐ๑)",
+          "text": "d(ŐдŐ๑)"
+        },
+        {
+          "label": "Σ( ° △ °|||)︴",
+          "text": "Σ( ° △ °|||)︴"
+        },
+        {
+          "label": "(((φ(◎ロ◎;)φ)))",
+          "text": "(((φ(◎ロ◎;)φ)))"
+        },
+        {
+          "label": "⊙▽⊙",
+          "text": "⊙▽⊙"
+        },
+        {
+          "label": "(๑ŐдŐ)b",
+          "text": "(๑ŐдŐ)b"
+        },
+        {
+          "label": "╭(°A°`)╮",
+          "text": "╭(°A°`)╮"
+        },
+        {
+          "label": "(๑òᆺó๑)",
+          "text": "(๑òᆺó๑)"
+        },
+        {
+          "label": "⊙ω⊙",
+          "text": "⊙ω⊙"
+        },
+        {
+          "label": "Σ(っ °Д °;)っ",
+          "text": "Σ(っ °Д °;)っ"
+        },
+        {
+          "label": " (ﾟДﾟ≡ﾟдﾟ)!?",
+          "text": " (ﾟДﾟ≡ﾟдﾟ)!?"
+        },
+        {
+          "label": "( *・ω・)✄╰ひ╯",
+          "text": "( *・ω・)✄╰ひ╯"
+        },
+        {
+          "label": "(⊙x⊙;)",
+          "text": "(⊙x⊙;)"
+        },
+        {
+          "label": "┌(。Д。)┐",
+          "text": "┌(。Д。)┐"
+        },
+        {
+          "label": "(°ー°〃)",
+          "text": "(°ー°〃)"
+        },
+        {
+          "label": "︽⊙_⊙︽",
+          "text": "︽⊙_⊙︽"
+        },
+        {
+          "label": "!!!∑(°Д°ノ)ノ",
+          "text": "!!!∑(°Д°ノ)ノ"
+        },
+        {
+          "label": "(๑ŐдŐ)b☆d(ŐдŐ๑)",
+          "text": "(๑ŐдŐ)b☆d(ŐдŐ๑)"
+        },
+        {
+          "label": "Σ⊙▃⊙川",
+          "text": "Σ⊙▃⊙川"
+        },
+        {
+          "label": "ヽ(*。>Д<)o゜",
+          "text": "ヽ(*。>Д<)o゜"
+        },
+        {
+          "label": "━((*′д｀)爻(′д｀*))━!!!!",
+          "text": "━((*′д｀)爻(′д｀*))━!!!!"
+        },
+        {
+          "label": "=_=",
+          "text": "=_="
+        },
+        {
+          "label": "╮(╯_╰)╭",
+          "text": "╮(╯_╰)╭"
+        },
+        {
+          "label": "（︶︿︶）",
+          "text": "（︶︿︶）"
+        },
+        {
+          "label": "_(:з」∠)_",
+          "text": "_(:з」∠)_"
+        },
+        {
+          "label": "@_@",
+          "text": "@_@"
+        },
+        {
+          "label": "╮(╯▽╰)╭",
+          "text": "╮(╯▽╰)╭"
+        },
+        {
+          "label": "(＠￣ー￣＠)",
+          "text": "(＠￣ー￣＠)"
+        },
+        {
+          "label": "_(:3」∠❀)_",
+          "text": "_(:3」∠❀)_"
+        },
+        {
+          "label": "눈_눈",
+          "text": "눈_눈"
+        },
+        {
+          "label": "╭(╯ε╰)╮",
+          "text": "╭(╯ε╰)╮"
+        },
+        {
+          "label": "(ー_ー)!!",
+          "text": "(ー_ー)!!"
+        },
+        {
+          "label": "_(:D)∠)_",
+          "text": "_(:D)∠)_"
+        },
+        {
+          "label": "o_O",
+          "text": "o_O"
+        },
+        {
+          "label": "╭(╯^╰)╮",
+          "text": "╭(╯^╰)╮"
+        },
+        {
+          "label": "(；一_一)",
+          "text": "(；一_一)"
+        },
+        {
+          "label": "´_>`",
+          "text": "´_>`"
+        },
+        {
+          "label": "-_-#",
+          "text": "-_-#"
+        },
+        {
+          "label": "┑(￣Д ￣)┍",
+          "text": "┑(￣Д ￣)┍"
+        },
+        {
+          "label": "≡￣﹏￣≡",
+          "text": "≡￣﹏￣≡"
+        },
+        {
+          "label": "○|￣|_",
+          "text": "○|￣|_"
+        },
+        {
+          "label": "-_-||",
+          "text": "-_-||"
+        },
+        {
+          "label": "ㄟ( ▔, ▔ )ㄏ",
+          "text": "ㄟ( ▔, ▔ )ㄏ"
+        },
+        {
+          "label": "( ＿ ＿)ノ｜壁",
+          "text": "( ＿ ＿)ノ｜壁"
+        },
+        {
+          "label": "▄█▀█●",
+          "text": "▄█▀█●"
+        }
+      ]
+    },
+    {
+      "id": "combing",
+      "name": "组合",
+      "type": "SINGLE",
+      "items": [
+        {
+          "label": "⃢",
+          "text": "⃢"
+        },
+        {
+          "label": "꯭",
+          "text": "꯭"
+        },
+        {
+          "label": "̣",
+          "text": "̣"
+        },
+        {
+          "label": "̲",
+          "text": "̲"
+        }
+      ]
+    },
+    {
+      "id": "emoji_full",
+      "name": "全emoji",
+      "type": "SINGLE",
+      "items": [
+        {
+          "label": "😀",
+          "text": "😀"
+        },
+        {
+          "label": "😃",
+          "text": "😃"
+        },
+        {
+          "label": "😄",
+          "text": "😄"
+        },
+        {
+          "label": "😁",
+          "text": "😁"
+        },
+        {
+          "label": "😆",
+          "text": "😆"
+        },
+        {
+          "label": "😅",
+          "text": "😅"
+        },
+        {
+          "label": "🤣",
+          "text": "🤣"
+        },
+        {
+          "label": "😂",
+          "text": "😂"
+        },
+        {
+          "label": "🙂",
+          "text": "🙂"
+        },
+        {
+          "label": "🙃",
+          "text": "🙃"
+        },
+        {
+          "label": "🫠",
+          "text": "🫠"
+        },
+        {
+          "label": "😉",
+          "text": "😉"
+        },
+        {
+          "label": "😊",
+          "text": "😊"
+        },
+        {
+          "label": "😇",
+          "text": "😇"
+        },
+        {
+          "label": "🥰",
+          "text": "🥰"
+        },
+        {
+          "label": "😍",
+          "text": "😍"
+        },
+        {
+          "label": "🤩",
+          "text": "🤩"
+        },
+        {
+          "label": "😘",
+          "text": "😘"
+        },
+        {
+          "label": "😗",
+          "text": "😗"
+        },
+        {
+          "label": "☺",
+          "text": "☺"
+        },
+        {
+          "label": "😚",
+          "text": "😚"
+        },
+        {
+          "label": "😙",
+          "text": "😙"
+        },
+        {
+          "label": "🥲",
+          "text": "🥲"
+        },
+        {
+          "label": "😋",
+          "text": "😋"
+        },
+        {
+          "label": "😛",
+          "text": "😛"
+        },
+        {
+          "label": "😜",
+          "text": "😜"
+        },
+        {
+          "label": "🤪",
+          "text": "🤪"
+        },
+        {
+          "label": "😝",
+          "text": "😝"
+        },
+        {
+          "label": "🤑",
+          "text": "🤑"
+        },
+        {
+          "label": "🤗",
+          "text": "🤗"
+        },
+        {
+          "label": "🤭",
+          "text": "🤭"
+        },
+        {
+          "label": "🫢",
+          "text": "🫢"
+        },
+        {
+          "label": "🫣",
+          "text": "🫣"
+        },
+        {
+          "label": "🤫",
+          "text": "🤫"
+        },
+        {
+          "label": "🤔",
+          "text": "🤔"
+        },
+        {
+          "label": "🫡",
+          "text": "🫡"
+        },
+        {
+          "label": "🤐",
+          "text": "🤐"
+        },
+        {
+          "label": "🤨",
+          "text": "🤨"
+        },
+        {
+          "label": "😐",
+          "text": "😐"
+        },
+        {
+          "label": "😑",
+          "text": "😑"
+        },
+        {
+          "label": "😶",
+          "text": "😶"
+        },
+        {
+          "label": "🫥",
+          "text": "🫥"
+        },
+        {
+          "label": "😏",
+          "text": "😏"
+        },
+        {
+          "label": "😒",
+          "text": "😒"
+        },
+        {
+          "label": "🙄",
+          "text": "🙄"
+        },
+        {
+          "label": "😬",
+          "text": "😬"
+        },
+        {
+          "label": "🤥",
+          "text": "🤥"
+        },
+        {
+          "label": "😌",
+          "text": "😌"
+        },
+        {
+          "label": "😔",
+          "text": "😔"
+        },
+        {
+          "label": "😪",
+          "text": "😪"
+        },
+        {
+          "label": "🤤",
+          "text": "🤤"
+        },
+        {
+          "label": "😴",
+          "text": "😴"
+        },
+        {
+          "label": "😷",
+          "text": "😷"
+        },
+        {
+          "label": "🤒",
+          "text": "🤒"
+        },
+        {
+          "label": "🤕",
+          "text": "🤕"
+        },
+        {
+          "label": "🤢",
+          "text": "🤢"
+        },
+        {
+          "label": "🤮",
+          "text": "🤮"
+        },
+        {
+          "label": "🤧",
+          "text": "🤧"
+        },
+        {
+          "label": "🥵",
+          "text": "🥵"
+        },
+        {
+          "label": "🥶",
+          "text": "🥶"
+        },
+        {
+          "label": "🥴",
+          "text": "🥴"
+        },
+        {
+          "label": "😵",
+          "text": "😵"
+        },
+        {
+          "label": "🤯",
+          "text": "🤯"
+        },
+        {
+          "label": "🤠",
+          "text": "🤠"
+        },
+        {
+          "label": "🥳",
+          "text": "🥳"
+        },
+        {
+          "label": "🥸",
+          "text": "🥸"
+        },
+        {
+          "label": "😎",
+          "text": "😎"
+        },
+        {
+          "label": "🤓",
+          "text": "🤓"
+        },
+        {
+          "label": "🧐",
+          "text": "🧐"
+        },
+        {
+          "label": "😕",
+          "text": "😕"
+        },
+        {
+          "label": "🫤",
+          "text": "🫤"
+        },
+        {
+          "label": "😟",
+          "text": "😟"
+        },
+        {
+          "label": "🙁",
+          "text": "🙁"
+        },
+        {
+          "label": "☹",
+          "text": "☹"
+        },
+        {
+          "label": "😮",
+          "text": "😮"
+        },
+        {
+          "label": "😯",
+          "text": "😯"
+        },
+        {
+          "label": "😲",
+          "text": "😲"
+        },
+        {
+          "label": "😳",
+          "text": "😳"
+        },
+        {
+          "label": "🥺",
+          "text": "🥺"
+        },
+        {
+          "label": "🥹",
+          "text": "🥹"
+        },
+        {
+          "label": "😦",
+          "text": "😦"
+        },
+        {
+          "label": "😧",
+          "text": "😧"
+        },
+        {
+          "label": "😨",
+          "text": "😨"
+        },
+        {
+          "label": "😰",
+          "text": "😰"
+        },
+        {
+          "label": "😥",
+          "text": "😥"
+        },
+        {
+          "label": "😢",
+          "text": "😢"
+        },
+        {
+          "label": "😭",
+          "text": "😭"
+        },
+        {
+          "label": "😱",
+          "text": "😱"
+        },
+        {
+          "label": "😖",
+          "text": "😖"
+        },
+        {
+          "label": "😣",
+          "text": "😣"
+        },
+        {
+          "label": "😞",
+          "text": "😞"
+        },
+        {
+          "label": "😓",
+          "text": "😓"
+        },
+        {
+          "label": "😩",
+          "text": "😩"
+        },
+        {
+          "label": "😫",
+          "text": "😫"
+        },
+        {
+          "label": "🥱",
+          "text": "🥱"
+        },
+        {
+          "label": "😤",
+          "text": "😤"
+        },
+        {
+          "label": "😡",
+          "text": "😡"
+        },
+        {
+          "label": "😠",
+          "text": "😠"
+        },
+        {
+          "label": "🤬",
+          "text": "🤬"
+        },
+        {
+          "label": "😈",
+          "text": "😈"
+        },
+        {
+          "label": "👿",
+          "text": "👿"
+        },
+        {
+          "label": "💀",
+          "text": "💀"
+        },
+        {
+          "label": "☠",
+          "text": "☠"
+        },
+        {
+          "label": "💩",
+          "text": "💩"
+        },
+        {
+          "label": "🤡",
+          "text": "🤡"
+        },
+        {
+          "label": "👹",
+          "text": "👹"
+        },
+        {
+          "label": "👺",
+          "text": "👺"
+        },
+        {
+          "label": "👻",
+          "text": "👻"
+        },
+        {
+          "label": "👽",
+          "text": "👽"
+        },
+        {
+          "label": "👾",
+          "text": "👾"
+        },
+        {
+          "label": "🤖",
+          "text": "🤖"
+        },
+        {
+          "label": "😺",
+          "text": "😺"
+        },
+        {
+          "label": "😸",
+          "text": "😸"
+        },
+        {
+          "label": "😹",
+          "text": "😹"
+        },
+        {
+          "label": "😻",
+          "text": "😻"
+        },
+        {
+          "label": "😼",
+          "text": "😼"
+        },
+        {
+          "label": "😽",
+          "text": "😽"
+        },
+        {
+          "label": "🙀",
+          "text": "🙀"
+        },
+        {
+          "label": "😿",
+          "text": "😿"
+        },
+        {
+          "label": "😾",
+          "text": "😾"
+        },
+        {
+          "label": "🙈",
+          "text": "🙈"
+        },
+        {
+          "label": "🙉",
+          "text": "🙉"
+        },
+        {
+          "label": "🙊",
+          "text": "🙊"
+        },
+        {
+          "label": "💌",
+          "text": "💌"
+        },
+        {
+          "label": "💘",
+          "text": "💘"
+        },
+        {
+          "label": "💝",
+          "text": "💝"
+        },
+        {
+          "label": "💖",
+          "text": "💖"
+        },
+        {
+          "label": "💗",
+          "text": "💗"
+        },
+        {
+          "label": "💓",
+          "text": "💓"
+        },
+        {
+          "label": "💞",
+          "text": "💞"
+        },
+        {
+          "label": "💕",
+          "text": "💕"
+        },
+        {
+          "label": "💟",
+          "text": "💟"
+        },
+        {
+          "label": "❣",
+          "text": "❣"
+        },
+        {
+          "label": "💔",
+          "text": "💔"
+        },
+        {
+          "label": "❤",
+          "text": "❤"
+        },
+        {
+          "label": "🧡",
+          "text": "🧡"
+        },
+        {
+          "label": "💛",
+          "text": "💛"
+        },
+        {
+          "label": "💚",
+          "text": "💚"
+        },
+        {
+          "label": "💙",
+          "text": "💙"
+        },
+        {
+          "label": "💜",
+          "text": "💜"
+        },
+        {
+          "label": "🤎",
+          "text": "🤎"
+        },
+        {
+          "label": "🖤",
+          "text": "🖤"
+        },
+        {
+          "label": "🤍",
+          "text": "🤍"
+        },
+        {
+          "label": "💋",
+          "text": "💋"
+        },
+        {
+          "label": "💯",
+          "text": "💯"
+        },
+        {
+          "label": "💢",
+          "text": "💢"
+        },
+        {
+          "label": "💥",
+          "text": "💥"
+        },
+        {
+          "label": "💫",
+          "text": "💫"
+        },
+        {
+          "label": "💦",
+          "text": "💦"
+        },
+        {
+          "label": "💨",
+          "text": "💨"
+        },
+        {
+          "label": "🕳",
+          "text": "🕳"
+        },
+        {
+          "label": "💬",
+          "text": "💬"
+        },
+        {
+          "label": "🗨",
+          "text": "🗨"
+        },
+        {
+          "label": "🗯",
+          "text": "🗯"
+        },
+        {
+          "label": "💭",
+          "text": "💭"
+        },
+        {
+          "label": "💤",
+          "text": "💤"
+        },
+        {
+          "label": "👋",
+          "text": "👋"
+        },
+        {
+          "label": "🤚",
+          "text": "🤚"
+        },
+        {
+          "label": "🖐",
+          "text": "🖐"
+        },
+        {
+          "label": "✋",
+          "text": "✋"
+        },
+        {
+          "label": "🖖",
+          "text": "🖖"
+        },
+        {
+          "label": "🫱",
+          "text": "🫱"
+        },
+        {
+          "label": "🫲",
+          "text": "🫲"
+        },
+        {
+          "label": "🫳",
+          "text": "🫳"
+        },
+        {
+          "label": "🫴",
+          "text": "🫴"
+        },
+        {
+          "label": "👌",
+          "text": "👌"
+        },
+        {
+          "label": "🤌",
+          "text": "🤌"
+        },
+        {
+          "label": "🤏",
+          "text": "🤏"
+        },
+        {
+          "label": "✌",
+          "text": "✌"
+        },
+        {
+          "label": "🤞",
+          "text": "🤞"
+        },
+        {
+          "label": "🫰",
+          "text": "🫰"
+        },
+        {
+          "label": "🤟",
+          "text": "🤟"
+        },
+        {
+          "label": "🤘",
+          "text": "🤘"
+        },
+        {
+          "label": "🤙",
+          "text": "🤙"
+        },
+        {
+          "label": "👈",
+          "text": "👈"
+        },
+        {
+          "label": "👉",
+          "text": "👉"
+        },
+        {
+          "label": "👆",
+          "text": "👆"
+        },
+        {
+          "label": "🖕",
+          "text": "🖕"
+        },
+        {
+          "label": "👇",
+          "text": "👇"
+        },
+        {
+          "label": "☝",
+          "text": "☝"
+        },
+        {
+          "label": "🫵",
+          "text": "🫵"
+        },
+        {
+          "label": "👍",
+          "text": "👍"
+        },
+        {
+          "label": "👎",
+          "text": "👎"
+        },
+        {
+          "label": "✊",
+          "text": "✊"
+        },
+        {
+          "label": "👊",
+          "text": "👊"
+        },
+        {
+          "label": "🤛",
+          "text": "🤛"
+        },
+        {
+          "label": "🤜",
+          "text": "🤜"
+        },
+        {
+          "label": "👏",
+          "text": "👏"
+        },
+        {
+          "label": "🙌",
+          "text": "🙌"
+        },
+        {
+          "label": "🫶",
+          "text": "🫶"
+        },
+        {
+          "label": "👐",
+          "text": "👐"
+        },
+        {
+          "label": "🤲",
+          "text": "🤲"
+        },
+        {
+          "label": "🤝",
+          "text": "🤝"
+        },
+        {
+          "label": "🙏",
+          "text": "🙏"
+        },
+        {
+          "label": "✍",
+          "text": "✍"
+        },
+        {
+          "label": "💅",
+          "text": "💅"
+        },
+        {
+          "label": "🤳",
+          "text": "🤳"
+        },
+        {
+          "label": "💪",
+          "text": "💪"
+        },
+        {
+          "label": "🦾",
+          "text": "🦾"
+        },
+        {
+          "label": "🦿",
+          "text": "🦿"
+        },
+        {
+          "label": "🦵",
+          "text": "🦵"
+        },
+        {
+          "label": "🦶",
+          "text": "🦶"
+        },
+        {
+          "label": "👂",
+          "text": "👂"
+        },
+        {
+          "label": "🦻",
+          "text": "🦻"
+        },
+        {
+          "label": "👃",
+          "text": "👃"
+        },
+        {
+          "label": "🧠",
+          "text": "🧠"
+        },
+        {
+          "label": "🫀",
+          "text": "🫀"
+        },
+        {
+          "label": "🫁",
+          "text": "🫁"
+        },
+        {
+          "label": "🦷",
+          "text": "🦷"
+        },
+        {
+          "label": "🦴",
+          "text": "🦴"
+        },
+        {
+          "label": "👀",
+          "text": "👀"
+        },
+        {
+          "label": "👁",
+          "text": "👁"
+        },
+        {
+          "label": "👅",
+          "text": "👅"
+        },
+        {
+          "label": "👄",
+          "text": "👄"
+        },
+        {
+          "label": "🫦",
+          "text": "🫦"
+        },
+        {
+          "label": "👶",
+          "text": "👶"
+        },
+        {
+          "label": "🧒",
+          "text": "🧒"
+        },
+        {
+          "label": "👦",
+          "text": "👦"
+        },
+        {
+          "label": "👧",
+          "text": "👧"
+        },
+        {
+          "label": "🧑",
+          "text": "🧑"
+        },
+        {
+          "label": "👱",
+          "text": "👱"
+        },
+        {
+          "label": "👨",
+          "text": "👨"
+        },
+        {
+          "label": "🧔",
+          "text": "🧔"
+        },
+        {
+          "label": "👩",
+          "text": "👩"
+        },
+        {
+          "label": "🧓",
+          "text": "🧓"
+        },
+        {
+          "label": "👴",
+          "text": "👴"
+        },
+        {
+          "label": "👵",
+          "text": "👵"
+        },
+        {
+          "label": "🙍",
+          "text": "🙍"
+        },
+        {
+          "label": "🙎",
+          "text": "🙎"
+        },
+        {
+          "label": "🙅",
+          "text": "🙅"
+        },
+        {
+          "label": "🙆",
+          "text": "🙆"
+        },
+        {
+          "label": "💁",
+          "text": "💁"
+        },
+        {
+          "label": "🙋",
+          "text": "🙋"
+        },
+        {
+          "label": "🧏",
+          "text": "🧏"
+        },
+        {
+          "label": "🙇",
+          "text": "🙇"
+        },
+        {
+          "label": "🤦",
+          "text": "🤦"
+        },
+        {
+          "label": "🤷",
+          "text": "🤷"
+        },
+        {
+          "label": "👮",
+          "text": "👮"
+        },
+        {
+          "label": "🕵",
+          "text": "🕵"
+        },
+        {
+          "label": "💂",
+          "text": "💂"
+        },
+        {
+          "label": "🥷",
+          "text": "🥷"
+        },
+        {
+          "label": "👷",
+          "text": "👷"
+        },
+        {
+          "label": "🫅",
+          "text": "🫅"
+        },
+        {
+          "label": "🤴",
+          "text": "🤴"
+        },
+        {
+          "label": "👸",
+          "text": "👸"
+        },
+        {
+          "label": "👳",
+          "text": "👳"
+        },
+        {
+          "label": "👲",
+          "text": "👲"
+        },
+        {
+          "label": "🧕",
+          "text": "🧕"
+        },
+        {
+          "label": "🤵",
+          "text": "🤵"
+        },
+        {
+          "label": "👰",
+          "text": "👰"
+        },
+        {
+          "label": "🤰",
+          "text": "🤰"
+        },
+        {
+          "label": "🫃",
+          "text": "🫃"
+        },
+        {
+          "label": "🫄",
+          "text": "🫄"
+        },
+        {
+          "label": "🤱",
+          "text": "🤱"
+        },
+        {
+          "label": "👼",
+          "text": "👼"
+        },
+        {
+          "label": "🎅",
+          "text": "🎅"
+        },
+        {
+          "label": "🤶",
+          "text": "🤶"
+        },
+        {
+          "label": "🦸",
+          "text": "🦸"
+        },
+        {
+          "label": "🦹",
+          "text": "🦹"
+        },
+        {
+          "label": "🧙",
+          "text": "🧙"
+        },
+        {
+          "label": "🧚",
+          "text": "🧚"
+        },
+        {
+          "label": "🧛",
+          "text": "🧛"
+        },
+        {
+          "label": "🧜",
+          "text": "🧜"
+        },
+        {
+          "label": "🧝",
+          "text": "🧝"
+        },
+        {
+          "label": "🧞",
+          "text": "🧞"
+        },
+        {
+          "label": "🧟",
+          "text": "🧟"
+        },
+        {
+          "label": "🧌",
+          "text": "🧌"
+        },
+        {
+          "label": "💆",
+          "text": "💆"
+        },
+        {
+          "label": "💇",
+          "text": "💇"
+        },
+        {
+          "label": "🚶",
+          "text": "🚶"
+        },
+        {
+          "label": "🧍",
+          "text": "🧍"
+        },
+        {
+          "label": "🧎",
+          "text": "🧎"
+        },
+        {
+          "label": "🏃",
+          "text": "🏃"
+        },
+        {
+          "label": "💃",
+          "text": "💃"
+        },
+        {
+          "label": "🕺",
+          "text": "🕺"
+        },
+        {
+          "label": "🕴",
+          "text": "🕴"
+        },
+        {
+          "label": "👯",
+          "text": "👯"
+        },
+        {
+          "label": "🧖",
+          "text": "🧖"
+        },
+        {
+          "label": "🧗",
+          "text": "🧗"
+        },
+        {
+          "label": "🤺",
+          "text": "🤺"
+        },
+        {
+          "label": "🏇",
+          "text": "🏇"
+        },
+        {
+          "label": "⛷",
+          "text": "⛷"
+        },
+        {
+          "label": "🏂",
+          "text": "🏂"
+        },
+        {
+          "label": "🏌",
+          "text": "🏌"
+        },
+        {
+          "label": "🏄",
+          "text": "🏄"
+        },
+        {
+          "label": "🚣",
+          "text": "🚣"
+        },
+        {
+          "label": "🏊",
+          "text": "🏊"
+        },
+        {
+          "label": "⛹",
+          "text": "⛹"
+        },
+        {
+          "label": "🏋",
+          "text": "🏋"
+        },
+        {
+          "label": "🚴",
+          "text": "🚴"
+        },
+        {
+          "label": "🚵",
+          "text": "🚵"
+        },
+        {
+          "label": "🤸",
+          "text": "🤸"
+        },
+        {
+          "label": "🤼",
+          "text": "🤼"
+        },
+        {
+          "label": "🤽",
+          "text": "🤽"
+        },
+        {
+          "label": "🤾",
+          "text": "🤾"
+        },
+        {
+          "label": "🤹",
+          "text": "🤹"
+        },
+        {
+          "label": "🧘",
+          "text": "🧘"
+        },
+        {
+          "label": "🛀",
+          "text": "🛀"
+        },
+        {
+          "label": "🛌",
+          "text": "🛌"
+        },
+        {
+          "label": "👭",
+          "text": "👭"
+        },
+        {
+          "label": "👫",
+          "text": "👫"
+        },
+        {
+          "label": "👬",
+          "text": "👬"
+        },
+        {
+          "label": "💏",
+          "text": "💏"
+        },
+        {
+          "label": "💑",
+          "text": "💑"
+        },
+        {
+          "label": "👪",
+          "text": "👪"
+        },
+        {
+          "label": "🗣",
+          "text": "🗣"
+        },
+        {
+          "label": "👤",
+          "text": "👤"
+        },
+        {
+          "label": "👥",
+          "text": "👥"
+        },
+        {
+          "label": "🫂",
+          "text": "🫂"
+        },
+        {
+          "label": "👣🏻🏼🏽🏾🏿",
+          "text": "👣🏻🏼🏽🏾🏿"
+        },
+        {
+          "label": "🦰",
+          "text": "🦰"
+        },
+        {
+          "label": "🦱",
+          "text": "🦱"
+        },
+        {
+          "label": "🦳",
+          "text": "🦳"
+        },
+        {
+          "label": "🦲",
+          "text": "🦲"
+        },
+        {
+          "label": "🐵",
+          "text": "🐵"
+        },
+        {
+          "label": "🐒",
+          "text": "🐒"
+        },
+        {
+          "label": "🦍",
+          "text": "🦍"
+        },
+        {
+          "label": "🦧",
+          "text": "🦧"
+        },
+        {
+          "label": "🐶",
+          "text": "🐶"
+        },
+        {
+          "label": "🐕",
+          "text": "🐕"
+        },
+        {
+          "label": "🦮",
+          "text": "🦮"
+        },
+        {
+          "label": "🐩",
+          "text": "🐩"
+        },
+        {
+          "label": "🐺",
+          "text": "🐺"
+        },
+        {
+          "label": "🦊",
+          "text": "🦊"
+        },
+        {
+          "label": "🦝",
+          "text": "🦝"
+        },
+        {
+          "label": "🐱",
+          "text": "🐱"
+        },
+        {
+          "label": "🐈",
+          "text": "🐈"
+        },
+        {
+          "label": "🦁",
+          "text": "🦁"
+        },
+        {
+          "label": "🐯",
+          "text": "🐯"
+        },
+        {
+          "label": "🐅",
+          "text": "🐅"
+        },
+        {
+          "label": "🐆",
+          "text": "🐆"
+        },
+        {
+          "label": "🐴",
+          "text": "🐴"
+        },
+        {
+          "label": "🐎",
+          "text": "🐎"
+        },
+        {
+          "label": "🦄",
+          "text": "🦄"
+        },
+        {
+          "label": "🦓",
+          "text": "🦓"
+        },
+        {
+          "label": "🦌",
+          "text": "🦌"
+        },
+        {
+          "label": "🦬",
+          "text": "🦬"
+        },
+        {
+          "label": "🐮",
+          "text": "🐮"
+        },
+        {
+          "label": "🐂",
+          "text": "🐂"
+        },
+        {
+          "label": "🐃",
+          "text": "🐃"
+        },
+        {
+          "label": "🐄",
+          "text": "🐄"
+        },
+        {
+          "label": "🐷",
+          "text": "🐷"
+        },
+        {
+          "label": "🐖",
+          "text": "🐖"
+        },
+        {
+          "label": "🐗",
+          "text": "🐗"
+        },
+        {
+          "label": "🐽",
+          "text": "🐽"
+        },
+        {
+          "label": "🐏",
+          "text": "🐏"
+        },
+        {
+          "label": "🐑",
+          "text": "🐑"
+        },
+        {
+          "label": "🐐",
+          "text": "🐐"
+        },
+        {
+          "label": "🐪",
+          "text": "🐪"
+        },
+        {
+          "label": "🐫",
+          "text": "🐫"
+        },
+        {
+          "label": "🦙",
+          "text": "🦙"
+        },
+        {
+          "label": "🦒",
+          "text": "🦒"
+        },
+        {
+          "label": "🐘",
+          "text": "🐘"
+        },
+        {
+          "label": "🦣",
+          "text": "🦣"
+        },
+        {
+          "label": "🦏",
+          "text": "🦏"
+        },
+        {
+          "label": "🦛",
+          "text": "🦛"
+        },
+        {
+          "label": "🐭",
+          "text": "🐭"
+        },
+        {
+          "label": "🐁",
+          "text": "🐁"
+        },
+        {
+          "label": "🐀",
+          "text": "🐀"
+        },
+        {
+          "label": "🐹",
+          "text": "🐹"
+        },
+        {
+          "label": "🐰",
+          "text": "🐰"
+        },
+        {
+          "label": "🐇",
+          "text": "🐇"
+        },
+        {
+          "label": "🐿",
+          "text": "🐿"
+        },
+        {
+          "label": "🦫",
+          "text": "🦫"
+        },
+        {
+          "label": "🦔",
+          "text": "🦔"
+        },
+        {
+          "label": "🦇",
+          "text": "🦇"
+        },
+        {
+          "label": "🐻",
+          "text": "🐻"
+        },
+        {
+          "label": "🐨",
+          "text": "🐨"
+        },
+        {
+          "label": "🐼",
+          "text": "🐼"
+        },
+        {
+          "label": "🦥",
+          "text": "🦥"
+        },
+        {
+          "label": "🦦",
+          "text": "🦦"
+        },
+        {
+          "label": "🦨",
+          "text": "🦨"
+        },
+        {
+          "label": "🦘",
+          "text": "🦘"
+        },
+        {
+          "label": "🦡",
+          "text": "🦡"
+        },
+        {
+          "label": "🐾",
+          "text": "🐾"
+        },
+        {
+          "label": "🦃",
+          "text": "🦃"
+        },
+        {
+          "label": "🐔",
+          "text": "🐔"
+        },
+        {
+          "label": "🐓",
+          "text": "🐓"
+        },
+        {
+          "label": "🐣",
+          "text": "🐣"
+        },
+        {
+          "label": "🐤",
+          "text": "🐤"
+        },
+        {
+          "label": "🐥",
+          "text": "🐥"
+        },
+        {
+          "label": "🐦",
+          "text": "🐦"
+        },
+        {
+          "label": "🐧",
+          "text": "🐧"
+        },
+        {
+          "label": "🕊",
+          "text": "🕊"
+        },
+        {
+          "label": "🦅",
+          "text": "🦅"
+        },
+        {
+          "label": "🦆",
+          "text": "🦆"
+        },
+        {
+          "label": "🦢",
+          "text": "🦢"
+        },
+        {
+          "label": "🦉",
+          "text": "🦉"
+        },
+        {
+          "label": "🦤",
+          "text": "🦤"
+        },
+        {
+          "label": "🪶",
+          "text": "🪶"
+        },
+        {
+          "label": "🦩",
+          "text": "🦩"
+        },
+        {
+          "label": "🦚",
+          "text": "🦚"
+        },
+        {
+          "label": "🦜",
+          "text": "🦜"
+        },
+        {
+          "label": "🐸",
+          "text": "🐸"
+        },
+        {
+          "label": "🐊",
+          "text": "🐊"
+        },
+        {
+          "label": "🐢",
+          "text": "🐢"
+        },
+        {
+          "label": "🦎",
+          "text": "🦎"
+        },
+        {
+          "label": "🐍",
+          "text": "🐍"
+        },
+        {
+          "label": "🐲",
+          "text": "🐲"
+        },
+        {
+          "label": "🐉",
+          "text": "🐉"
+        },
+        {
+          "label": "🦕",
+          "text": "🦕"
+        },
+        {
+          "label": "🦖",
+          "text": "🦖"
+        },
+        {
+          "label": "🐳",
+          "text": "🐳"
+        },
+        {
+          "label": "🐋",
+          "text": "🐋"
+        },
+        {
+          "label": "🐬",
+          "text": "🐬"
+        },
+        {
+          "label": "🦭",
+          "text": "🦭"
+        },
+        {
+          "label": "🐟",
+          "text": "🐟"
+        },
+        {
+          "label": "🐠",
+          "text": "🐠"
+        },
+        {
+          "label": "🐡",
+          "text": "🐡"
+        },
+        {
+          "label": "🦈",
+          "text": "🦈"
+        },
+        {
+          "label": "🐙",
+          "text": "🐙"
+        },
+        {
+          "label": "🐚",
+          "text": "🐚"
+        },
+        {
+          "label": "🪸",
+          "text": "🪸"
+        },
+        {
+          "label": "🐌",
+          "text": "🐌"
+        },
+        {
+          "label": "🦋",
+          "text": "🦋"
+        },
+        {
+          "label": "🐛",
+          "text": "🐛"
+        },
+        {
+          "label": "🐜",
+          "text": "🐜"
+        },
+        {
+          "label": "🐝",
+          "text": "🐝"
+        },
+        {
+          "label": "🪲",
+          "text": "🪲"
+        },
+        {
+          "label": "🐞",
+          "text": "🐞"
+        },
+        {
+          "label": "🦗",
+          "text": "🦗"
+        },
+        {
+          "label": "🪳",
+          "text": "🪳"
+        },
+        {
+          "label": "🕷",
+          "text": "🕷"
+        },
+        {
+          "label": "🕸",
+          "text": "🕸"
+        },
+        {
+          "label": "🦂",
+          "text": "🦂"
+        },
+        {
+          "label": "🦟",
+          "text": "🦟"
+        },
+        {
+          "label": "🪰",
+          "text": "🪰"
+        },
+        {
+          "label": "🪱",
+          "text": "🪱"
+        },
+        {
+          "label": "🦠",
+          "text": "🦠"
+        },
+        {
+          "label": "💐",
+          "text": "💐"
+        },
+        {
+          "label": "🌸",
+          "text": "🌸"
+        },
+        {
+          "label": "💮",
+          "text": "💮"
+        },
+        {
+          "label": "🪷",
+          "text": "🪷"
+        },
+        {
+          "label": "🏵",
+          "text": "🏵"
+        },
+        {
+          "label": "🌹",
+          "text": "🌹"
+        },
+        {
+          "label": "🥀",
+          "text": "🥀"
+        },
+        {
+          "label": "🌺",
+          "text": "🌺"
+        },
+        {
+          "label": "🌻",
+          "text": "🌻"
+        },
+        {
+          "label": "🌼",
+          "text": "🌼"
+        },
+        {
+          "label": "🌷",
+          "text": "🌷"
+        },
+        {
+          "label": "🌱",
+          "text": "🌱"
+        },
+        {
+          "label": "🪴",
+          "text": "🪴"
+        },
+        {
+          "label": "🌲",
+          "text": "🌲"
+        },
+        {
+          "label": "🌳",
+          "text": "🌳"
+        },
+        {
+          "label": "🌴",
+          "text": "🌴"
+        },
+        {
+          "label": "🌵",
+          "text": "🌵"
+        },
+        {
+          "label": "🌾",
+          "text": "🌾"
+        },
+        {
+          "label": "🌿",
+          "text": "🌿"
+        },
+        {
+          "label": "☘",
+          "text": "☘"
+        },
+        {
+          "label": "🍀",
+          "text": "🍀"
+        },
+        {
+          "label": "🍁",
+          "text": "🍁"
+        },
+        {
+          "label": "🍂",
+          "text": "🍂"
+        },
+        {
+          "label": "🍃",
+          "text": "🍃"
+        },
+        {
+          "label": "🪹",
+          "text": "🪹"
+        },
+        {
+          "label": "🪺",
+          "text": "🪺"
+        },
+        {
+          "label": "🍄",
+          "text": "🍄"
+        },
+        {
+          "label": "🍇",
+          "text": "🍇"
+        },
+        {
+          "label": "🍈",
+          "text": "🍈"
+        },
+        {
+          "label": "🍉",
+          "text": "🍉"
+        },
+        {
+          "label": "🍊",
+          "text": "🍊"
+        },
+        {
+          "label": "🍋",
+          "text": "🍋"
+        },
+        {
+          "label": "🍌",
+          "text": "🍌"
+        },
+        {
+          "label": "🍍",
+          "text": "🍍"
+        },
+        {
+          "label": "🥭",
+          "text": "🥭"
+        },
+        {
+          "label": "🍎",
+          "text": "🍎"
+        },
+        {
+          "label": "🍏",
+          "text": "🍏"
+        },
+        {
+          "label": "🍐",
+          "text": "🍐"
+        },
+        {
+          "label": "🍑",
+          "text": "🍑"
+        },
+        {
+          "label": "🍒",
+          "text": "🍒"
+        },
+        {
+          "label": "🍓",
+          "text": "🍓"
+        },
+        {
+          "label": "🫐",
+          "text": "🫐"
+        },
+        {
+          "label": "🥝",
+          "text": "🥝"
+        },
+        {
+          "label": "🍅",
+          "text": "🍅"
+        },
+        {
+          "label": "🫒",
+          "text": "🫒"
+        },
+        {
+          "label": "🥥",
+          "text": "🥥"
+        },
+        {
+          "label": "🥑",
+          "text": "🥑"
+        },
+        {
+          "label": "🍆",
+          "text": "🍆"
+        },
+        {
+          "label": "🥔",
+          "text": "🥔"
+        },
+        {
+          "label": "🥕",
+          "text": "🥕"
+        },
+        {
+          "label": "🌽",
+          "text": "🌽"
+        },
+        {
+          "label": "🌶",
+          "text": "🌶"
+        },
+        {
+          "label": "🫑",
+          "text": "🫑"
+        },
+        {
+          "label": "🥒",
+          "text": "🥒"
+        },
+        {
+          "label": "🥬",
+          "text": "🥬"
+        },
+        {
+          "label": "🥦",
+          "text": "🥦"
+        },
+        {
+          "label": "🧄",
+          "text": "🧄"
+        },
+        {
+          "label": "🧅",
+          "text": "🧅"
+        },
+        {
+          "label": "🥜",
+          "text": "🥜"
+        },
+        {
+          "label": "🫘",
+          "text": "🫘"
+        },
+        {
+          "label": "🌰",
+          "text": "🌰"
+        },
+        {
+          "label": "🍞",
+          "text": "🍞"
+        },
+        {
+          "label": "🥐",
+          "text": "🥐"
+        },
+        {
+          "label": "🥖",
+          "text": "🥖"
+        },
+        {
+          "label": "🫓",
+          "text": "🫓"
+        },
+        {
+          "label": "🥨",
+          "text": "🥨"
+        },
+        {
+          "label": "🥯",
+          "text": "🥯"
+        },
+        {
+          "label": "🥞",
+          "text": "🥞"
+        },
+        {
+          "label": "🧇",
+          "text": "🧇"
+        },
+        {
+          "label": "🧀",
+          "text": "🧀"
+        },
+        {
+          "label": "🍖",
+          "text": "🍖"
+        },
+        {
+          "label": "🍗",
+          "text": "🍗"
+        },
+        {
+          "label": "🥩",
+          "text": "🥩"
+        },
+        {
+          "label": "🥓",
+          "text": "🥓"
+        },
+        {
+          "label": "🍔",
+          "text": "🍔"
+        },
+        {
+          "label": "🍟",
+          "text": "🍟"
+        },
+        {
+          "label": "🍕",
+          "text": "🍕"
+        },
+        {
+          "label": "🌭",
+          "text": "🌭"
+        },
+        {
+          "label": "🥪",
+          "text": "🥪"
+        },
+        {
+          "label": "🌮",
+          "text": "🌮"
+        },
+        {
+          "label": "🌯",
+          "text": "🌯"
+        },
+        {
+          "label": "🫔",
+          "text": "🫔"
+        },
+        {
+          "label": "🥙",
+          "text": "🥙"
+        },
+        {
+          "label": "🧆",
+          "text": "🧆"
+        },
+        {
+          "label": "🥚",
+          "text": "🥚"
+        },
+        {
+          "label": "🍳",
+          "text": "🍳"
+        },
+        {
+          "label": "🥘",
+          "text": "🥘"
+        },
+        {
+          "label": "🍲",
+          "text": "🍲"
+        },
+        {
+          "label": "🫕",
+          "text": "🫕"
+        },
+        {
+          "label": "🥣",
+          "text": "🥣"
+        },
+        {
+          "label": "🥗",
+          "text": "🥗"
+        },
+        {
+          "label": "🍿",
+          "text": "🍿"
+        },
+        {
+          "label": "🧈",
+          "text": "🧈"
+        },
+        {
+          "label": "🧂",
+          "text": "🧂"
+        },
+        {
+          "label": "🥫",
+          "text": "🥫"
+        },
+        {
+          "label": "🍱",
+          "text": "🍱"
+        },
+        {
+          "label": "🍘",
+          "text": "🍘"
+        },
+        {
+          "label": "🍙",
+          "text": "🍙"
+        },
+        {
+          "label": "🍚",
+          "text": "🍚"
+        },
+        {
+          "label": "🍛",
+          "text": "🍛"
+        },
+        {
+          "label": "🍜",
+          "text": "🍜"
+        },
+        {
+          "label": "🍝",
+          "text": "🍝"
+        },
+        {
+          "label": "🍠",
+          "text": "🍠"
+        },
+        {
+          "label": "🍢",
+          "text": "🍢"
+        },
+        {
+          "label": "🍣",
+          "text": "🍣"
+        },
+        {
+          "label": "🍤",
+          "text": "🍤"
+        },
+        {
+          "label": "🍥",
+          "text": "🍥"
+        },
+        {
+          "label": "🥮",
+          "text": "🥮"
+        },
+        {
+          "label": "🍡",
+          "text": "🍡"
+        },
+        {
+          "label": "🥟",
+          "text": "🥟"
+        },
+        {
+          "label": "🥠",
+          "text": "🥠"
+        },
+        {
+          "label": "🥡",
+          "text": "🥡"
+        },
+        {
+          "label": "🦀",
+          "text": "🦀"
+        },
+        {
+          "label": "🦞",
+          "text": "🦞"
+        },
+        {
+          "label": "🦐",
+          "text": "🦐"
+        },
+        {
+          "label": "🦑",
+          "text": "🦑"
+        },
+        {
+          "label": "🦪",
+          "text": "🦪"
+        },
+        {
+          "label": "🍦",
+          "text": "🍦"
+        },
+        {
+          "label": "🍧",
+          "text": "🍧"
+        },
+        {
+          "label": "🍨",
+          "text": "🍨"
+        },
+        {
+          "label": "🍩",
+          "text": "🍩"
+        },
+        {
+          "label": "🍪",
+          "text": "🍪"
+        },
+        {
+          "label": "🎂",
+          "text": "🎂"
+        },
+        {
+          "label": "🍰",
+          "text": "🍰"
+        },
+        {
+          "label": "🧁",
+          "text": "🧁"
+        },
+        {
+          "label": "🥧",
+          "text": "🥧"
+        },
+        {
+          "label": "🍫",
+          "text": "🍫"
+        },
+        {
+          "label": "🍬",
+          "text": "🍬"
+        },
+        {
+          "label": "🍭",
+          "text": "🍭"
+        },
+        {
+          "label": "🍮",
+          "text": "🍮"
+        },
+        {
+          "label": "🍯",
+          "text": "🍯"
+        },
+        {
+          "label": "🍼",
+          "text": "🍼"
+        },
+        {
+          "label": "🥛",
+          "text": "🥛"
+        },
+        {
+          "label": "☕",
+          "text": "☕"
+        },
+        {
+          "label": "🫖",
+          "text": "🫖"
+        },
+        {
+          "label": "🍵",
+          "text": "🍵"
+        },
+        {
+          "label": "🍶",
+          "text": "🍶"
+        },
+        {
+          "label": "🍾",
+          "text": "🍾"
+        },
+        {
+          "label": "🍷",
+          "text": "🍷"
+        },
+        {
+          "label": "🍸",
+          "text": "🍸"
+        },
+        {
+          "label": "🍹",
+          "text": "🍹"
+        },
+        {
+          "label": "🍺",
+          "text": "🍺"
+        },
+        {
+          "label": "🍻",
+          "text": "🍻"
+        },
+        {
+          "label": "🥂",
+          "text": "🥂"
+        },
+        {
+          "label": "🥃",
+          "text": "🥃"
+        },
+        {
+          "label": "🫗",
+          "text": "🫗"
+        },
+        {
+          "label": "🥤",
+          "text": "🥤"
+        },
+        {
+          "label": "🧋",
+          "text": "🧋"
+        },
+        {
+          "label": "🧃",
+          "text": "🧃"
+        },
+        {
+          "label": "🧉",
+          "text": "🧉"
+        },
+        {
+          "label": "🧊",
+          "text": "🧊"
+        },
+        {
+          "label": "🥢",
+          "text": "🥢"
+        },
+        {
+          "label": "🍽",
+          "text": "🍽"
+        },
+        {
+          "label": "🍴",
+          "text": "🍴"
+        },
+        {
+          "label": "🥄",
+          "text": "🥄"
+        },
+        {
+          "label": "🔪",
+          "text": "🔪"
+        },
+        {
+          "label": "🫙",
+          "text": "🫙"
+        },
+        {
+          "label": "🏺",
+          "text": "🏺"
+        },
+        {
+          "label": "🌍",
+          "text": "🌍"
+        },
+        {
+          "label": "🌎",
+          "text": "🌎"
+        },
+        {
+          "label": "🌏",
+          "text": "🌏"
+        },
+        {
+          "label": "🌐",
+          "text": "🌐"
+        },
+        {
+          "label": "🗺",
+          "text": "🗺"
+        },
+        {
+          "label": "🗾",
+          "text": "🗾"
+        },
+        {
+          "label": "🧭",
+          "text": "🧭"
+        },
+        {
+          "label": "🏔",
+          "text": "🏔"
+        },
+        {
+          "label": "⛰",
+          "text": "⛰"
+        },
+        {
+          "label": "🌋",
+          "text": "🌋"
+        },
+        {
+          "label": "🗻",
+          "text": "🗻"
+        },
+        {
+          "label": "🏕",
+          "text": "🏕"
+        },
+        {
+          "label": "🏖",
+          "text": "🏖"
+        },
+        {
+          "label": "🏜",
+          "text": "🏜"
+        },
+        {
+          "label": "🏝",
+          "text": "🏝"
+        },
+        {
+          "label": "🏞",
+          "text": "🏞"
+        },
+        {
+          "label": "🏟",
+          "text": "🏟"
+        },
+        {
+          "label": "🏛",
+          "text": "🏛"
+        },
+        {
+          "label": "🏗",
+          "text": "🏗"
+        },
+        {
+          "label": "🧱",
+          "text": "🧱"
+        },
+        {
+          "label": "🪨",
+          "text": "🪨"
+        },
+        {
+          "label": "🪵",
+          "text": "🪵"
+        },
+        {
+          "label": "🛖",
+          "text": "🛖"
+        },
+        {
+          "label": "🏘",
+          "text": "🏘"
+        },
+        {
+          "label": "🏚",
+          "text": "🏚"
+        },
+        {
+          "label": "🏠",
+          "text": "🏠"
+        },
+        {
+          "label": "🏡",
+          "text": "🏡"
+        },
+        {
+          "label": "🏢",
+          "text": "🏢"
+        },
+        {
+          "label": "🏣",
+          "text": "🏣"
+        },
+        {
+          "label": "🏤",
+          "text": "🏤"
+        },
+        {
+          "label": "🏥",
+          "text": "🏥"
+        },
+        {
+          "label": "🏦",
+          "text": "🏦"
+        },
+        {
+          "label": "🏨",
+          "text": "🏨"
+        },
+        {
+          "label": "🏩",
+          "text": "🏩"
+        },
+        {
+          "label": "🏪",
+          "text": "🏪"
+        },
+        {
+          "label": "🏫",
+          "text": "🏫"
+        },
+        {
+          "label": "🏬",
+          "text": "🏬"
+        },
+        {
+          "label": "🏭",
+          "text": "🏭"
+        },
+        {
+          "label": "🏯",
+          "text": "🏯"
+        },
+        {
+          "label": "🏰",
+          "text": "🏰"
+        },
+        {
+          "label": "💒",
+          "text": "💒"
+        },
+        {
+          "label": "🗼",
+          "text": "🗼"
+        },
+        {
+          "label": "🗽",
+          "text": "🗽"
+        },
+        {
+          "label": "⛪",
+          "text": "⛪"
+        },
+        {
+          "label": "🕌",
+          "text": "🕌"
+        },
+        {
+          "label": "🛕",
+          "text": "🛕"
+        },
+        {
+          "label": "🕍",
+          "text": "🕍"
+        },
+        {
+          "label": "⛩",
+          "text": "⛩"
+        },
+        {
+          "label": "🕋",
+          "text": "🕋"
+        },
+        {
+          "label": "⛲",
+          "text": "⛲"
+        },
+        {
+          "label": "⛺",
+          "text": "⛺"
+        },
+        {
+          "label": "🌁",
+          "text": "🌁"
+        },
+        {
+          "label": "🌃",
+          "text": "🌃"
+        },
+        {
+          "label": "🏙",
+          "text": "🏙"
+        },
+        {
+          "label": "🌄",
+          "text": "🌄"
+        },
+        {
+          "label": "🌅",
+          "text": "🌅"
+        },
+        {
+          "label": "🌆",
+          "text": "🌆"
+        },
+        {
+          "label": "🌇",
+          "text": "🌇"
+        },
+        {
+          "label": "🌉",
+          "text": "🌉"
+        },
+        {
+          "label": "♨",
+          "text": "♨"
+        },
+        {
+          "label": "🎠",
+          "text": "🎠"
+        },
+        {
+          "label": "🛝",
+          "text": "🛝"
+        },
+        {
+          "label": "🎡",
+          "text": "🎡"
+        },
+        {
+          "label": "🎢",
+          "text": "🎢"
+        },
+        {
+          "label": "💈",
+          "text": "💈"
+        },
+        {
+          "label": "🎪",
+          "text": "🎪"
+        },
+        {
+          "label": "🚂",
+          "text": "🚂"
+        },
+        {
+          "label": "🚃",
+          "text": "🚃"
+        },
+        {
+          "label": "🚄",
+          "text": "🚄"
+        },
+        {
+          "label": "🚅",
+          "text": "🚅"
+        },
+        {
+          "label": "🚆",
+          "text": "🚆"
+        },
+        {
+          "label": "🚇",
+          "text": "🚇"
+        },
+        {
+          "label": "🚈",
+          "text": "🚈"
+        },
+        {
+          "label": "🚉",
+          "text": "🚉"
+        },
+        {
+          "label": "🚊",
+          "text": "🚊"
+        },
+        {
+          "label": "🚝",
+          "text": "🚝"
+        },
+        {
+          "label": "🚞",
+          "text": "🚞"
+        },
+        {
+          "label": "🚋",
+          "text": "🚋"
+        },
+        {
+          "label": "🚌",
+          "text": "🚌"
+        },
+        {
+          "label": "🚍",
+          "text": "🚍"
+        },
+        {
+          "label": "🚎",
+          "text": "🚎"
+        },
+        {
+          "label": "🚐",
+          "text": "🚐"
+        },
+        {
+          "label": "🚑",
+          "text": "🚑"
+        },
+        {
+          "label": "🚒",
+          "text": "🚒"
+        },
+        {
+          "label": "🚓",
+          "text": "🚓"
+        },
+        {
+          "label": "🚔",
+          "text": "🚔"
+        },
+        {
+          "label": "🚕",
+          "text": "🚕"
+        },
+        {
+          "label": "🚖",
+          "text": "🚖"
+        },
+        {
+          "label": "🚗",
+          "text": "🚗"
+        },
+        {
+          "label": "🚘",
+          "text": "🚘"
+        },
+        {
+          "label": "🚙",
+          "text": "🚙"
+        },
+        {
+          "label": "🛻",
+          "text": "🛻"
+        },
+        {
+          "label": "🚚",
+          "text": "🚚"
+        },
+        {
+          "label": "🚛",
+          "text": "🚛"
+        },
+        {
+          "label": "🚜",
+          "text": "🚜"
+        },
+        {
+          "label": "🏎",
+          "text": "🏎"
+        },
+        {
+          "label": "🏍",
+          "text": "🏍"
+        },
+        {
+          "label": "🛵",
+          "text": "🛵"
+        },
+        {
+          "label": "🦽",
+          "text": "🦽"
+        },
+        {
+          "label": "🦼",
+          "text": "🦼"
+        },
+        {
+          "label": "🛺",
+          "text": "🛺"
+        },
+        {
+          "label": "🚲",
+          "text": "🚲"
+        },
+        {
+          "label": "🛴",
+          "text": "🛴"
+        },
+        {
+          "label": "🛹",
+          "text": "🛹"
+        },
+        {
+          "label": "🛼",
+          "text": "🛼"
+        },
+        {
+          "label": "🚏",
+          "text": "🚏"
+        },
+        {
+          "label": "🛣",
+          "text": "🛣"
+        },
+        {
+          "label": "🛤",
+          "text": "🛤"
+        },
+        {
+          "label": "🛢",
+          "text": "🛢"
+        },
+        {
+          "label": "⛽",
+          "text": "⛽"
+        },
+        {
+          "label": "🛞",
+          "text": "🛞"
+        },
+        {
+          "label": "🚨",
+          "text": "🚨"
+        },
+        {
+          "label": "🚥",
+          "text": "🚥"
+        },
+        {
+          "label": "🚦",
+          "text": "🚦"
+        },
+        {
+          "label": "🛑",
+          "text": "🛑"
+        },
+        {
+          "label": "🚧",
+          "text": "🚧"
+        },
+        {
+          "label": "⚓",
+          "text": "⚓"
+        },
+        {
+          "label": "🛟",
+          "text": "🛟"
+        },
+        {
+          "label": "⛵",
+          "text": "⛵"
+        },
+        {
+          "label": "🛶",
+          "text": "🛶"
+        },
+        {
+          "label": "🚤",
+          "text": "🚤"
+        },
+        {
+          "label": "🛳",
+          "text": "🛳"
+        },
+        {
+          "label": "⛴",
+          "text": "⛴"
+        },
+        {
+          "label": "🛥",
+          "text": "🛥"
+        },
+        {
+          "label": "🚢",
+          "text": "🚢"
+        },
+        {
+          "label": "✈",
+          "text": "✈"
+        },
+        {
+          "label": "🛩",
+          "text": "🛩"
+        },
+        {
+          "label": "🛫",
+          "text": "🛫"
+        },
+        {
+          "label": "🛬",
+          "text": "🛬"
+        },
+        {
+          "label": "🪂",
+          "text": "🪂"
+        },
+        {
+          "label": "💺",
+          "text": "💺"
+        },
+        {
+          "label": "🚁",
+          "text": "🚁"
+        },
+        {
+          "label": "🚟",
+          "text": "🚟"
+        },
+        {
+          "label": "🚠",
+          "text": "🚠"
+        },
+        {
+          "label": "🚡",
+          "text": "🚡"
+        },
+        {
+          "label": "🛰",
+          "text": "🛰"
+        },
+        {
+          "label": "🚀",
+          "text": "🚀"
+        },
+        {
+          "label": "🛸",
+          "text": "🛸"
+        },
+        {
+          "label": "🛎",
+          "text": "🛎"
+        },
+        {
+          "label": "🧳",
+          "text": "🧳"
+        },
+        {
+          "label": "⌛",
+          "text": "⌛"
+        },
+        {
+          "label": "⏳",
+          "text": "⏳"
+        },
+        {
+          "label": "⌚",
+          "text": "⌚"
+        },
+        {
+          "label": "⏰",
+          "text": "⏰"
+        },
+        {
+          "label": "⏱",
+          "text": "⏱"
+        },
+        {
+          "label": "⏲",
+          "text": "⏲"
+        },
+        {
+          "label": "🕰",
+          "text": "🕰"
+        },
+        {
+          "label": "🕛",
+          "text": "🕛"
+        },
+        {
+          "label": "🕧",
+          "text": "🕧"
+        },
+        {
+          "label": "🕐",
+          "text": "🕐"
+        },
+        {
+          "label": "🕜",
+          "text": "🕜"
+        },
+        {
+          "label": "🕑",
+          "text": "🕑"
+        },
+        {
+          "label": "🕝",
+          "text": "🕝"
+        },
+        {
+          "label": "🕒",
+          "text": "🕒"
+        },
+        {
+          "label": "🕞",
+          "text": "🕞"
+        },
+        {
+          "label": "🕓",
+          "text": "🕓"
+        },
+        {
+          "label": "🕟",
+          "text": "🕟"
+        },
+        {
+          "label": "🕔",
+          "text": "🕔"
+        },
+        {
+          "label": "🕠",
+          "text": "🕠"
+        },
+        {
+          "label": "🕕",
+          "text": "🕕"
+        },
+        {
+          "label": "🕡",
+          "text": "🕡"
+        },
+        {
+          "label": "🕖",
+          "text": "🕖"
+        },
+        {
+          "label": "🕢",
+          "text": "🕢"
+        },
+        {
+          "label": "🕗",
+          "text": "🕗"
+        },
+        {
+          "label": "🕣",
+          "text": "🕣"
+        },
+        {
+          "label": "🕘",
+          "text": "🕘"
+        },
+        {
+          "label": "🕤",
+          "text": "🕤"
+        },
+        {
+          "label": "🕙",
+          "text": "🕙"
+        },
+        {
+          "label": "🕥",
+          "text": "🕥"
+        },
+        {
+          "label": "🕚",
+          "text": "🕚"
+        },
+        {
+          "label": "🕦",
+          "text": "🕦"
+        },
+        {
+          "label": "🌑",
+          "text": "🌑"
+        },
+        {
+          "label": "🌒",
+          "text": "🌒"
+        },
+        {
+          "label": "🌓",
+          "text": "🌓"
+        },
+        {
+          "label": "🌔",
+          "text": "🌔"
+        },
+        {
+          "label": "🌕",
+          "text": "🌕"
+        },
+        {
+          "label": "🌖",
+          "text": "🌖"
+        },
+        {
+          "label": "🌗",
+          "text": "🌗"
+        },
+        {
+          "label": "🌘",
+          "text": "🌘"
+        },
+        {
+          "label": "🌙",
+          "text": "🌙"
+        },
+        {
+          "label": "🌚",
+          "text": "🌚"
+        },
+        {
+          "label": "🌛",
+          "text": "🌛"
+        },
+        {
+          "label": "🌜",
+          "text": "🌜"
+        },
+        {
+          "label": "🌡",
+          "text": "🌡"
+        },
+        {
+          "label": "☀",
+          "text": "☀"
+        },
+        {
+          "label": "🌝",
+          "text": "🌝"
+        },
+        {
+          "label": "🌞",
+          "text": "🌞"
+        },
+        {
+          "label": "🪐",
+          "text": "🪐"
+        },
+        {
+          "label": "⭐",
+          "text": "⭐"
+        },
+        {
+          "label": "🌟",
+          "text": "🌟"
+        },
+        {
+          "label": "🌠",
+          "text": "🌠"
+        },
+        {
+          "label": "🌌",
+          "text": "🌌"
+        },
+        {
+          "label": "☁",
+          "text": "☁"
+        },
+        {
+          "label": "⛅",
+          "text": "⛅"
+        },
+        {
+          "label": "⛈",
+          "text": "⛈"
+        },
+        {
+          "label": "🌤",
+          "text": "🌤"
+        },
+        {
+          "label": "🌥",
+          "text": "🌥"
+        },
+        {
+          "label": "🌦",
+          "text": "🌦"
+        },
+        {
+          "label": "🌧",
+          "text": "🌧"
+        },
+        {
+          "label": "🌨",
+          "text": "🌨"
+        },
+        {
+          "label": "🌩",
+          "text": "🌩"
+        },
+        {
+          "label": "🌪",
+          "text": "🌪"
+        },
+        {
+          "label": "🌫",
+          "text": "🌫"
+        },
+        {
+          "label": "🌬",
+          "text": "🌬"
+        },
+        {
+          "label": "🌀",
+          "text": "🌀"
+        },
+        {
+          "label": "🌈",
+          "text": "🌈"
+        },
+        {
+          "label": "🌂",
+          "text": "🌂"
+        },
+        {
+          "label": "☂",
+          "text": "☂"
+        },
+        {
+          "label": "☔",
+          "text": "☔"
+        },
+        {
+          "label": "⛱",
+          "text": "⛱"
+        },
+        {
+          "label": "⚡",
+          "text": "⚡"
+        },
+        {
+          "label": "❄",
+          "text": "❄"
+        },
+        {
+          "label": "☃",
+          "text": "☃"
+        },
+        {
+          "label": "⛄",
+          "text": "⛄"
+        },
+        {
+          "label": "☄",
+          "text": "☄"
+        },
+        {
+          "label": "🔥",
+          "text": "🔥"
+        },
+        {
+          "label": "💧",
+          "text": "💧"
+        },
+        {
+          "label": "🌊",
+          "text": "🌊"
+        },
+        {
+          "label": "🎃",
+          "text": "🎃"
+        },
+        {
+          "label": "🎄",
+          "text": "🎄"
+        },
+        {
+          "label": "🎆",
+          "text": "🎆"
+        },
+        {
+          "label": "🎇",
+          "text": "🎇"
+        },
+        {
+          "label": "🧨",
+          "text": "🧨"
+        },
+        {
+          "label": "✨",
+          "text": "✨"
+        },
+        {
+          "label": "🎈",
+          "text": "🎈"
+        },
+        {
+          "label": "🎉",
+          "text": "🎉"
+        },
+        {
+          "label": "🎊",
+          "text": "🎊"
+        },
+        {
+          "label": "🎋",
+          "text": "🎋"
+        },
+        {
+          "label": "🎍",
+          "text": "🎍"
+        },
+        {
+          "label": "🎎",
+          "text": "🎎"
+        },
+        {
+          "label": "🎏",
+          "text": "🎏"
+        },
+        {
+          "label": "🎐",
+          "text": "🎐"
+        },
+        {
+          "label": "🎑",
+          "text": "🎑"
+        },
+        {
+          "label": "🧧",
+          "text": "🧧"
+        },
+        {
+          "label": "🎀",
+          "text": "🎀"
+        },
+        {
+          "label": "🎁",
+          "text": "🎁"
+        },
+        {
+          "label": "🎗",
+          "text": "🎗"
+        },
+        {
+          "label": "🎟",
+          "text": "🎟"
+        },
+        {
+          "label": "🎫",
+          "text": "🎫"
+        },
+        {
+          "label": "🎖",
+          "text": "🎖"
+        },
+        {
+          "label": "🏆",
+          "text": "🏆"
+        },
+        {
+          "label": "🏅",
+          "text": "🏅"
+        },
+        {
+          "label": "🥇",
+          "text": "🥇"
+        },
+        {
+          "label": "🥈",
+          "text": "🥈"
+        },
+        {
+          "label": "🥉",
+          "text": "🥉"
+        },
+        {
+          "label": "⚽",
+          "text": "⚽"
+        },
+        {
+          "label": "⚾",
+          "text": "⚾"
+        },
+        {
+          "label": "🥎",
+          "text": "🥎"
+        },
+        {
+          "label": "🏀",
+          "text": "🏀"
+        },
+        {
+          "label": "🏐",
+          "text": "🏐"
+        },
+        {
+          "label": "🏈",
+          "text": "🏈"
+        },
+        {
+          "label": "🏉",
+          "text": "🏉"
+        },
+        {
+          "label": "🎾",
+          "text": "🎾"
+        },
+        {
+          "label": "🥏",
+          "text": "🥏"
+        },
+        {
+          "label": "🎳",
+          "text": "🎳"
+        },
+        {
+          "label": "🏏",
+          "text": "🏏"
+        },
+        {
+          "label": "🏑",
+          "text": "🏑"
+        },
+        {
+          "label": "🏒",
+          "text": "🏒"
+        },
+        {
+          "label": "🥍",
+          "text": "🥍"
+        },
+        {
+          "label": "🏓",
+          "text": "🏓"
+        },
+        {
+          "label": "🏸",
+          "text": "🏸"
+        },
+        {
+          "label": "🥊",
+          "text": "🥊"
+        },
+        {
+          "label": "🥋",
+          "text": "🥋"
+        },
+        {
+          "label": "🥅",
+          "text": "🥅"
+        },
+        {
+          "label": "⛳",
+          "text": "⛳"
+        },
+        {
+          "label": "⛸",
+          "text": "⛸"
+        },
+        {
+          "label": "🎣",
+          "text": "🎣"
+        },
+        {
+          "label": "🤿",
+          "text": "🤿"
+        },
+        {
+          "label": "🎽",
+          "text": "🎽"
+        },
+        {
+          "label": "🎿",
+          "text": "🎿"
+        },
+        {
+          "label": "🛷",
+          "text": "🛷"
+        },
+        {
+          "label": "🥌",
+          "text": "🥌"
+        },
+        {
+          "label": "🎯",
+          "text": "🎯"
+        },
+        {
+          "label": "🪀",
+          "text": "🪀"
+        },
+        {
+          "label": "🪁",
+          "text": "🪁"
+        },
+        {
+          "label": "🎱",
+          "text": "🎱"
+        },
+        {
+          "label": "🔮",
+          "text": "🔮"
+        },
+        {
+          "label": "🪄",
+          "text": "🪄"
+        },
+        {
+          "label": "🎮",
+          "text": "🎮"
+        },
+        {
+          "label": "🕹",
+          "text": "🕹"
+        },
+        {
+          "label": "🎰",
+          "text": "🎰"
+        },
+        {
+          "label": "🎲",
+          "text": "🎲"
+        },
+        {
+          "label": "🧩",
+          "text": "🧩"
+        },
+        {
+          "label": "🧸",
+          "text": "🧸"
+        },
+        {
+          "label": "🪅",
+          "text": "🪅"
+        },
+        {
+          "label": "🪩",
+          "text": "🪩"
+        },
+        {
+          "label": "🪆",
+          "text": "🪆"
+        },
+        {
+          "label": "♠",
+          "text": "♠"
+        },
+        {
+          "label": "♥",
+          "text": "♥"
+        },
+        {
+          "label": "♦",
+          "text": "♦"
+        },
+        {
+          "label": "♣",
+          "text": "♣"
+        },
+        {
+          "label": "♟",
+          "text": "♟"
+        },
+        {
+          "label": "🃏",
+          "text": "🃏"
+        },
+        {
+          "label": "🀄",
+          "text": "🀄"
+        },
+        {
+          "label": "🎴",
+          "text": "🎴"
+        },
+        {
+          "label": "🔫",
+          "text": "🔫"
+        },
+        {
+          "label": "🎭",
+          "text": "🎭"
+        },
+        {
+          "label": "🖼",
+          "text": "🖼"
+        },
+        {
+          "label": "🎨",
+          "text": "🎨"
+        },
+        {
+          "label": "🧵",
+          "text": "🧵"
+        },
+        {
+          "label": "🪡",
+          "text": "🪡"
+        },
+        {
+          "label": "🧶",
+          "text": "🧶"
+        },
+        {
+          "label": "🪢",
+          "text": "🪢"
+        },
+        {
+          "label": "👓",
+          "text": "👓"
+        },
+        {
+          "label": "🕶",
+          "text": "🕶"
+        },
+        {
+          "label": "🥽",
+          "text": "🥽"
+        },
+        {
+          "label": "🥼",
+          "text": "🥼"
+        },
+        {
+          "label": "🦺",
+          "text": "🦺"
+        },
+        {
+          "label": "👔",
+          "text": "👔"
+        },
+        {
+          "label": "👕",
+          "text": "👕"
+        },
+        {
+          "label": "👖",
+          "text": "👖"
+        },
+        {
+          "label": "🧣",
+          "text": "🧣"
+        },
+        {
+          "label": "🧤",
+          "text": "🧤"
+        },
+        {
+          "label": "🧥",
+          "text": "🧥"
+        },
+        {
+          "label": "🧦",
+          "text": "🧦"
+        },
+        {
+          "label": "👗",
+          "text": "👗"
+        },
+        {
+          "label": "👘",
+          "text": "👘"
+        },
+        {
+          "label": "🥻",
+          "text": "🥻"
+        },
+        {
+          "label": "🩱",
+          "text": "🩱"
+        },
+        {
+          "label": "🩲",
+          "text": "🩲"
+        },
+        {
+          "label": "🩳",
+          "text": "🩳"
+        },
+        {
+          "label": "👙",
+          "text": "👙"
+        },
+        {
+          "label": "👚",
+          "text": "👚"
+        },
+        {
+          "label": "👛",
+          "text": "👛"
+        },
+        {
+          "label": "👜",
+          "text": "👜"
+        },
+        {
+          "label": "👝",
+          "text": "👝"
+        },
+        {
+          "label": "🛍",
+          "text": "🛍"
+        },
+        {
+          "label": "🎒",
+          "text": "🎒"
+        },
+        {
+          "label": "🩴",
+          "text": "🩴"
+        },
+        {
+          "label": "👞",
+          "text": "👞"
+        },
+        {
+          "label": "👟",
+          "text": "👟"
+        },
+        {
+          "label": "🥾",
+          "text": "🥾"
+        },
+        {
+          "label": "🥿",
+          "text": "🥿"
+        },
+        {
+          "label": "👠",
+          "text": "👠"
+        },
+        {
+          "label": "👡",
+          "text": "👡"
+        },
+        {
+          "label": "🩰",
+          "text": "🩰"
+        },
+        {
+          "label": "👢",
+          "text": "👢"
+        },
+        {
+          "label": "👑",
+          "text": "👑"
+        },
+        {
+          "label": "👒",
+          "text": "👒"
+        },
+        {
+          "label": "🎩",
+          "text": "🎩"
+        },
+        {
+          "label": "🎓",
+          "text": "🎓"
+        },
+        {
+          "label": "🧢",
+          "text": "🧢"
+        },
+        {
+          "label": "🪖",
+          "text": "🪖"
+        },
+        {
+          "label": "⛑",
+          "text": "⛑"
+        },
+        {
+          "label": "📿",
+          "text": "📿"
+        },
+        {
+          "label": "💄",
+          "text": "💄"
+        },
+        {
+          "label": "💍",
+          "text": "💍"
+        },
+        {
+          "label": "💎",
+          "text": "💎"
+        },
+        {
+          "label": "🔇",
+          "text": "🔇"
+        },
+        {
+          "label": "🔈",
+          "text": "🔈"
+        },
+        {
+          "label": "🔉",
+          "text": "🔉"
+        },
+        {
+          "label": "🔊",
+          "text": "🔊"
+        },
+        {
+          "label": "📢",
+          "text": "📢"
+        },
+        {
+          "label": "📣",
+          "text": "📣"
+        },
+        {
+          "label": "📯",
+          "text": "📯"
+        },
+        {
+          "label": "🔔",
+          "text": "🔔"
+        },
+        {
+          "label": "🔕",
+          "text": "🔕"
+        },
+        {
+          "label": "🎼",
+          "text": "🎼"
+        },
+        {
+          "label": "🎵",
+          "text": "🎵"
+        },
+        {
+          "label": "🎶",
+          "text": "🎶"
+        },
+        {
+          "label": "🎙",
+          "text": "🎙"
+        },
+        {
+          "label": "🎚",
+          "text": "🎚"
+        },
+        {
+          "label": "🎛",
+          "text": "🎛"
+        },
+        {
+          "label": "🎤",
+          "text": "🎤"
+        },
+        {
+          "label": "🎧",
+          "text": "🎧"
+        },
+        {
+          "label": "📻",
+          "text": "📻"
+        },
+        {
+          "label": "🎷",
+          "text": "🎷"
+        },
+        {
+          "label": "🪗",
+          "text": "🪗"
+        },
+        {
+          "label": "🎸",
+          "text": "🎸"
+        },
+        {
+          "label": "🎹",
+          "text": "🎹"
+        },
+        {
+          "label": "🎺",
+          "text": "🎺"
+        },
+        {
+          "label": "🎻",
+          "text": "🎻"
+        },
+        {
+          "label": "🪕",
+          "text": "🪕"
+        },
+        {
+          "label": "🥁",
+          "text": "🥁"
+        },
+        {
+          "label": "🪘",
+          "text": "🪘"
+        },
+        {
+          "label": "📱",
+          "text": "📱"
+        },
+        {
+          "label": "📲",
+          "text": "📲"
+        },
+        {
+          "label": "☎",
+          "text": "☎"
+        },
+        {
+          "label": "📞",
+          "text": "📞"
+        },
+        {
+          "label": "📟",
+          "text": "📟"
+        },
+        {
+          "label": "📠",
+          "text": "📠"
+        },
+        {
+          "label": "🔋",
+          "text": "🔋"
+        },
+        {
+          "label": "🪫",
+          "text": "🪫"
+        },
+        {
+          "label": "🔌",
+          "text": "🔌"
+        },
+        {
+          "label": "💻",
+          "text": "💻"
+        },
+        {
+          "label": "🖥",
+          "text": "🖥"
+        },
+        {
+          "label": "🖨",
+          "text": "🖨"
+        },
+        {
+          "label": "⌨",
+          "text": "⌨"
+        },
+        {
+          "label": "🖱",
+          "text": "🖱"
+        },
+        {
+          "label": "🖲",
+          "text": "🖲"
+        },
+        {
+          "label": "💽",
+          "text": "💽"
+        },
+        {
+          "label": "💾",
+          "text": "💾"
+        },
+        {
+          "label": "💿",
+          "text": "💿"
+        },
+        {
+          "label": "📀",
+          "text": "📀"
+        },
+        {
+          "label": "🧮",
+          "text": "🧮"
+        },
+        {
+          "label": "🎥",
+          "text": "🎥"
+        },
+        {
+          "label": "🎞",
+          "text": "🎞"
+        },
+        {
+          "label": "📽",
+          "text": "📽"
+        },
+        {
+          "label": "🎬",
+          "text": "🎬"
+        },
+        {
+          "label": "📺",
+          "text": "📺"
+        },
+        {
+          "label": "📷",
+          "text": "📷"
+        },
+        {
+          "label": "📸",
+          "text": "📸"
+        },
+        {
+          "label": "📹",
+          "text": "📹"
+        },
+        {
+          "label": "📼",
+          "text": "📼"
+        },
+        {
+          "label": "🔍",
+          "text": "🔍"
+        },
+        {
+          "label": "🔎",
+          "text": "🔎"
+        },
+        {
+          "label": "🕯",
+          "text": "🕯"
+        },
+        {
+          "label": "💡",
+          "text": "💡"
+        },
+        {
+          "label": "🔦",
+          "text": "🔦"
+        },
+        {
+          "label": "🏮",
+          "text": "🏮"
+        },
+        {
+          "label": "🪔",
+          "text": "🪔"
+        },
+        {
+          "label": "📔",
+          "text": "📔"
+        },
+        {
+          "label": "📕",
+          "text": "📕"
+        },
+        {
+          "label": "📖",
+          "text": "📖"
+        },
+        {
+          "label": "📗",
+          "text": "📗"
+        },
+        {
+          "label": "📘",
+          "text": "📘"
+        },
+        {
+          "label": "📙",
+          "text": "📙"
+        },
+        {
+          "label": "📚",
+          "text": "📚"
+        },
+        {
+          "label": "📓",
+          "text": "📓"
+        },
+        {
+          "label": "📒",
+          "text": "📒"
+        },
+        {
+          "label": "📃",
+          "text": "📃"
+        },
+        {
+          "label": "📜",
+          "text": "📜"
+        },
+        {
+          "label": "📄",
+          "text": "📄"
+        },
+        {
+          "label": "📰",
+          "text": "📰"
+        },
+        {
+          "label": "🗞",
+          "text": "🗞"
+        },
+        {
+          "label": "📑",
+          "text": "📑"
+        },
+        {
+          "label": "🔖",
+          "text": "🔖"
+        },
+        {
+          "label": "🏷",
+          "text": "🏷"
+        },
+        {
+          "label": "💰",
+          "text": "💰"
+        },
+        {
+          "label": "🪙",
+          "text": "🪙"
+        },
+        {
+          "label": "💴",
+          "text": "💴"
+        },
+        {
+          "label": "💵",
+          "text": "💵"
+        },
+        {
+          "label": "💶",
+          "text": "💶"
+        },
+        {
+          "label": "💷",
+          "text": "💷"
+        },
+        {
+          "label": "💸",
+          "text": "💸"
+        },
+        {
+          "label": "💳",
+          "text": "💳"
+        },
+        {
+          "label": "🧾",
+          "text": "🧾"
+        },
+        {
+          "label": "💹",
+          "text": "💹"
+        },
+        {
+          "label": "✉",
+          "text": "✉"
+        },
+        {
+          "label": "📧",
+          "text": "📧"
+        },
+        {
+          "label": "📨",
+          "text": "📨"
+        },
+        {
+          "label": "📩",
+          "text": "📩"
+        },
+        {
+          "label": "📤",
+          "text": "📤"
+        },
+        {
+          "label": "📥",
+          "text": "📥"
+        },
+        {
+          "label": "📦",
+          "text": "📦"
+        },
+        {
+          "label": "📫",
+          "text": "📫"
+        },
+        {
+          "label": "📪",
+          "text": "📪"
+        },
+        {
+          "label": "📬",
+          "text": "📬"
+        },
+        {
+          "label": "📭",
+          "text": "📭"
+        },
+        {
+          "label": "📮",
+          "text": "📮"
+        },
+        {
+          "label": "🗳",
+          "text": "🗳"
+        },
+        {
+          "label": "✏",
+          "text": "✏"
+        },
+        {
+          "label": "✒",
+          "text": "✒"
+        },
+        {
+          "label": "🖋",
+          "text": "🖋"
+        },
+        {
+          "label": "🖊",
+          "text": "🖊"
+        },
+        {
+          "label": "🖌",
+          "text": "🖌"
+        },
+        {
+          "label": "🖍",
+          "text": "🖍"
+        },
+        {
+          "label": "📝",
+          "text": "📝"
+        },
+        {
+          "label": "💼",
+          "text": "💼"
+        },
+        {
+          "label": "📁",
+          "text": "📁"
+        },
+        {
+          "label": "📂",
+          "text": "📂"
+        },
+        {
+          "label": "🗂",
+          "text": "🗂"
+        },
+        {
+          "label": "📅",
+          "text": "📅"
+        },
+        {
+          "label": "📆",
+          "text": "📆"
+        },
+        {
+          "label": "🗒",
+          "text": "🗒"
+        },
+        {
+          "label": "🗓",
+          "text": "🗓"
+        },
+        {
+          "label": "📇",
+          "text": "📇"
+        },
+        {
+          "label": "📈",
+          "text": "📈"
+        },
+        {
+          "label": "📉",
+          "text": "📉"
+        },
+        {
+          "label": "📊",
+          "text": "📊"
+        },
+        {
+          "label": "📋",
+          "text": "📋"
+        },
+        {
+          "label": "📌",
+          "text": "📌"
+        },
+        {
+          "label": "📍",
+          "text": "📍"
+        },
+        {
+          "label": "📎",
+          "text": "📎"
+        },
+        {
+          "label": "🖇",
+          "text": "🖇"
+        },
+        {
+          "label": "📏",
+          "text": "📏"
+        },
+        {
+          "label": "📐",
+          "text": "📐"
+        },
+        {
+          "label": "✂",
+          "text": "✂"
+        },
+        {
+          "label": "🗃",
+          "text": "🗃"
+        },
+        {
+          "label": "🗄",
+          "text": "🗄"
+        },
+        {
+          "label": "🗑",
+          "text": "🗑"
+        },
+        {
+          "label": "🔒",
+          "text": "🔒"
+        },
+        {
+          "label": "🔓",
+          "text": "🔓"
+        },
+        {
+          "label": "🔏",
+          "text": "🔏"
+        },
+        {
+          "label": "🔐",
+          "text": "🔐"
+        },
+        {
+          "label": "🔑",
+          "text": "🔑"
+        },
+        {
+          "label": "🗝",
+          "text": "🗝"
+        },
+        {
+          "label": "💣",
+          "text": "💣"
+        },
+        {
+          "label": "🔨",
+          "text": "🔨"
+        },
+        {
+          "label": "🪓",
+          "text": "🪓"
+        },
+        {
+          "label": "⛏",
+          "text": "⛏"
+        },
+        {
+          "label": "⚒",
+          "text": "⚒"
+        },
+        {
+          "label": "🛠",
+          "text": "🛠"
+        },
+        {
+          "label": "🗡",
+          "text": "🗡"
+        },
+        {
+          "label": "⚔",
+          "text": "⚔"
+        },
+        {
+          "label": "🪃",
+          "text": "🪃"
+        },
+        {
+          "label": "🏹",
+          "text": "🏹"
+        },
+        {
+          "label": "🛡",
+          "text": "🛡"
+        },
+        {
+          "label": "🪚",
+          "text": "🪚"
+        },
+        {
+          "label": "🔧",
+          "text": "🔧"
+        },
+        {
+          "label": "🪛",
+          "text": "🪛"
+        },
+        {
+          "label": "🔩",
+          "text": "🔩"
+        },
+        {
+          "label": "⚙",
+          "text": "⚙"
+        },
+        {
+          "label": "🗜",
+          "text": "🗜"
+        },
+        {
+          "label": "⚖",
+          "text": "⚖"
+        },
+        {
+          "label": "🦯",
+          "text": "🦯"
+        },
+        {
+          "label": "🔗",
+          "text": "🔗"
+        },
+        {
+          "label": "⛓",
+          "text": "⛓"
+        },
+        {
+          "label": "🪝",
+          "text": "🪝"
+        },
+        {
+          "label": "🧰",
+          "text": "🧰"
+        },
+        {
+          "label": "🧲",
+          "text": "🧲"
+        },
+        {
+          "label": "🪜",
+          "text": "🪜"
+        },
+        {
+          "label": "⚗",
+          "text": "⚗"
+        },
+        {
+          "label": "🧪",
+          "text": "🧪"
+        },
+        {
+          "label": "🧫",
+          "text": "🧫"
+        },
+        {
+          "label": "🧬",
+          "text": "🧬"
+        },
+        {
+          "label": "🔬",
+          "text": "🔬"
+        },
+        {
+          "label": "🔭",
+          "text": "🔭"
+        },
+        {
+          "label": "📡",
+          "text": "📡"
+        },
+        {
+          "label": "💉",
+          "text": "💉"
+        },
+        {
+          "label": "🩸",
+          "text": "🩸"
+        },
+        {
+          "label": "💊",
+          "text": "💊"
+        },
+        {
+          "label": "🩹",
+          "text": "🩹"
+        },
+        {
+          "label": "🩼",
+          "text": "🩼"
+        },
+        {
+          "label": "🩺",
+          "text": "🩺"
+        },
+        {
+          "label": "🩻",
+          "text": "🩻"
+        },
+        {
+          "label": "🚪",
+          "text": "🚪"
+        },
+        {
+          "label": "🛗",
+          "text": "🛗"
+        },
+        {
+          "label": "🪞",
+          "text": "🪞"
+        },
+        {
+          "label": "🪟",
+          "text": "🪟"
+        },
+        {
+          "label": "🛏",
+          "text": "🛏"
+        },
+        {
+          "label": "🛋",
+          "text": "🛋"
+        },
+        {
+          "label": "🪑",
+          "text": "🪑"
+        },
+        {
+          "label": "🚽",
+          "text": "🚽"
+        },
+        {
+          "label": "🪠",
+          "text": "🪠"
+        },
+        {
+          "label": "🚿",
+          "text": "🚿"
+        },
+        {
+          "label": "🛁",
+          "text": "🛁"
+        },
+        {
+          "label": "🪤",
+          "text": "🪤"
+        },
+        {
+          "label": "🪒",
+          "text": "🪒"
+        },
+        {
+          "label": "🧴",
+          "text": "🧴"
+        },
+        {
+          "label": "🧷",
+          "text": "🧷"
+        },
+        {
+          "label": "🧹",
+          "text": "🧹"
+        },
+        {
+          "label": "🧺",
+          "text": "🧺"
+        },
+        {
+          "label": "🧻",
+          "text": "🧻"
+        },
+        {
+          "label": "🪣",
+          "text": "🪣"
+        },
+        {
+          "label": "🧼",
+          "text": "🧼"
+        },
+        {
+          "label": "🫧",
+          "text": "🫧"
+        },
+        {
+          "label": "🪥",
+          "text": "🪥"
+        },
+        {
+          "label": "🧽",
+          "text": "🧽"
+        },
+        {
+          "label": "🧯",
+          "text": "🧯"
+        },
+        {
+          "label": "🛒",
+          "text": "🛒"
+        },
+        {
+          "label": "🧿",
+          "text": "🧿"
+        },
+        {
+          "label": "🪬",
+          "text": "🪬"
+        },
+        {
+          "label": "🚬",
+          "text": "🚬"
+        },
+        {
+          "label": "⚰",
+          "text": "⚰"
+        },
+        {
+          "label": "🪦",
+          "text": "🪦"
+        },
+        {
+          "label": "⚱",
+          "text": "⚱"
+        },
+        {
+          "label": "🗿",
+          "text": "🗿"
+        },
+        {
+          "label": "🪧",
+          "text": "🪧"
+        },
+        {
+          "label": "🪪",
+          "text": "🪪"
+        },
+        {
+          "label": "🏧",
+          "text": "🏧"
+        },
+        {
+          "label": "🚮",
+          "text": "🚮"
+        },
+        {
+          "label": "🚰",
+          "text": "🚰"
+        },
+        {
+          "label": "♿",
+          "text": "♿"
+        },
+        {
+          "label": "🚹",
+          "text": "🚹"
+        },
+        {
+          "label": "🚺",
+          "text": "🚺"
+        },
+        {
+          "label": "🚻",
+          "text": "🚻"
+        },
+        {
+          "label": "🚼",
+          "text": "🚼"
+        },
+        {
+          "label": "🚾",
+          "text": "🚾"
+        },
+        {
+          "label": "🛂",
+          "text": "🛂"
+        },
+        {
+          "label": "🛃",
+          "text": "🛃"
+        },
+        {
+          "label": "🛄",
+          "text": "🛄"
+        },
+        {
+          "label": "🛅",
+          "text": "🛅"
+        },
+        {
+          "label": "⚠",
+          "text": "⚠"
+        },
+        {
+          "label": "🚸",
+          "text": "🚸"
+        },
+        {
+          "label": "⛔",
+          "text": "⛔"
+        },
+        {
+          "label": "🚫",
+          "text": "🚫"
+        },
+        {
+          "label": "🚳",
+          "text": "🚳"
+        },
+        {
+          "label": "🚭",
+          "text": "🚭"
+        },
+        {
+          "label": "🚯",
+          "text": "🚯"
+        },
+        {
+          "label": "🚱",
+          "text": "🚱"
+        },
+        {
+          "label": "🚷",
+          "text": "🚷"
+        },
+        {
+          "label": "📵",
+          "text": "📵"
+        },
+        {
+          "label": "🔞",
+          "text": "🔞"
+        },
+        {
+          "label": "☢",
+          "text": "☢"
+        },
+        {
+          "label": "☣",
+          "text": "☣"
+        },
+        {
+          "label": "⬆",
+          "text": "⬆"
+        },
+        {
+          "label": "↗",
+          "text": "↗"
+        },
+        {
+          "label": "➡",
+          "text": "➡"
+        },
+        {
+          "label": "↘",
+          "text": "↘"
+        },
+        {
+          "label": "⬇",
+          "text": "⬇"
+        },
+        {
+          "label": "↙",
+          "text": "↙"
+        },
+        {
+          "label": "⬅",
+          "text": "⬅"
+        },
+        {
+          "label": "↖",
+          "text": "↖"
+        },
+        {
+          "label": "↕",
+          "text": "↕"
+        },
+        {
+          "label": "↔",
+          "text": "↔"
+        },
+        {
+          "label": "↩",
+          "text": "↩"
+        },
+        {
+          "label": "↪",
+          "text": "↪"
+        },
+        {
+          "label": "⤴",
+          "text": "⤴"
+        },
+        {
+          "label": "⤵",
+          "text": "⤵"
+        },
+        {
+          "label": "🔃",
+          "text": "🔃"
+        },
+        {
+          "label": "🔄",
+          "text": "🔄"
+        },
+        {
+          "label": "🔙",
+          "text": "🔙"
+        },
+        {
+          "label": "🔚",
+          "text": "🔚"
+        },
+        {
+          "label": "🔛",
+          "text": "🔛"
+        },
+        {
+          "label": "🔜",
+          "text": "🔜"
+        },
+        {
+          "label": "🔝",
+          "text": "🔝"
+        },
+        {
+          "label": "🛐",
+          "text": "🛐"
+        },
+        {
+          "label": "⚛",
+          "text": "⚛"
+        },
+        {
+          "label": "🕉",
+          "text": "🕉"
+        },
+        {
+          "label": "✡",
+          "text": "✡"
+        },
+        {
+          "label": "☸",
+          "text": "☸"
+        },
+        {
+          "label": "☯",
+          "text": "☯"
+        },
+        {
+          "label": "✝",
+          "text": "✝"
+        },
+        {
+          "label": "☦",
+          "text": "☦"
+        },
+        {
+          "label": "☪",
+          "text": "☪"
+        },
+        {
+          "label": "☮",
+          "text": "☮"
+        },
+        {
+          "label": "🕎",
+          "text": "🕎"
+        },
+        {
+          "label": "🔯",
+          "text": "🔯"
+        },
+        {
+          "label": "♈",
+          "text": "♈"
+        },
+        {
+          "label": "♉",
+          "text": "♉"
+        },
+        {
+          "label": "♊",
+          "text": "♊"
+        },
+        {
+          "label": "♋",
+          "text": "♋"
+        },
+        {
+          "label": "♌",
+          "text": "♌"
+        },
+        {
+          "label": "♍",
+          "text": "♍"
+        },
+        {
+          "label": "♎",
+          "text": "♎"
+        },
+        {
+          "label": "♏",
+          "text": "♏"
+        },
+        {
+          "label": "♐",
+          "text": "♐"
+        },
+        {
+          "label": "♑",
+          "text": "♑"
+        },
+        {
+          "label": "♒",
+          "text": "♒"
+        },
+        {
+          "label": "♓",
+          "text": "♓"
+        },
+        {
+          "label": "⛎",
+          "text": "⛎"
+        },
+        {
+          "label": "🔀",
+          "text": "🔀"
+        },
+        {
+          "label": "🔁",
+          "text": "🔁"
+        },
+        {
+          "label": "🔂",
+          "text": "🔂"
+        },
+        {
+          "label": "▶",
+          "text": "▶"
+        },
+        {
+          "label": "⏩",
+          "text": "⏩"
+        },
+        {
+          "label": "⏭",
+          "text": "⏭"
+        },
+        {
+          "label": "⏯",
+          "text": "⏯"
+        },
+        {
+          "label": "◀",
+          "text": "◀"
+        },
+        {
+          "label": "⏪",
+          "text": "⏪"
+        },
+        {
+          "label": "⏮",
+          "text": "⏮"
+        },
+        {
+          "label": "🔼",
+          "text": "🔼"
+        },
+        {
+          "label": "⏫",
+          "text": "⏫"
+        },
+        {
+          "label": "🔽",
+          "text": "🔽"
+        },
+        {
+          "label": "⏬",
+          "text": "⏬"
+        },
+        {
+          "label": "⏸",
+          "text": "⏸"
+        },
+        {
+          "label": "⏹",
+          "text": "⏹"
+        },
+        {
+          "label": "⏺",
+          "text": "⏺"
+        },
+        {
+          "label": "⏏",
+          "text": "⏏"
+        },
+        {
+          "label": "🎦",
+          "text": "🎦"
+        },
+        {
+          "label": "🔅",
+          "text": "🔅"
+        },
+        {
+          "label": "🔆",
+          "text": "🔆"
+        },
+        {
+          "label": "📶",
+          "text": "📶"
+        },
+        {
+          "label": "📳",
+          "text": "📳"
+        },
+        {
+          "label": "📴",
+          "text": "📴"
+        },
+        {
+          "label": "♀",
+          "text": "♀"
+        },
+        {
+          "label": "♂",
+          "text": "♂"
+        },
+        {
+          "label": "⚧",
+          "text": "⚧"
+        },
+        {
+          "label": "✖",
+          "text": "✖"
+        },
+        {
+          "label": "➕",
+          "text": "➕"
+        },
+        {
+          "label": "➖",
+          "text": "➖"
+        },
+        {
+          "label": "➗",
+          "text": "➗"
+        },
+        {
+          "label": "🟰",
+          "text": "🟰"
+        },
+        {
+          "label": "♾",
+          "text": "♾"
+        },
+        {
+          "label": "‼",
+          "text": "‼"
+        },
+        {
+          "label": "⁉",
+          "text": "⁉"
+        },
+        {
+          "label": "❓",
+          "text": "❓"
+        },
+        {
+          "label": "❔",
+          "text": "❔"
+        },
+        {
+          "label": "❕",
+          "text": "❕"
+        },
+        {
+          "label": "❗",
+          "text": "❗"
+        },
+        {
+          "label": "〰",
+          "text": "〰"
+        },
+        {
+          "label": "💱",
+          "text": "💱"
+        },
+        {
+          "label": "💲",
+          "text": "💲"
+        },
+        {
+          "label": "⚕",
+          "text": "⚕"
+        },
+        {
+          "label": "♻",
+          "text": "♻"
+        },
+        {
+          "label": "⚜",
+          "text": "⚜"
+        },
+        {
+          "label": "🔱",
+          "text": "🔱"
+        },
+        {
+          "label": "📛",
+          "text": "📛"
+        },
+        {
+          "label": "🔰",
+          "text": "🔰"
+        },
+        {
+          "label": "⭕",
+          "text": "⭕"
+        },
+        {
+          "label": "✅",
+          "text": "✅"
+        },
+        {
+          "label": "☑",
+          "text": "☑"
+        },
+        {
+          "label": "✔",
+          "text": "✔"
+        },
+        {
+          "label": "❌",
+          "text": "❌"
+        },
+        {
+          "label": "❎",
+          "text": "❎"
+        },
+        {
+          "label": "➰",
+          "text": "➰"
+        },
+        {
+          "label": "➿",
+          "text": "➿"
+        },
+        {
+          "label": "〽",
+          "text": "〽"
+        },
+        {
+          "label": "✳",
+          "text": "✳"
+        },
+        {
+          "label": "✴",
+          "text": "✴"
+        },
+        {
+          "label": "❇",
+          "text": "❇"
+        },
+        {
+          "label": "©",
+          "text": "©"
+        },
+        {
+          "label": "®",
+          "text": "®"
+        },
+        {
+          "label": "™",
+          "text": "™"
+        },
+        {
+          "label": "🔟",
+          "text": "🔟"
+        },
+        {
+          "label": "🔠",
+          "text": "🔠"
+        },
+        {
+          "label": "🔡",
+          "text": "🔡"
+        },
+        {
+          "label": "🔢",
+          "text": "🔢"
+        },
+        {
+          "label": "🔣",
+          "text": "🔣"
+        },
+        {
+          "label": "🔤",
+          "text": "🔤"
+        },
+        {
+          "label": "🅰",
+          "text": "🅰"
+        },
+        {
+          "label": "🆎",
+          "text": "🆎"
+        },
+        {
+          "label": "🅱",
+          "text": "🅱"
+        },
+        {
+          "label": "🆑",
+          "text": "🆑"
+        },
+        {
+          "label": "🆒",
+          "text": "🆒"
+        },
+        {
+          "label": "🆓",
+          "text": "🆓"
+        },
+        {
+          "label": "ℹ",
+          "text": "ℹ"
+        },
+        {
+          "label": "🆔",
+          "text": "🆔"
+        },
+        {
+          "label": "Ⓜ",
+          "text": "Ⓜ"
+        },
+        {
+          "label": "🆕",
+          "text": "🆕"
+        },
+        {
+          "label": "🆖",
+          "text": "🆖"
+        },
+        {
+          "label": "🅾",
+          "text": "🅾"
+        },
+        {
+          "label": "🆗",
+          "text": "🆗"
+        },
+        {
+          "label": "🅿",
+          "text": "🅿"
+        },
+        {
+          "label": "🆘",
+          "text": "🆘"
+        },
+        {
+          "label": "🆙",
+          "text": "🆙"
+        },
+        {
+          "label": "🆚",
+          "text": "🆚"
+        },
+        {
+          "label": "🈁",
+          "text": "🈁"
+        },
+        {
+          "label": "🈂",
+          "text": "🈂"
+        },
+        {
+          "label": "🈷",
+          "text": "🈷"
+        },
+        {
+          "label": "🈶",
+          "text": "🈶"
+        },
+        {
+          "label": "🈯",
+          "text": "🈯"
+        },
+        {
+          "label": "🉐",
+          "text": "🉐"
+        },
+        {
+          "label": "🈹",
+          "text": "🈹"
+        },
+        {
+          "label": "🈚",
+          "text": "🈚"
+        },
+        {
+          "label": "🈲",
+          "text": "🈲"
+        },
+        {
+          "label": "🉑",
+          "text": "🉑"
+        },
+        {
+          "label": "🈸",
+          "text": "🈸"
+        },
+        {
+          "label": "🈴",
+          "text": "🈴"
+        },
+        {
+          "label": "🈳",
+          "text": "🈳"
+        },
+        {
+          "label": "㊗",
+          "text": "㊗"
+        },
+        {
+          "label": "㊙",
+          "text": "㊙"
+        },
+        {
+          "label": "🈺",
+          "text": "🈺"
+        },
+        {
+          "label": "🈵",
+          "text": "🈵"
+        },
+        {
+          "label": "🔴",
+          "text": "🔴"
+        },
+        {
+          "label": "🟠",
+          "text": "🟠"
+        },
+        {
+          "label": "🟡",
+          "text": "🟡"
+        },
+        {
+          "label": "🟢",
+          "text": "🟢"
+        },
+        {
+          "label": "🔵",
+          "text": "🔵"
+        },
+        {
+          "label": "🟣",
+          "text": "🟣"
+        },
+        {
+          "label": "🟤",
+          "text": "🟤"
+        },
+        {
+          "label": "⚫",
+          "text": "⚫"
+        },
+        {
+          "label": "⚪",
+          "text": "⚪"
+        },
+        {
+          "label": "🟥",
+          "text": "🟥"
+        },
+        {
+          "label": "🟧",
+          "text": "🟧"
+        },
+        {
+          "label": "🟨",
+          "text": "🟨"
+        },
+        {
+          "label": "🟩",
+          "text": "🟩"
+        },
+        {
+          "label": "🟦",
+          "text": "🟦"
+        },
+        {
+          "label": "🟪",
+          "text": "🟪"
+        },
+        {
+          "label": "🟫",
+          "text": "🟫"
+        },
+        {
+          "label": "⬛",
+          "text": "⬛"
+        },
+        {
+          "label": "⬜",
+          "text": "⬜"
+        },
+        {
+          "label": "◼",
+          "text": "◼"
+        },
+        {
+          "label": "◻",
+          "text": "◻"
+        },
+        {
+          "label": "◾",
+          "text": "◾"
+        },
+        {
+          "label": "◽",
+          "text": "◽"
+        },
+        {
+          "label": "▪",
+          "text": "▪"
+        },
+        {
+          "label": "▫",
+          "text": "▫"
+        },
+        {
+          "label": "🔶",
+          "text": "🔶"
+        },
+        {
+          "label": "🔷",
+          "text": "🔷"
+        },
+        {
+          "label": "🔸",
+          "text": "🔸"
+        },
+        {
+          "label": "🔹",
+          "text": "🔹"
+        },
+        {
+          "label": "🔺",
+          "text": "🔺"
+        },
+        {
+          "label": "🔻",
+          "text": "🔻"
+        },
+        {
+          "label": "💠",
+          "text": "💠"
+        },
+        {
+          "label": "🔘",
+          "text": "🔘"
+        },
+        {
+          "label": "🔳",
+          "text": "🔳"
+        },
+        {
+          "label": "🔲",
+          "text": "🔲"
+        },
+        {
+          "label": "🏁",
+          "text": "🏁"
+        },
+        {
+          "label": "🚩",
+          "text": "🚩"
+        },
+        {
+          "label": "🎌",
+          "text": "🎌"
+        },
+        {
+          "label": "🏴",
+          "text": "🏴"
+        },
+        {
+          "label": "🏳",
+          "text": "🏳"
+        }
+      ]
+    }
+  ]
+}

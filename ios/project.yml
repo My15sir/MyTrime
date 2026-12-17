@@ -44,9 +44,10 @@ targets:
     deploymentTarget: "16.0"
     sources:
       - path: MyTrime
-      # 配色 JSON 与扩展共用同一份文件（仓库里只有一份，两边各自打包一份）：
-      # 主 App 的“键盘预览”也要按同一套配色渲染。
+      # 配色/符号 JSON 与扩展共用同一份文件（仓库里只有一份，两边各自打包一份）：
+      # 主 App 的“键盘预览”也要按同一套配色与符号面板渲染。
       - path: MyTrimeKeyboard/Resources/color_schemes.json
+      - path: MyTrimeKeyboard/Resources/symbol_panels.json
     dependencies:
       - package: MyTrimeCore
         product: MyTrimeCore
@@ -66,6 +67,10 @@ targets:
         CFBundleDevelopmentRegion: zh-Hans
         CFBundleLocalizations:
           - zh-Hans
+        CFBundleURLTypes:
+          - CFBundleURLName: com.my15sir.mytrime
+            CFBundleURLSchemes:
+              - mytrime
         LSRequiresIPhoneOS: true
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:

@@ -26,17 +26,21 @@ public struct InputControllerState: Equatable, Sendable {
     public var statusMessage: String?
     /// 引擎是否可用。不可用时中文布局降级为直接上屏。
     public var isEngineAvailable: Bool
+    /// rime 的 `ascii_mode`（工具栏 `中/En` 显示的状态）。
+    public var asciiMode: Bool
 
     public init(layoutKind: LayoutKind = .chinese,
                 shift: ShiftState = .off,
                 snapshot: InputSnapshot = .empty,
                 statusMessage: String? = nil,
-                isEngineAvailable: Bool = false) {
+                isEngineAvailable: Bool = false,
+                asciiMode: Bool = false) {
         self.layoutKind = layoutKind
         self.shift = shift
         self.snapshot = snapshot
         self.statusMessage = statusMessage
         self.isEngineAvailable = isEngineAvailable
+        self.asciiMode = asciiMode
     }
 
     /// 渲染时是否按大写显示字母键。
@@ -93,6 +97,9 @@ public final class InputController {
     /// （Swift 6 会直接编译失败）。`@MainActor` 宿主订阅时请自行 hop 回主线程。
     public var onStateChange: ((InputControllerState) -> Void)?
 
+    /// 用户点选方案后的回调（宿主用它把 `selectedSchemaId` 写到 App Group）。
+    public var onSchemaSelected: ((String) -> Void)?
+
     /// 当前布局（含地球键与否）。
     public var layout: KeyboardLayout {
         KeyboardLayout.layout(state.layoutKind, needsInputModeSwitchKey: needsInputModeSwitchKey)
@@ -118,7 +125,8 @@ public final class InputController {
             shift: .off,
             snapshot: .empty,
             statusMessage: statusMessage ?? (available ? nil : InputController.notDeployedMessage),
-            isEngineAvailable: available
+            isEngineAvailable: available,
+            asciiMode: engine?.option("ascii_mode") ?? false
         )
     }
 
@@ -133,6 +141,7 @@ public final class InputController {
         } else if state.statusMessage == nil {
             state.statusMessage = InputController.notDeployedMessage
         }
+        state.asciiMode = engine?.option("ascii_mode") ?? false
         reloadSnapshot()
     }
 
@@ -156,6 +165,134 @@ public final class InputController {
                                        candidates: [],
                                        highlightedIndex: 0,
                                        isComposing: state.snapshot.isComposing)
+    }
+
+    // MARK: - 工具栏 / 选项 / 面板输入
+
+    /// 切换 rime `ascii_mode`（工具栏 `中/En`）。
+    public func toggleMode() {
+        guard let engine, engine.isAvailable else {
+            state.asciiMode.toggle()
+            return
+        }
+        let next = !engine.option("ascii_mode")
+        engine.setOption("ascii_mode", value: next)
+        state.asciiMode = engine.option("ascii_mode")
+        reloadSnapshot()
+    }
+
+    public func option(_ name: String) -> Bool {
+        engine?.option(name) ?? false
+    }
+
+    public func switches() -> [SwitchInfo] {
+        engine?.switches() ?? []
+    }
+
+    public func schemas() -> [SchemaInfo] {
+        engine?.schemaList() ?? []
+    }
+
+    public func currentSchemaId() -> String? {
+        engine?.currentSchemaId()
+    }
+
+    /// 切换一个二态开关（`set_option`）。
+    @discardableResult
+    public func toggleSwitch(named name: String) -> Bool {
+        guard let engine, engine.isAvailable else { return option(name) }
+        let next = !engine.option(name)
+        engine.setOption(name, value: next)
+        if name == "ascii_mode" {
+            state.asciiMode = engine.option("ascii_mode")
+        }
+        reloadSnapshot()
+        return engine.option(name)
+    }
+
+    /// 选择方案（`select_schema`），成功后通知宿主持久化。
+    @discardableResult
+    public func selectSchema(_ schemaId: String) -> Bool {
+        guard let engine, engine.isAvailable, engine.selectSchema(schemaId) else {
+            return false
+        }
+        state.asciiMode = engine.option("ascii_mode")
+        reloadSnapshot()
+        onSchemaSelected?(schemaId)
+        return true
+    }
+
+    /// 把一段文字直接上屏（剪贴板 / 符号）。
+    ///
+    /// 中文组字中先把当前组字上屏（优先首选候选），与 Android 的符号面板
+    /// 一致；随后再插入文字。
+    public func insertLiteral(_ text: String) {
+        guard !text.isEmpty else { return }
+        if state.layoutKind == .chinese, state.snapshot.isComposing {
+            commitCompositionPreferringFirstCandidate()
+        }
+        output.insertText(text)
+        reloadSnapshot()
+    }
+
+    /// 符号面板点击条目的语义名称（等价于 ``insertLiteral(_:)``）。
+    public func insertSymbol(_ text: String) {
+        insertLiteral(text)
+    }
+
+    /// 符号表中形如 `/fh` 的编码：清掉当前组字后整串送入 rime，让 rime 出候选。
+    ///
+    /// 对齐 Android `LiquidWindow.triggerSymbolInput`：若当前是 ascii_mode /
+    /// ascii_punct，临时关闭后输入代码；只恢复 `ascii_punct`，`ascii_mode`
+    /// 保持关闭（Android 亦如此），随后由 rime 产出符号候选。
+    public func insertSymbolCode(_ code: String) {
+        guard !code.isEmpty else { return }
+        guard let engine, engine.isAvailable else {
+            output.insertText(code)
+            return
+        }
+        let wasAsciiMode = engine.option("ascii_mode")
+        let wasAsciiPunct = engine.option("ascii_punct")
+        if wasAsciiMode {
+            engine.setOption("ascii_mode", value: false)
+        }
+        if wasAsciiPunct {
+            engine.setOption("ascii_punct", value: false)
+        }
+        if state.snapshot.isComposing {
+            engine.clearComposition()
+        }
+        engine.inputString(code)
+        flushCommit()
+        if wasAsciiPunct {
+            engine.setOption("ascii_punct", value: true)
+        }
+        state.asciiMode = engine.option("ascii_mode")
+        reloadSnapshot()
+    }
+
+    /// 提交当前组字的首选候选（没有候选时退回原始编码），不插入额外文字。
+    public func commitCompositionPreferringFirstCandidate() {
+        guard let engine, engine.isAvailable, state.snapshot.isComposing else { return }
+        // 分段组字（如长句只确认了第一段）时要反复选首选，直到整段上屏，
+        // 否则随后插入的符号会落在未上屏文字之前。上限防止引擎异常时死循环。
+        var rounds = 0
+        while rounds < 32, state.snapshot.isComposing,
+              !state.snapshot.candidates.isEmpty,
+              engine.selectCandidate(index: 0) {
+            rounds += 1
+            flushCommit()
+            reloadSnapshot()
+        }
+        if state.snapshot.isComposing {
+            let raw = InputController.rawCode(from: state.snapshot.preedit)
+            if !raw.isEmpty {
+                output.insertText(raw)
+            }
+            engine.clearComposition()
+            flushCommit()
+        }
+        reloadSnapshot()
     }
 
     // MARK: - 按键

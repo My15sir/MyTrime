@@ -32,6 +32,10 @@ final class KeyboardLayoutTests: XCTestCase {
         XCTAssertEqual(layout.key(id: "key.globe")?.action, .nextKeyboard)
         XCTAssertEqual(layout.key(id: "key.layout.number")?.action, .switchLayout(.number))
         XCTAssertEqual(layout.key(id: "key.layout.english")?.action, .switchLayout(.english))
+        XCTAssertEqual(layout.key(id: "key.comma")?.action, .character(","))
+        XCTAssertEqual(layout.key(id: "key.comma")?.label, "，")
+        XCTAssertEqual(layout.key(id: "key.period")?.action, .character("."))
+        XCTAssertEqual(layout.key(id: "key.period")?.label, "。")
         XCTAssertNil(layout.key(id: "key.shift"), "中文布局不需要 Shift（字母直接送 rime）")
     }
 
@@ -40,7 +44,11 @@ final class KeyboardLayoutTests: XCTestCase {
         XCTAssertFalse(layout.hasGlobeKey, "系统只有一种输入模式时不应出现地球键")
         XCTAssertEqual(layout.rows.count, 4)
         XCTAssertEqual(layout.letterKeyCount, 26)
-        XCTAssertEqual(layout.rows[3].keys.count, 4)
+        XCTAssertEqual(layout.rows[3].keys.count, 6)
+        XCTAssertEqual(layout.rows[3].keys.map(\.id), [
+            "key.layout.english", "key.layout.number", "key.comma",
+            "key.space", "key.period", "key.return",
+        ])
     }
 
     // MARK: - 英文布局

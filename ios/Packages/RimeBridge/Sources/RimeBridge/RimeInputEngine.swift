@@ -77,6 +77,28 @@ public final class RimeInputEngine: InputEngine, @unchecked Sendable {
         engine.setOption(name, value: value, session: session)
     }
 
+    public func option(_ name: String) -> Bool {
+        engine.option(name, session: session)
+    }
+
+    public func switches() -> [SwitchInfo] {
+        guard let schemaId = currentSchemaId() else { return [] }
+        return engine.schemaSwitches(schemaId: schemaId).map { item in
+            SwitchInfo(name: item.name,
+                       states: item.states,
+                       isOn: engine.option(item.name, session: session))
+        }
+    }
+
+    public func schemaList() -> [SchemaInfo] {
+        engine.schemaList().map { SchemaInfo(schemaId: $0.schemaId, name: $0.name) }
+    }
+
+    @discardableResult
+    public func inputString(_ text: String) -> Bool {
+        engine.inputString(text, session: session)
+    }
+
     @discardableResult
     public func selectSchema(_ schemaId: String) -> Bool {
         engine.selectSchema(schemaId, session: session)

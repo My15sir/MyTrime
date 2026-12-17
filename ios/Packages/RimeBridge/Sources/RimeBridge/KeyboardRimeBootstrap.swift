@@ -69,7 +69,7 @@ public enum KeyboardBootstrapFailure: Error, Equatable, Sendable, CustomStringCo
 /// 键盘扩展的 librime 引导：读戳校验 → `setup`（不 deploy）→ 建 session → 选方案。
 ///
 /// 与主 App 的 ``RimeDeployer`` 分工明确：主 App 负责编译与落盘，扩展只读。
-public struct KeyboardRimeBootstrap {
+public struct KeyboardRimeBootstrap: @unchecked Sendable {
 
     /// 部署相关目录。
     public let paths: RimePaths

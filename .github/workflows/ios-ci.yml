@@ -51,13 +51,15 @@ jobs:
       # 配色 JSON 由共享数据（app/src/main/assets/shared/mytrime.trime.yaml）
       # 生成并提交进仓库；这里重新生成一次，和提交内容不一致就失败，
       # 防止有人改了 yaml/脚本却忘了重新生成。
-      - name: 校验配色 JSON 与共享数据一致
+      - name: 校验生成 JSON 与共享数据一致
         run: |
           set -euo pipefail
-          python3 -m venv .venv-color
-          .venv-color/bin/pip install --quiet pyyaml
-          .venv-color/bin/python ios/Scripts/gen-color-schemes.py
-          git diff --exit-code -- ios/MyTrimeKeyboard/Resources/color_schemes.json
+          python3 -m venv .venv-generate
+          .venv-generate/bin/pip install --quiet pyyaml
+          .venv-generate/bin/python ios/Scripts/gen-color-schemes.py
+          .venv-generate/bin/python ios/Scripts/gen-symbol-panels.py
+          git diff --exit-code -- ios/MyTrimeKeyboard/Resources/color_schemes.json \
+            ios/MyTrimeKeyboard/Resources/symbol_panels.json
 
   librime:
     name: 交叉编译 librime (CRime.xcframework)
@@ -422,20 +424,26 @@ jobs:
           fi
           test -x "$app/MyTrime"
           test -d "$app/PlugIns/MyTrimeKeyboard.appex"
-          # P3：配色资源必须同时打进 App 与扩展（同一份文件，两边各自一份副本）
+          # P3/P4：配色与符号面板资源必须同时打进 App 与扩展（同一份文件，两边各自一份副本）
           appex="$app/PlugIns/MyTrimeKeyboard.appex"
           for bundle in "$app" "$appex"; do
-            if [ ! -f "$bundle/color_schemes.json" ]; then
-              echo "error: $bundle 内缺少 color_schemes.json" >&2
-              ls -la "$bundle" >&2
-              exit 1
-            fi
-            printf 'OK   %-40s %s 字节\n' "${bundle#*/}/color_schemes.json" \
-              "$(stat -f%z "$bundle/color_schemes.json")"
+            for resource in color_schemes.json symbol_panels.json; do
+              if [ ! -f "$bundle/$resource" ]; then
+                echo "error: $bundle 内缺少 $resource" >&2
+                ls -la "$bundle" >&2
+                exit 1
+              fi
+              printf 'OK   %-46s %s 字节\n' "${bundle#*/}/$resource" \
+                "$(stat -f%z "$bundle/$resource")"
+            done
           done
           # 46 套方案（生成器的输入固定，数量变了说明共享数据或脚本动了）
           python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); n=len(d["schemes"]); print("方案数:", n); sys.exit(0 if n == 46 else 1)' \
             "$appex/color_schemes.json"
+          for bundle in "$app" "$appex"; do
+            python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); n=len(d["panels"]); items=sum(len(p["items"]) for p in d["panels"]); print(sys.argv[2], "符号面板数:", n, "条目数:", items); sys.exit(0 if n > 0 and items > 0 else 1)' \
+              "$bundle/symbol_panels.json" "${bundle#*/}"
+          done
           echo "--- 体积"
           du -sh "$app" "$app/RimeShared" "$appex"
           echo "--- RimeShared 文件数: $(find "$app/RimeShared" -type f | wc -l | tr -d ' ')"

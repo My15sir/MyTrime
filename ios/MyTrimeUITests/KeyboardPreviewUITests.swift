@@ -99,6 +99,149 @@ final class KeyboardPreviewUITests: XCTestCase {
         XCTAssertTrue(value.contains("12"), "数字布局应输出“12”，实际：\(value)")
     }
 
+    /// 工具栏 `中/En` 切换后，rime 进入 ascii_mode，字母直接上屏。
+    @MainActor
+    func testToolbarModeToggle() throws {
+        let app = launchApp()
+        waitForDeployment(app)
+        openKeyboardPreview(app)
+
+        tapKey(app, "toolbar.mode")
+        let mode = element(app, "toolbar.mode")
+        let toEnglish = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label == %@", "En"), object: mode)
+        XCTAssertEqual(XCTWaiter().wait(for: [toEnglish], timeout: 5), .completed,
+                       "切换后工具栏状态应为 En，实际：\(mode.label)")
+        attachScreenshot(app, name: "07-toolbar-mode-en")
+
+        tapKey(app, "key.a")
+        let value = textFieldValue(app)
+        XCTAssertTrue(value.contains("a"), "ascii_mode 下按 a 应直接上屏 a，实际：\(value)")
+        attachScreenshot(app, name: "08-toolbar-ascii-a")
+    }
+
+    /// 计算器：`1 + 2 × 3 =` 显示 7，`上屏` 把 7 提交到文本框。
+    @MainActor
+    func testCalculatorCommitsResult() throws {
+        let app = launchApp()
+        waitForDeployment(app)
+        openKeyboardPreview(app)
+
+        tapKey(app, "toolbar.calculator")
+        let display = element(app, "calc.display")
+        XCTAssertTrue(display.waitForExistence(timeout: 10), "打开计算器后没有显示区")
+        for identifier in ["calc.1", "calc.plus", "calc.2", "calc.times", "calc.3", "calc.equals"] {
+            tapKey(app, identifier)
+        }
+        XCTAssertEqual(display.label, "7", "1+2×3= 的结果应为 7，实际：\(display.label)")
+        attachScreenshot(app, name: "09-calculator-result")
+
+        tapKey(app, "calc.commit")
+        let value = textFieldValue(app)
+        XCTAssertTrue(value.contains("7"), "提交计算结果后文本框应含 7，实际：\(value)")
+        attachScreenshot(app, name: "10-calculator-committed")
+
+        // 返回键盘按钮恢复普通键盘。
+        tapKey(app, "calc.back")
+        XCTAssertTrue(element(app, "toolbar.settings").waitForExistence(timeout: 5),
+                      "计算器返回后应回到普通键盘工具栏")
+    }
+
+    /// 符号面板：中文 Tab 点“，”上屏；切 emoji Tab 截图；深色模式亮度断言。
+    @MainActor
+    func testSymbolPanelInsertsSymbol() throws {
+        let app = launchApp()
+        waitForDeployment(app)
+        openKeyboardPreview(app)
+
+        tapKey(app, "toolbar.symbols")
+        tapKey(app, "symbols.tab.3")
+        tapKey(app, "symbols.item.3.0")
+        let value = textFieldValue(app)
+        XCTAssertTrue(value.contains("，"), "点击中文符号“，”后文本框应含“，”，实际：\(value)")
+        attachScreenshot(app, name: "11-symbols-cn")
+
+        tapKey(app, "symbols.tab.0")
+        XCTAssertTrue(element(app, "symbols.item.0.0").waitForExistence(timeout: 10),
+                      "切到 emoji Tab 后应出现符号网格")
+        attachScreenshot(app, name: "12-symbols-emoji")
+
+        app.terminate()
+        let darkApp = launchApp(extraArguments: ["-MyTrimeUITestDarkMode"])
+        waitForDeployment(darkApp)
+        openKeyboardPreview(darkApp)
+        tapKey(darkApp, "toolbar.symbols")
+        XCTAssertTrue(element(darkApp, "symbols.item.0.0").waitForExistence(timeout: 10),
+                      "深色模式打开符号面板失败")
+        let darkShot = darkApp.screenshot()
+        let attachment = XCTAttachment(screenshot: darkShot)
+        attachment.name = "13-symbols-dark"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+
+        // 取网格右侧留白（面板背景）而非文字，避免采到高亮字形。
+        let panel = try XCTUnwrap(luminance(of: darkShot, x: 0.99, y: 0.80))
+        XCTAssertLessThan(panel, 0.2, "深色模式下符号面板背景应为深色，亮度 \(panel)")
+    }
+
+    /// 预览页注入的剪贴板历史：点击第一条上屏。
+    @MainActor
+    func testClipboardSeedInsert() throws {
+        let app = launchApp(extraArguments: ["-MyTrimeUITestClipboardSeed"])
+        waitForDeployment(app)
+        openKeyboardPreview(app)
+
+        tapKey(app, "toolbar.clipboard")
+        let first = element(app, "clipboard.item.0")
+        XCTAssertTrue(first.waitForExistence(timeout: 10), "剪贴板面板没有预置条目")
+        XCTAssertTrue(element(app, "clipboard.item.1").exists, "剪贴板面板应有两条预置条目")
+        attachScreenshot(app, name: "14-clipboard-seed")
+
+        first.tap()
+        let value = textFieldValue(app)
+        XCTAssertTrue(value.contains("剪贴板测试"), "点击剪贴板条目后应上屏种子文本，实际：\(value)")
+        attachScreenshot(app, name: "15-clipboard-inserted")
+    }
+
+    /// 选项面板：列出开关与 3 个方案，切到小鹤双拼后输入 nihk 得“你好”。
+    @MainActor
+    func testOptionsPanelSwitchesSchema() throws {
+        let app = launchApp()
+        waitForDeployment(app)
+        openKeyboardPreview(app)
+
+        tapKey(app, "toolbar.settings")
+        XCTAssertTrue(element(app, "options.back").waitForExistence(timeout: 10),
+                      "设置键应打开选项面板")
+        XCTAssertTrue(app.staticTexts["options.switch.ascii_mode"].exists, "选项面板应列出 ascii_mode 开关")
+        XCTAssertTrue(app.staticTexts["options.switch.full_shape"].exists, "选项面板应列出 full_shape 开关")
+        for schemaId in ["double_pinyin_flypy", "PY_c", "tigress"] {
+            XCTAssertTrue(app.staticTexts["options.schema.\(schemaId)"].exists,
+                          "选项面板应列出方案 \(schemaId)")
+        }
+        attachScreenshot(app, name: "16-options-panel")
+
+        tapKey(app, "options.schema.double_pinyin_flypy")
+        attachScreenshot(app, name: "17-options-schema")
+        tapKey(app, "options.back")
+
+        for identifier in ["key.n", "key.i", "key.h", "key.k"] {
+            tapKey(app, identifier)
+        }
+        let candidate = element(app, "candidate.0")
+        XCTAssertTrue(candidate.waitForExistence(timeout: 15),
+                      "小鹤双拼输入 nihk 后没有候选：\n\(app.debugDescription)")
+        XCTAssertTrue(candidate.label.contains("你好"),
+                      "小鹤双拼 nihk 首选应为“你好”，实际：\(candidate.label)")
+        attachScreenshot(app, name: "18-options-flypy-nihao")
+
+        // 恢复默认方案，避免本用例写回 App Group 的选择影响后续用例。
+        tapKey(app, "key.space")
+        tapKey(app, "toolbar.settings")
+        tapKey(app, "options.schema.PY_c")
+        tapKey(app, "options.back")
+    }
+
     // MARK: - 辅助
 
     @MainActor

@@ -39,16 +39,44 @@ final class MockInputEngine: InputEngine {
     private(set) var options: [String: Bool] = [:]
     private(set) var selectedSchemas: [String] = []
     private(set) var clearCompositionCount = 0
+    private(set) var inputStrings: [String] = []
+    var availableSchemas: [SchemaInfo] = [
+        SchemaInfo(schemaId: "PY_c", name: "全拼"),
+        SchemaInfo(schemaId: "double_pinyin_flypy", name: "小鹤双拼"),
+        SchemaInfo(schemaId: "luna_pinyin", name: "朙月拼音"),
+    ]
+    var availableSwitchNames: [String] = ["ascii_mode", "full_shape"]
+    private var currentSchema = "PY_c"
     /// 下一次 `commitText()` 要吐出的内容（`get_commit` 是“取出即清空”）。
     private var pendingCommit: String?
     /// 覆盖 `snapshot` 里的 preedit（模拟 rime 的 preedit_format 加空格）。
     var preeditOverride: String?
     /// false 时模拟“rime 不处理回车”，用于覆盖兜底分支。
     var handlesReturn = true
+    /// 非 nil 时模拟“分段确认”：每次选候选只确认前 N 个字母，其余继续组字
+    /// （对应 rime 长句只确认第一段的情形）。
+    var segmentLength: Int?
 
     func processKey(keycode: Int32, mask: Int32) -> Bool {
         processedKeycodes.append(keycode)
+        if options["ascii_mode"] == true, keycode >= 0x20, keycode < 0x7f {
+            // 模拟 rime ascii_composer：ASCII 可打印字符直接提交。
+            pendingCommit = (pendingCommit ?? "") + String(UnicodeScalar(UInt8(keycode)))
+            return true
+        }
         switch keycode {
+        case 0x2c, 0x2e:
+            // 模拟 punctuator：无组字直接上屏标点；组字中先上屏首选再上屏标点。
+            let punctuation = keycode == 0x2c ? "，" : "。"
+            if composition.isEmpty {
+                pendingCommit = (pendingCommit ?? "") + punctuation
+            } else {
+                let first = candidates.first?.text ?? composition
+                pendingCommit = (pendingCommit ?? "") + first + punctuation
+                composition = ""
+                candidates = []
+            }
+            return true
         case 0x61...0x7a:
             composition.append(Character(UnicodeScalar(UInt8(keycode))))
             refreshCandidates()
@@ -103,8 +131,43 @@ final class MockInputEngine: InputEngine {
         options[name] = value
     }
 
+    func option(_ name: String) -> Bool {
+        options[name] ?? false
+    }
+
+    func switches() -> [SwitchInfo] {
+        availableSwitchNames.map { name in
+            let states: [String]
+            switch name {
+            case "ascii_mode": states = ["中文", "西文"]
+            case "full_shape": states = ["半角", "全角"]
+            default: states = ["关", "开"]
+            }
+            return SwitchInfo(name: name, states: states, isOn: option(name))
+        }
+    }
+
+    func schemaList() -> [SchemaInfo] {
+        availableSchemas
+    }
+
+    func currentSchemaId() -> String? {
+        currentSchema
+    }
+
+    @discardableResult
+    func inputString(_ text: String) -> Bool {
+        inputStrings.append(text)
+        for byte in text.utf8 {
+            _ = processKey(keycode: Int32(byte), mask: RimeKeycode.noMask)
+        }
+        return true
+    }
+
     func selectSchema(_ schemaId: String) -> Bool {
+        guard availableSchemas.contains(where: { $0.schemaId == schemaId }) else { return false }
         selectedSchemas.append(schemaId)
+        currentSchema = schemaId
         return true
     }
 
@@ -112,7 +175,14 @@ final class MockInputEngine: InputEngine {
 
     private func commitCandidate(at index: Int) {
         guard candidates.indices.contains(index) else { return }
-        pendingCommit = candidates[index].text
+        if let segmentLength, composition.count > segmentLength {
+            let head = String(composition.prefix(segmentLength))
+            pendingCommit = (pendingCommit ?? "") + "[\(head)]"
+            composition = String(composition.dropFirst(segmentLength))
+            refreshCandidates()
+            return
+        }
+        pendingCommit = (pendingCommit ?? "") + candidates[index].text
         composition = ""
         candidates = []
     }

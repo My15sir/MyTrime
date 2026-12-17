@@ -144,4 +144,45 @@ final class RimeEngineTests: XCTestCase {
         let tiny = try candidates(engine, session: session, maxCandidates: 3)
         XCTAssertLessThanOrEqual(tiny.candidates.count, 3)
     }
+    // MARK: - P4 选项与符号
+
+    func testSchemaSwitchesExposeAsciiAndFullShape() throws {
+        let engine = try self.engine()
+        let switches = engine.schemaSwitches(schemaId: "PY_c")
+        let byName = Dictionary(uniqueKeysWithValues: switches.map { ($0.name, $0) })
+        let ascii = try XCTUnwrap(byName["ascii_mode"], "PY_c 缺少 ascii_mode 开关：\(switches)")
+        let fullShape = try XCTUnwrap(byName["full_shape"], "PY_c 缺少 full_shape 开关：\(switches)")
+        XCTAssertEqual(ascii.states.count, 2)
+        XCTAssertEqual(fullShape.states.count, 2)
+    }
+
+    func testAsciiModeCommitsLetterDirectly() throws {
+        let (engine, session) = try makeSession(schemaId: "PY_c")
+        XCTAssertFalse(engine.option("ascii_mode", session: session))
+        engine.setOption("ascii_mode", value: true, session: session)
+        XCTAssertTrue(engine.option("ascii_mode", session: session))
+
+        XCTAssertTrue(engine.inputString("a", session: session))
+        XCTAssertEqual(engine.commitText(session: session), "a",
+                       "ascii_mode 开启后输入 a 应直接上屏")
+    }
+
+    func testHalfWidthCommaCommitsChineseComma() throws {
+        let (engine, session) = try makeSession(schemaId: "PY_c")
+        XCTAssertTrue(engine.inputString(",", session: session))
+        XCTAssertEqual(engine.commitText(session: session), "，",
+                       "PY_c 默认半角逗号应由 punctuator 上屏中文逗号")
+    }
+
+    func testSlashCommandProducesCandidates() throws {
+        let (engine, session) = try makeSession(schemaId: "PY_c")
+        XCTAssertTrue(engine.inputString("/fh", session: session))
+        let snapshot = try candidates(engine, session: session, maxCandidates: 20)
+        let texts = snapshot.candidates.prefix(20).map(\.text)
+        XCTAssertFalse(texts.isEmpty,
+                       "输入 /fh 后没有候选（preedit=\(snapshot.preedit)）")
+        XCTAssertTrue(texts.contains("©"),
+                      "/fh 符号候选应含 ©：\(texts)")
+    }
+
 }

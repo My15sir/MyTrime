@@ -144,7 +144,7 @@ public struct KeyboardLayout: Hashable, Sendable {
 
     /// 中文（rime）布局：字母送引擎，所以没有 Shift 键。
     ///
-    /// 行结构：q…p / a…l / z…m + 删除 / 中英 + 123 + [地球] + 空格 + 回车。
+    /// 行结构：q…p / a…l / z…m + 删除 / 中英 + 123 + [地球] + ， + 空格 + 。 + 回车。
     private static func chinese(needsInputModeSwitchKey: Bool) -> KeyboardLayout {
         var rows: [KeyboardRow] = [
             KeyboardRow(letters("qwertyuiop")),
@@ -153,10 +153,20 @@ public struct KeyboardLayout: Hashable, Sendable {
         var thirdRow = letters("zxcvbnm")
         thirdRow.append(Key(id: "key.backspace", label: "⌫", action: .backspace, widthRatio: 1.5))
         rows.append(KeyboardRow(thirdRow))
-        rows.append(KeyboardRow(functionRow(modeKey: Key(id: "key.layout.english",
-                                                         label: "英",
-                                                         action: .switchLayout(.english)),
-                                            needsInputModeSwitchKey: needsInputModeSwitchKey)))
+
+        var functionKeys = [
+            Key(id: "key.layout.english", label: "英", action: .switchLayout(.english)),
+            Key(id: "key.layout.number", label: "123", action: .switchLayout(.number), widthRatio: 1.5),
+        ]
+        if needsInputModeSwitchKey {
+            functionKeys.append(Key(id: "key.globe", label: "🌐", action: .nextKeyboard, widthRatio: 1.2))
+        }
+        // 逗号/句号把 ASCII 键码送给 rime，由 punctuator 决定上屏什么（组字中先上屏首选）。
+        functionKeys.append(Key(id: "key.comma", label: "，", action: .character(","), widthRatio: 1.1))
+        functionKeys.append(Key(id: "key.space", label: "空格", action: .space, widthRatio: 2.8))
+        functionKeys.append(Key(id: "key.period", label: "。", action: .character("."), widthRatio: 1.1))
+        functionKeys.append(Key(id: "key.return", label: "换行", action: .return, widthRatio: 1.5))
+        rows.append(KeyboardRow(functionKeys))
         return KeyboardLayout(kind: .chinese, rows: rows)
     }
 

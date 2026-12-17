@@ -41,6 +41,17 @@ public struct RimeSchemaInfo: Hashable, Sendable {
     }
 }
 
+/// schema 配置里的一个二态开关（`switches/@N` 的 name 与 states/@0、states/@1）。
+public struct RimeSwitchInfo: Hashable, Sendable {
+    public let name: String
+    public let states: [String]
+
+    public init(name: String, states: [String]) {
+        self.name = name
+        self.states = states
+    }
+}
+
 /// 一次 get_context 的快照。
 public struct RimeContextSnapshot: Equatable, Sendable {
     /// 组字串（已按 preedit_format 格式化）。
@@ -357,6 +368,63 @@ public final class RimeEngine {
                 let schemaId = item.schema_id.map { String(cString: $0) } ?? ""
                 let name = item.name.map { String(cString: $0) } ?? ""
                 result.append(RimeSchemaInfo(schemaId: schemaId, name: name))
+            }
+            return result
+        }
+    }
+
+    /// 读取方案配置中的二态开关列表。
+    ///
+    /// 通过 `schema_open` 打开方案配置，遍历 `switches` 列表：只保留带
+    /// `name` 且 `states` 恰有两项的条目；带 `options` 的多选组以及其它
+    /// 结构直接跳过。
+    public func schemaSwitches(schemaId: String) -> [RimeSwitchInfo] {
+        queue.sync { () -> [RimeSwitchInfo] in
+            guard let schemaOpen = api.pointee.schema_open,
+                  let configClose = api.pointee.config_close,
+                  let listSize = api.pointee.config_list_size,
+                  let getString = api.pointee.config_get_string
+            else {
+                return []
+            }
+            var config = RimeConfig()
+            let opened = schemaId.withCString { schemaOpen($0, &config) }
+            guard opened != 0 else { return [] }
+            defer { _ = configClose(&config) }
+
+            func readString(_ key: String) -> String? {
+                var buffer = [CChar](repeating: 0, count: 512)
+                let ok = key.withCString { keyPointer -> Bool in
+                    buffer.withUnsafeMutableBufferPointer { pointer -> Bool in
+                        guard let base = pointer.baseAddress else { return false }
+                        return getString(&config, keyPointer, base, pointer.count) != 0
+                    }
+                }
+                guard ok else { return nil }
+                return buffer.withUnsafeBufferPointer { pointer in
+                    guard let base = pointer.baseAddress else { return "" }
+                    return String(cString: base)
+                }
+            }
+
+            let count = "switches".withCString { listSize(&config, $0) }
+            guard count > 0 else { return [] }
+            var result: [RimeSwitchInfo] = []
+            for index in 0..<count {
+                let prefix = "switches/@\(index)"
+                let optionCount = "\(prefix)/options".withCString { listSize(&config, $0) }
+                if optionCount > 0 {
+                    continue
+                }
+                let stateCount = "\(prefix)/states".withCString { listSize(&config, $0) }
+                guard stateCount == 2 else { continue }
+                guard let name = readString("\(prefix)/name"), !name.isEmpty,
+                      let off = readString("\(prefix)/states/@0"),
+                      let on = readString("\(prefix)/states/@1")
+                else {
+                    continue
+                }
+                result.append(RimeSwitchInfo(name: name, states: [off, on]))
             }
             return result
         }
