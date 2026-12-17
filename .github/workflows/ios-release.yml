@@ -1,0 +1,123 @@
+# SPDX-FileCopyrightText: 2026 MyTrime contributors
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+name: iOS Release
+
+on:
+  push:
+    tags:
+      - 'ios-v*'
+  workflow_dispatch:
+
+concurrency:
+  group: ios-release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    name: 构建未签名 IPA (Release, iphoneos)
+    runs-on: macos-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: false
+
+      # 与 ios-ci.yml 完全相同的 iOS 子模块初始化方式（update = none 必须显式 --checkout）。
+      - name: 初始化 iOS 插件与复用子模块
+        run: |
+          git submodule update --init --checkout --depth 1 \
+            ios/third_party/librime-lua \
+            ios/third_party/librime-octagram \
+            ios/third_party/librime-predict \
+            app/src/main/jni/librime-lua-deps \
+            app/src/main/jni/snappy
+
+      - name: 初始化 librime 及其递归依赖
+        run: |
+          git submodule update --init --checkout --depth 1 ios/third_party/librime
+          git -C ios/third_party/librime submodule update --init --recursive --depth 1
+
+      - name: 计算子模块 SHA
+        id: sha
+        run: |
+          set -euo pipefail
+          value=""
+          for path in \
+            ios/third_party/librime \
+            ios/third_party/librime-lua \
+            ios/third_party/librime-octagram \
+            ios/third_party/librime-predict \
+            app/src/main/jni/librime-lua-deps \
+            app/src/main/jni/snappy; do
+            value="${value}-$(git rev-parse "HEAD:${path}" | cut -c1-12)"
+          done
+          echo "value=${value}" >> "$GITHUB_OUTPUT"
+          echo "子模块 SHA 后缀: ${value}"
+
+      # 与 ios-ci.yml 的 librime job 共用同一缓存 key 规则：命中就跳过编译。
+      - name: 缓存 CRime.xcframework
+        id: cache-crime
+        uses: actions/cache@v4
+        with:
+          path: ios/Vendor/CRime.xcframework
+          key: librime-ios-${{ hashFiles('ios/rime/**', 'ios/Scripts/build-librime.sh', '.gitmodules') }}-${{ steps.sha.outputs.value }}
+
+      - name: 构建 CRime.xcframework
+        if: steps.cache-crime.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          ios/Scripts/build-librime.sh
+
+      - name: 安装 XcodeGen
+        run: brew install xcodegen
+
+      - name: 构建并封装未签名 IPA
+        id: package
+        run: |
+          set -euo pipefail
+          ios/Scripts/package-ipa.sh
+
+      - name: 上传未签名 IPA 产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: MyTrime-unsigned-ipa
+          path: |
+            ios/build/ipa/MyTrime-*-unsigned.ipa
+            ios/build/ipa/MyTrime-*-unsigned.ipa.sha256
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: 创建 GitHub Release
+        if: startsWith(github.ref, 'refs/tags/ios-v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          IPA="$(ls ios/build/ipa/MyTrime-*-unsigned.ipa)"
+          SHA_FILE="${IPA}.sha256"
+          SHA256="$(awk '{print $1}' "${SHA_FILE}")"
+          NOTES="$(mktemp)"
+          cat > "${NOTES}" <<EOF
+          MyTrime iOS 未签名安装包（arm64，iOS 16+）。
+
+          安装方式：
+          - AltStore / SideStore / Sideloadly：下载 IPA 后使用自己的 Apple ID 重签名并侧载；免费开发者账号签名 7 天后需重新签名。
+          - TrollStore：可直接安装（无需重签名）。
+          - 首次使用：打开 MyTrime 等待词库部署完成，再到 设置 › 通用 › 键盘 添加 MyTrime，并开启“允许完全访问”。
+
+          SHA-256：\`${SHA256}\`
+
+          校验：下载 IPA 与 \`.sha256\` 文件后运行 \`shasum -a 256 -c MyTrime-*-unsigned.ipa.sha256\`。
+          EOF
+          gh release create "${TAG_NAME}" "${IPA}" "${SHA_FILE}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --title "MyTrime iOS ${TAG_NAME}" \
+            --notes-file "${NOTES}" \
+            --prerelease

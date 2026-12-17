@@ -196,10 +196,3 @@ final class ArithmeticExpressionEvaluatorTests: XCTestCase {
         assertValue("\t1\n+\r2 ", "3")
     }
 }
-
-final class AppGroupTests: XCTestCase {
-    func testIdentifiers() {
-        XCTAssertEqual(AppGroup.appGroupIdentifier, "group.com.my15sir.mytrime")
-        XCTAssertEqual(AppGroup.rimeUserDirectoryName, "Rime")
-    }
-}

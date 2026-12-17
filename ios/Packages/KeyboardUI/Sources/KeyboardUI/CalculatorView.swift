@@ -102,9 +102,9 @@ public final class CalculatorView: UIView {
         displayLabel.backgroundColor = theme.candidateBarBackground
         displayLabel.textColor = theme.candidateText
         commitButton.backgroundColor = theme.offKeyBackground
-        commitButton.setTitleColor(theme.keyText, for: .normal)
+        commitButton.setTitleColor(theme.offKeyText, for: .normal)
         backButton.backgroundColor = theme.offKeyBackground
-        backButton.setTitleColor(theme.keyText, for: .normal)
+        backButton.setTitleColor(theme.offKeyText, for: .normal)
         for button in keyButtons {
             button.backgroundColor = theme.keyBackground
             button.setTitleColor(theme.keyText, for: .normal)

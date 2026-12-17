@@ -37,7 +37,7 @@ struct ContentView: View {
                 enableSection
 
                 Section("关于") {
-                    LabeledContent("应用组", value: AppGroup.appGroupIdentifier)
+                    LabeledContent("应用组", value: model.resolvedAppGroupIdentifier)
                     LabeledContent("用户词典目录", value: AppGroup.rimeUserDirectoryName)
                     LabeledContent("librime", value: model.librimeVersion)
                 }

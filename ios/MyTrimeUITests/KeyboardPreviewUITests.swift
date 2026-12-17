@@ -248,6 +248,55 @@ final class KeyboardPreviewUITests: XCTestCase {
         tapKey(app, "options.back")
     }
 
+    /// 浅色模式下符号面板底栏按钮必须与底栏背景有可辨识差异（纯白底白字会看不出边界）。
+    @MainActor
+    func testLightModePanelButtonsHaveContrast() throws {
+        let app = launchApp()
+        waitForDeployment(app)
+        openKeyboardPreview(app)
+
+        tapKey(app, "toolbar.symbols")
+        let back = element(app, "symbols.back")
+        XCTAssertTrue(back.waitForExistence(timeout: 10), "符号面板没有“返回键盘”按钮")
+        let screenshot = app.screenshot()
+        let attachment = XCTAttachment(screenshot: screenshot)
+        attachment.name = "19-symbols-light-button-contrast"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+
+        let screen = app.windows.firstMatch.frame
+        XCTAssertGreaterThan(screen.width, 0)
+        XCTAssertGreaterThan(screen.height, 0)
+        let frame = back.frame
+        let buttonLuminance = try XCTUnwrap(
+            luminance(of: screenshot,
+                      x: (frame.midX - screen.minX) / screen.width,
+                      y: (frame.midY - screen.minY) / screen.height),
+            "取不到 symbols.back 中心像素"
+        )
+        // 中心像素可能落在“返回键盘”字形上；再取按钮内上沿背景（避开字形）
+        // 验证按钮底色本身与底栏的边界，避免白底按钮被文字像素掩盖。
+        let buttonBackgroundLuminance = try XCTUnwrap(
+            luminance(of: screenshot,
+                      x: (frame.midX - screen.minX) / screen.width,
+                      y: (frame.minY + 4 - screen.minY) / screen.height),
+            "取不到 symbols.back 背景像素"
+        )
+        // 按钮底边下方 2pt 位于 38pt 底栏内、按钮外的底栏背景。
+        let barLuminance = try XCTUnwrap(
+            luminance(of: screenshot,
+                      x: (frame.midX - screen.minX) / screen.width,
+                      y: (frame.maxY + 2 - screen.minY) / screen.height),
+            "取不到底栏背景像素"
+        )
+        let difference = abs(buttonLuminance - barLuminance)
+        XCTAssertGreaterThan(difference, 0.05,
+                             "浅色模式下 symbols.back 与底栏背景亮度差应 > 0.05，实际按钮 \(buttonLuminance)，底栏 \(barLuminance)，差 \(difference)")
+        let backgroundDifference = abs(buttonBackgroundLuminance - barLuminance)
+        XCTAssertGreaterThan(backgroundDifference, 0.05,
+                             "浅色模式下 symbols.back 按钮底色与底栏背景亮度差应 > 0.05，实际按钮底色 \(buttonBackgroundLuminance)，底栏 \(barLuminance)，差 \(backgroundDifference)")
+    }
+
     // MARK: - 辅助
 
     @MainActor

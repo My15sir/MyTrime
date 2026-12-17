@@ -69,7 +69,7 @@ final class KeyboardPreviewController: UIViewController {
         let controller = InputController(engine: engine,
                                          output: output,
                                          statusMessage: statusMessage)
-        if let defaults = UserDefaults(suiteName: AppGroup.appGroupIdentifier) {
+        if let defaults = AppGroupContainerResolver.resolve().makeUserDefaults() {
             controller.onSchemaSelected = { selected in
                 defaults.set(selected, forKey: AppGroup.selectedSchemaIdKey)
             }

@@ -147,7 +147,7 @@ public struct KeyboardRimeBootstrap: @unchecked Sendable {
             return selectedSchemaId
         }
         let defaults = userDefaults
-            ?? UserDefaults(suiteName: AppGroup.appGroupIdentifier)
+            ?? AppGroupContainerResolver.resolve().makeUserDefaults()
         if let stored = defaults?.string(forKey: AppGroup.selectedSchemaIdKey), !stored.isEmpty {
             return stored
         }

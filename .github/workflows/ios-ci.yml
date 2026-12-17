@@ -49,17 +49,19 @@ jobs:
         run: swift test --package-path ios/Packages/MyTrimeCore
 
       # 配色 JSON 由共享数据（app/src/main/assets/shared/mytrime.trime.yaml）
-      # 生成并提交进仓库；这里重新生成一次，和提交内容不一致就失败，
-      # 防止有人改了 yaml/脚本却忘了重新生成。
-      - name: 校验生成 JSON 与共享数据一致
+      # 生成并提交进仓库；AppIcon 由 Android 图标生成并提交；这里重新生成一次，
+      # 和提交内容不一致就失败，防止有人改了源文件/脚本却忘了重新生成。
+      - name: 校验生成 JSON、AppIcon 与共享数据一致
         run: |
           set -euo pipefail
           python3 -m venv .venv-generate
-          .venv-generate/bin/pip install --quiet pyyaml
+          .venv-generate/bin/pip install --quiet pyyaml pillow
           .venv-generate/bin/python ios/Scripts/gen-color-schemes.py
           .venv-generate/bin/python ios/Scripts/gen-symbol-panels.py
+          .venv-generate/bin/python ios/Scripts/gen-app-icon.py
           git diff --exit-code -- ios/MyTrimeKeyboard/Resources/color_schemes.json \
-            ios/MyTrimeKeyboard/Resources/symbol_panels.json
+            ios/MyTrimeKeyboard/Resources/symbol_panels.json \
+            ios/MyTrime/Assets.xcassets
 
   librime:
     name: 交叉编译 librime (CRime.xcframework)

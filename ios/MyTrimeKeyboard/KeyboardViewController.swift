@@ -32,6 +32,8 @@ final class KeyboardViewController: UIInputViewController {
     private var appliedStyle: UIUserInterfaceStyle?
     /// 上一次成功读取的剪贴板 changeCount（仅在 `hasFullAccess` 时访问）。
     private var lastPasteboardChangeCount: Int?
+    /// 实际探测到的 App Group（侧载重签名可能改变标识符）。
+    private var resolvedAppGroup: ResolvedAppGroup?
 
     /// 引导只在后台串行队列跑一次；librime 的 setup 进程内只生效一次。
     private let bootstrapQueue = DispatchQueue(label: "com.my15sir.mytrime.keyboard.bootstrap",
@@ -84,13 +86,12 @@ final class KeyboardViewController: UIInputViewController {
     private func installPanel() {
         let theme = makeTheme()
         let controller = InputController(engine: nil, output: textOutput)
-        let container = FileManager.default.containerURL(
-            forSecurityApplicationGroupIdentifier: AppGroup.appGroupIdentifier
-        )
+        let resolvedGroup = AppGroupContainerResolver.resolve()
+        resolvedAppGroup = resolvedGroup
         // 与 `Rime/` 同级放在 App Group 根目录：不属于 librime 用户数据。
-        let clipboardFileURL = container?.appendingPathComponent("clipboard.json")
+        let clipboardFileURL = resolvedGroup.containerURL?.appendingPathComponent("clipboard.json")
         let clipboardHistory = ClipboardHistory(fileURL: clipboardFileURL)
-        let defaults = UserDefaults(suiteName: AppGroup.appGroupIdentifier)
+        let defaults = resolvedGroup.makeUserDefaults()
         // 符号使用历史优先写 App Group；未签名构建 App Group 不可用时退到扩展本地。
         let symbolDefaults = defaults ?? UserDefaults.standard
         controller.onSchemaSelected = { selected in
@@ -191,9 +192,8 @@ final class KeyboardViewController: UIInputViewController {
         guard !didStartBootstrap else { return }
         didStartBootstrap = true
 
-        guard let container = FileManager.default.containerURL(
-            forSecurityApplicationGroupIdentifier: AppGroup.appGroupIdentifier
-        ) else {
+        let resolvedGroup = resolvedAppGroup ?? AppGroupContainerResolver.resolve()
+        guard let container = resolvedGroup.containerURL else {
             panel?.controller.setStatusMessage(KeyboardBootstrapFailure.appGroupUnavailable.userMessage)
             panel?.refresh()
             return
@@ -206,7 +206,7 @@ final class KeyboardViewController: UIInputViewController {
             extensionBundleURL: Bundle.main.bundleURL
         )
         let appBuild = KeyboardRimeBootstrap.currentAppBuild()
-        let defaults = UserDefaults(suiteName: AppGroup.appGroupIdentifier)
+        let defaults = resolvedGroup.makeUserDefaults()
         let bootstrap = KeyboardRimeBootstrap(paths: paths,
                                               sharedDataDir: sharedDataDir,
                                               appBuild: appBuild,

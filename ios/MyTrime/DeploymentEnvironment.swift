@@ -3,6 +3,7 @@
 
 import Foundation
 import MyTrimeCore
+import RimeBridge
 
 /// 主 App 的运行时环境：App Group 容器、部署路径、共享数据目录、版本号。
 ///
@@ -18,6 +19,8 @@ struct DeploymentEnvironment {
     let sharedDataDir: URL?
     /// App Group 是否可用（entitlement 生效）。
     let isAppGroupAvailable: Bool
+    /// 实际探测可用的 App Group 标识符（侧载重签名后可能带 Team ID）；不可用时为 nil。
+    let appGroupIdentifier: String?
     let appVersion: String
     let appBuild: String
 
@@ -34,9 +37,12 @@ struct DeploymentEnvironment {
                 .appendingPathComponent("ApplicationSupport", isDirectory: true)
         try? fileManager.createDirectory(at: appSupport, withIntermediateDirectories: true)
 
-        let container = fileManager.containerURL(
-            forSecurityApplicationGroupIdentifier: AppGroup.appGroupIdentifier
+        let resolvedGroup = AppGroupContainerResolver.resolve(
+            infoDictionary: bundle.infoDictionary,
+            defaultIdentifier: AppGroup.appGroupIdentifier,
+            fileManager: fileManager
         )
+        let container = resolvedGroup.containerURL
         let isAppGroupAvailable = container != nil
         let containerURL: URL
         if let container {
@@ -53,6 +59,7 @@ struct DeploymentEnvironment {
             paths: RimePaths(appGroupContainer: containerURL, appSupportDirectory: appSupport),
             sharedDataDir: bundle.url(forResource: "RimeShared", withExtension: nil),
             isAppGroupAvailable: isAppGroupAvailable,
+            appGroupIdentifier: resolvedGroup.identifier,
             appVersion: appVersion,
             appBuild: appBuild
         )
@@ -67,6 +74,7 @@ struct DeploymentEnvironment {
                              appSupportDirectory: root.appendingPathComponent("appSupport", isDirectory: true)),
             sharedDataDir: nil,
             isAppGroupAvailable: false,
+            appGroupIdentifier: nil,
             appVersion: "0.1.0",
             appBuild: "1"
         )

@@ -55,7 +55,7 @@ final class DeploymentViewModel: ObservableObject {
             self.deployer = nil
         }
 
-        self.defaults = UserDefaults(suiteName: AppGroup.appGroupIdentifier) ?? .standard
+        self.defaults = environment.appGroupIdentifier.flatMap { UserDefaults(suiteName: $0) } ?? .standard
         // UI 测试隔离：每个用例都是全新启动，但 UserDefaults 会跨用例保留，
         // 前一个用例切的方案会污染后一个（P4 CI：双拼泄漏导致 nihao→“你哈偶”）。
         if ProcessInfo.processInfo.arguments.contains(Self.uiTestResetStateArgument) {
@@ -95,6 +95,11 @@ final class DeploymentViewModel: ObservableObject {
 
     var librimeVersion: String {
         engine?.librimeVersion ?? "不可用"
+    }
+
+    /// “关于”区显示的实际 App Group（侧载重签名后为带 Team ID 的解析结果）。
+    var resolvedAppGroupIdentifier: String {
+        environment.appGroupIdentifier ?? "未使用（App Group 不可用，已回退沙盒）"
     }
 
     // MARK: - 生命周期

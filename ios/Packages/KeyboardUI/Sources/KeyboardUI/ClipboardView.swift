@@ -111,12 +111,12 @@ public final class ClipboardView: UIView {
         tableView.separatorColor = theme.commentText.withAlphaComponent(0.3)
         titleLabel.textColor = theme.candidateText
         noAccessLabel.textColor = theme.commentText
-        backButton.backgroundColor = theme.keyBackground
-        backButton.setTitleColor(theme.keyText, for: .normal)
-        clearAllButton.backgroundColor = theme.keyBackground
-        clearAllButton.setTitleColor(theme.keyText, for: .normal)
-        confirmClearButton.backgroundColor = theme.hilitedCandidateBackground
-        confirmClearButton.setTitleColor(theme.hilitedCandidateText, for: .normal)
+        backButton.backgroundColor = theme.offKeyBackground
+        backButton.setTitleColor(theme.offKeyText, for: .normal)
+        clearAllButton.backgroundColor = theme.offKeyBackground
+        clearAllButton.setTitleColor(theme.offKeyText, for: .normal)
+        confirmClearButton.backgroundColor = theme.offKeyBackground
+        confirmClearButton.setTitleColor(theme.offKeyText, for: .normal)
         tableView.reloadData()
     }
 

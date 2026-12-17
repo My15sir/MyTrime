@@ -109,7 +109,7 @@ public final class OptionsPanelView: UIView {
             addInfoLabel("当前方案没有可切换的二态开关")
         } else {
             for item in switches {
-                let row = OptionsRowView(title: item.name,
+                let row = OptionsRowView(title: OptionSwitchName.displayName(for: item.name),
                                          detail: item.stateLabel,
                                          identifier: "options.switch.\(item.name)",
                                          highlighted: item.isOn,
@@ -182,10 +182,10 @@ public final class OptionsPanelView: UIView {
         scrollView.backgroundColor = theme.keyboardBackground
         titleLabel.textColor = theme.candidateText
         hostMessageLabel.textColor = theme.commentText
-        backButton.backgroundColor = theme.keyBackground
-        backButton.setTitleColor(theme.keyText, for: .normal)
-        openHostButton.backgroundColor = theme.keyBackground
-        openHostButton.setTitleColor(theme.keyText, for: .normal)
+        backButton.backgroundColor = theme.offKeyBackground
+        backButton.setTitleColor(theme.offKeyText, for: .normal)
+        openHostButton.backgroundColor = theme.offKeyBackground
+        openHostButton.setTitleColor(theme.offKeyText, for: .normal)
         for subview in contentStack.arrangedSubviews {
             if let row = subview as? OptionsRowView {
                 row.applyTheme(theme)

@@ -203,10 +203,10 @@ public final class SymbolPanelView: UIView {
             button.backgroundColor = selected ? theme.onKeyBackground : theme.offKeyBackground
             button.setTitleColor(selected ? theme.onKeyText : theme.keyText, for: .normal)
         }
-        backButton.backgroundColor = theme.keyBackground
-        backButton.setTitleColor(theme.keyText, for: .normal)
-        deleteButton.backgroundColor = theme.keyBackground
-        deleteButton.setTitleColor(theme.keySymbol, for: .normal)
+        backButton.backgroundColor = theme.offKeyBackground
+        backButton.setTitleColor(theme.offKeyText, for: .normal)
+        deleteButton.backgroundColor = theme.offKeyBackground
+        deleteButton.setTitleColor(theme.offKeyText, for: .normal)
         collectionView.reloadData()
     }
 
