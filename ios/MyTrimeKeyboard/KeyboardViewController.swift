@@ -30,8 +30,6 @@ final class KeyboardViewController: UIInputViewController {
     private var didStartBootstrap = false
     private weak var globeTargetView: KeyView?
     private var appliedStyle: UIUserInterfaceStyle?
-    /// 上一次成功读取的剪贴板 changeCount（仅在 `hasFullAccess` 时访问）。
-    private var lastPasteboardChangeCount: Int?
     /// 实际探测到的 App Group（侧载重签名可能改变标识符）。
     private var resolvedAppGroup: ResolvedAppGroup?
 
@@ -52,7 +50,6 @@ final class KeyboardViewController: UIInputViewController {
         panel?.needsInputModeSwitchKey = needsInputModeSwitchKey
         attachGlobeAction()
         updateReturnKeyType()
-        recordClipboardIfNeeded()
         startEngineBootstrapIfNeeded()
     }
 
@@ -69,7 +66,6 @@ final class KeyboardViewController: UIInputViewController {
     override func textDidChange(_ textInput: UITextInput?) {
         super.textDidChange(textInput)
         updateReturnKeyType()
-        recordClipboardIfNeeded()
     }
 
     override func didReceiveMemoryWarning() {
@@ -88,9 +84,6 @@ final class KeyboardViewController: UIInputViewController {
         let controller = InputController(engine: nil, output: textOutput)
         let resolvedGroup = AppGroupContainerResolver.resolve()
         resolvedAppGroup = resolvedGroup
-        // 与 `Rime/` 同级放在 App Group 根目录：不属于 librime 用户数据。
-        let clipboardFileURL = resolvedGroup.containerURL?.appendingPathComponent("clipboard.json")
-        let clipboardHistory = ClipboardHistory(fileURL: clipboardFileURL)
         let defaults = resolvedGroup.makeUserDefaults()
         // 符号使用历史优先写 App Group；未签名构建 App Group 不可用时退到扩展本地。
         let symbolDefaults = defaults ?? UserDefaults.standard
@@ -99,8 +92,6 @@ final class KeyboardViewController: UIInputViewController {
         }
         let panel = KeyboardPanel(controller: controller,
                                   theme: theme,
-                                  clipboardHistory: clipboardHistory,
-                                  clipboardHasFullAccess: hasFullAccess,
                                   symbolHistoryDefaults: symbolDefaults)
         panel.frame = view.bounds
         panel.autoresizingMask = [.flexibleWidth, .flexibleHeight]
@@ -117,26 +108,6 @@ final class KeyboardViewController: UIInputViewController {
         self.panel = panel
         view.backgroundColor = theme.keyboardBackground
         appliedStyle = traitCollection.userInterfaceStyle
-    }
-
-    /// 只在“允许完全访问”时读取系统剪贴板；changeCount 变化才记录新文本。
-    /// 无 App Group（未签名构建）时 `ClipboardHistory` 只在内存里保存。
-    private func recordClipboardIfNeeded() {
-        panel?.clipboardHasFullAccess = hasFullAccess
-        guard hasFullAccess else {
-            lastPasteboardChangeCount = nil
-            return
-        }
-        let pasteboard = UIPasteboard.general
-        guard lastPasteboardChangeCount != pasteboard.changeCount else { return }
-        lastPasteboardChangeCount = pasteboard.changeCount
-        // 密码管理器复制密码时会标记为隐藏/临时内容（nspasteboard.org 约定），
-        // 这类内容不进历史，避免密码被持久化到 App Group。
-        let sensitiveTypes: Set<String> = ["org.nspasteboard.ConcealedType",
-                                           "org.nspasteboard.TransientType"]
-        guard !pasteboard.types.contains(where: sensitiveTypes.contains) else { return }
-        guard let text = pasteboard.string, !text.isEmpty else { return }
-        panel?.clipboardHistory.record(text)
     }
 
     private func addHeightConstraint() {

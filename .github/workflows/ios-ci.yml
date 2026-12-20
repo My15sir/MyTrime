@@ -169,14 +169,22 @@ jobs:
           echo "选中模拟器: ${udid}"
           echo "udid=${udid}" >> "$GITHUB_OUTPUT"
 
+      - name: 组装 iOS 精简 Rime 数据
+        # 与 App 内的 RimeShared 用同一个脚本、同一份白名单（P6）：
+        # 不再直接指向 app/src/main/assets/shared（那里含 PY_c）。
+        run: |
+          set -euo pipefail
+          rm -rf ios/build/rime-shared
+          bash ios/Scripts/assemble-rime-data.sh "$GITHUB_WORKSPACE/ios/build/rime-shared"
+
       - name: 运行 RimeBridge 测试
         # RimeEngineTests（引擎/候选/lua 过滤器）与 RimeDeployerTests（部署 +
         # 版本戳 + 中断重试）在同一个 test target 里，同一条命令一起跑。
         # 两边共用 TestEnvironment 的同一个 user_data_dir（setup 进程内只生效一次）。
-        # 首次全量部署 38MB 数据，模拟器上单次约 1 分钟；deployer 用例最多跑 3 次。
+        # 首次全量部署约 16MB 数据，模拟器上单次约 1 分钟；deployer 用例最多跑 3 次。
         working-directory: ios/Packages/RimeBridge
         env:
-          TEST_RUNNER_RIME_SHARED_DIR: ${{ github.workspace }}/app/src/main/assets/shared
+          TEST_RUNNER_RIME_SHARED_DIR: ${{ github.workspace }}/ios/build/rime-shared
         run: |
           set -euo pipefail
           rm -rf build/RimeBridge.xcresult
@@ -403,8 +411,8 @@ jobs:
             build
 
       - name: 读回 App bundle 内的共享数据
-        # 真实读回，不依赖构建日志：RimeShared 由 postBuildScripts 的 rsync 落盘，
-        # 一旦脚本没跑/路径写错，这里必须失败。
+        # 真实读回，不依赖构建日志：RimeShared 由 postBuildScripts 的
+        # assemble-rime-data.sh 落盘，一旦脚本没跑/路径写错，这里必须失败。
         working-directory: ios/build/Build/Products/Debug-iphonesimulator
         run: |
           set -euo pipefail
@@ -416,7 +424,9 @@ jobs:
           fi
           for path in \
             "RimeShared/default.yaml" \
-            "RimeShared/PY_c.dict.yaml" \
+            "RimeShared/double_pinyin_flypy.schema.yaml" \
+            "RimeShared/pinyin_simp.dict.yaml" \
+            "RimeShared/tigress.schema.yaml" \
             "RimeShared/rime.lua" \
             "RimeShared/opencc/emoji.json"; do
             if [ ! -f "$app/$path" ]; then
@@ -424,13 +434,24 @@ jobs:
               ls -la "$app" >&2
               exit 1
             fi
-            printf 'OK   %-32s %s 字节\n' "$path" "$(stat -f%z "$app/$path")"
+            printf 'OK   %-40s %s 字节\n' "$path" "$(stat -f%z "$app/$path")"
           done
-          # 方案清单必须与共享数据一致
+          # 方案清单必须是精简后的两个方案（无 PY_c）
           grep -q 'double_pinyin_flypy' "$app/RimeShared/default.yaml"
+          grep -q 'tigress' "$app/RimeShared/default.yaml"
+          if grep -q 'PY_c' "$app/RimeShared/default.yaml"; then
+            echo "error: default.yaml 里仍有 PY_c" >&2
+            exit 1
+          fi
           # 不允许出现按目录名落盘的 shared/（folder reference 的旧方案）
           if [ -e "$app/shared" ]; then
             echo "error: bundle 内出现多余的 shared/ 目录" >&2
+            exit 1
+          fi
+          # P6：RimeShared 不允许包含 PY_c 相关文件
+          if find "$app/RimeShared" -iname '*PY_c*' | grep -q .; then
+            echo "error: RimeShared 内出现 PY_c 相关文件" >&2
+            find "$app/RimeShared" -iname '*PY_c*' >&2
             exit 1
           fi
           test -x "$app/MyTrime"

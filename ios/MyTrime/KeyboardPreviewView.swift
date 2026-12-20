@@ -74,13 +74,9 @@ final class KeyboardPreviewController: UIViewController {
                 defaults.set(selected, forKey: AppGroup.selectedSchemaIdKey)
             }
         }
-        // 预览页绝不读取 `UIPasteboard.general`（iOS 16+ 会弹“允许粘贴”阻塞 UI 测试），
-        // 改用注入的内存历史；启动参数只用于确定性播种。
         // 用类名而不是 `Self.`：这里还在 `super.init` 之前，不碰 self。
         self.panel = KeyboardPanel(controller: controller,
                                    theme: KeyboardPreviewController.makeTheme(isDark: false),
-                                   clipboardHistory: KeyboardPreviewController.makeClipboardHistory(),
-                                   clipboardHasFullAccess: true,
                                    symbolHistoryDefaults: UserDefaults.standard)
         super.init(nibName: nil, bundle: nil)
         panel.onAfterAction = { [weak self] in
@@ -90,14 +86,6 @@ final class KeyboardPreviewController: UIViewController {
             self?.textField.resignFirstResponder()
             self?.view.endEditing(true)
         }
-    }
-
-    private static func makeClipboardHistory() -> ClipboardHistory {
-        let history = ClipboardHistory()
-        if ProcessInfo.processInfo.arguments.contains("-MyTrimeUITestClipboardSeed") {
-            history.replaceAll(with: ["剪贴板测试一", "剪贴板测试二"])
-        }
-        return history
     }
 
     @available(*, unavailable)

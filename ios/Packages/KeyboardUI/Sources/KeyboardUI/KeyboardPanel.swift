@@ -18,11 +18,6 @@ public final class KeyboardPanel: UIView {
     public let toolbar: ToolbarView
     public let controller: InputController
 
-    /// 剪贴板历史（扩展在 `hasFullAccess` 时维护；预览页可注入测试种子）。
-    public var clipboardHistory: ClipboardHistory
-    /// 键盘扩展是否有“允许完全访问”（无权限时剪贴板面板只显示提示）。
-    public var clipboardHasFullAccess: Bool
-
     public var theme: KeyboardTheme {
         didSet {
             backgroundColor = theme.keyboardBackground
@@ -55,6 +50,8 @@ public final class KeyboardPanel: UIView {
     private var activePanel: UIView?
     private var activePanelThemeUpdater: ((KeyboardTheme) -> Void)?
     private var activeSymbolView: SymbolPanelView?
+    private var cachedSchemaId: String?
+    private var cachedSchemaShortName = SchemaCycle.fallbackShortName
 
     /// - Parameter metrics: 按键间距等参数；传 nil 用默认值。
     ///   不用默认参数表达式 `KeyboardView.Metrics()`：项目是 Swift 5 语言模式，
@@ -62,16 +59,12 @@ public final class KeyboardPanel: UIView {
     public init(controller: InputController,
                 theme: KeyboardTheme,
                 metrics: KeyboardView.Metrics? = nil,
-                clipboardHistory: ClipboardHistory? = nil,
-                clipboardHasFullAccess: Bool = false,
                 symbolHistoryDefaults: UserDefaults? = nil) {
         self.controller = controller
         self.theme = theme
         self.candidateBar = CandidateBarView(theme: theme)
         self.keyboardView = KeyboardView(layout: controller.layout, theme: theme)
         self.toolbar = ToolbarView(theme: theme)
-        self.clipboardHistory = clipboardHistory ?? ClipboardHistory()
-        self.clipboardHasFullAccess = clipboardHasFullAccess
         self.symbolHistoryDefaults = symbolHistoryDefaults
         self.symbolHistory = SymbolHistory.load(from: symbolHistoryDefaults)
         self.symbolStore = Self.loadBundledSymbolStore()
@@ -138,15 +131,6 @@ public final class KeyboardPanel: UIView {
         apply(controller.state)
     }
 
-    /// 外部的剪贴板历史/权限变化后刷新（例如 `viewWillAppear` 读到新权限）。
-    public func refreshClipboard(history: ClipboardHistory? = nil, hasFullAccess: Bool? = nil) {
-        if let history { clipboardHistory = history }
-        if let hasFullAccess { clipboardHasFullAccess = hasFullAccess }
-        if activePanel is ClipboardView {
-            closePanel()
-        }
-    }
-
     // MARK: - 布局
 
     public override func layoutSubviews() {
@@ -173,9 +157,23 @@ public final class KeyboardPanel: UIView {
     private func apply(_ state: InputControllerState) {
         keyboardView.update(layout: controller.layout, shiftActive: state.rendersUppercase)
         candidateBar.update(snapshot: state.snapshot, statusMessage: state.statusMessage)
-        toolbar.update(model: ToolbarModel(isAsciiMode: state.asciiMode))
+        toolbar.update(model: ToolbarModel(isAsciiMode: state.asciiMode,
+                                           schemaShortName: currentSchemaShortName()))
         updateTopVisibility(for: state)
         onStateChange?(state)
+    }
+
+    /// 当前方案短名（小鹤双拼→“鹤”、虎码→“虎”）。
+    ///
+    /// 每次 `apply` 都会调它（每键一次），缓存住上次的 schema id，
+    /// 只有换方案时才重新向引擎要 `schema_list`。
+    private func currentSchemaShortName() -> String {
+        let current = controller.currentSchemaId()
+        if current == cachedSchemaId { return cachedSchemaShortName }
+        cachedSchemaId = current
+        let displayName = controller.schemas().first { $0.schemaId == current }?.name ?? ""
+        cachedSchemaShortName = SchemaCycle.shortName(for: current, displayName: displayName)
+        return cachedSchemaShortName
     }
 
     private func updateTopVisibility(for state: InputControllerState) {
@@ -198,17 +196,23 @@ public final class KeyboardPanel: UIView {
             controller.toggleMode()
             apply(controller.state)
             onAfterAction?()
-        case .calculator:
-            showCalculator()
+        case .switchSchema:
+            switchToNextSchema()
         case .symbols:
             showSymbolPanel()
-        case .clipboard:
-            showClipboard()
         case .dismiss:
             onRequestDismissKeyboard?()
-        case .settings:
-            showOptions()
         }
+    }
+
+    /// 在 `schema_list` 的方案间循环切换（小鹤双拼 ⇄ 虎码）。
+    private func switchToNextSchema() {
+        let ids = controller.schemas().map(\.schemaId)
+        guard let next = SchemaCycle.next(after: controller.currentSchemaId(), in: ids) else {
+            return
+        }
+        controller.selectSchema(next)
+        apply(controller.state)
     }
 
     // MARK: - 面板管理
@@ -232,22 +236,6 @@ public final class KeyboardPanel: UIView {
         activeSymbolView = nil
         apply(controller.state)
         setNeedsLayout()
-    }
-
-    private func showCalculator() {
-        let calculator = CalculatorView(theme: theme)
-        calculator.onBack = { [weak self] in
-            self?.closePanel()
-        }
-        calculator.onCommit = { [weak self] text in
-            guard let self else { return }
-            self.controller.insertLiteral(text)
-            self.closePanel()
-            self.onAfterAction?()
-        }
-        presentPanel(calculator, themeUpdater: { [weak calculator] theme in
-            calculator?.theme = theme
-        })
     }
 
     private func showSymbolPanel() {
@@ -287,38 +275,5 @@ public final class KeyboardPanel: UIView {
             symbols?.theme = theme
         })
         activeSymbolView = symbols
-    }
-
-    private func showClipboard() {
-        let clipboard = ClipboardView(history: clipboardHistory,
-                                      hasFullAccess: clipboardHasFullAccess,
-                                      theme: theme)
-        clipboard.onBack = { [weak self] in
-            self?.closePanel()
-        }
-        clipboard.onInsert = { [weak self] text in
-            guard let self else { return }
-            self.controller.insertLiteral(text)
-            self.apply(self.controller.state)
-            self.onAfterAction?()
-        }
-        presentPanel(clipboard, themeUpdater: { [weak clipboard] theme in
-            clipboard?.theme = theme
-        })
-    }
-
-    private func showOptions() {
-        let options = OptionsPanelView(controller: controller, theme: theme)
-        options.onBack = { [weak self] in
-            self?.closePanel()
-        }
-        options.onControllerChanged = { [weak self] in
-            guard let self else { return }
-            self.apply(self.controller.state)
-            self.onAfterAction?()
-        }
-        presentPanel(options, themeUpdater: { [weak options] theme in
-            options?.theme = theme
-        })
     }
 }

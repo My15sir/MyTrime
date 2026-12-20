@@ -6,7 +6,7 @@ import RimeBridge
 import SwiftUI
 import UIKit
 
-/// 主界面：启用说明 + 部署状态 + 输入方案选择。
+/// 主界面：部署状态 + 输入方案选择 + 键盘预览 + 启用说明 + 扩展注册诊断。
 @MainActor
 struct ContentView: View {
     @Environment(\.openURL) private var openURL
@@ -35,6 +35,7 @@ struct ContentView: View {
                 }
 
                 enableSection
+                diagnosticsSection
 
                 Section("关于") {
                     LabeledContent("应用组", value: model.resolvedAppGroupIdentifier)
@@ -77,7 +78,7 @@ struct ContentView: View {
                             .foregroundStyle(.secondary)
                     }
                 }
-                Text("首次部署要编译 38MB 词典数据，约需 1 分钟；请保持前台，部署期间屏幕不会熄灭。")
+                Text("首次部署要编译约 16MB 词典数据，约需 1 分钟；请保持前台，部署期间屏幕不会熄灭。")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Button("取消", role: .cancel) { model.cancel() }
@@ -184,21 +185,102 @@ struct ContentView: View {
 
     private var enableSection: some View {
         Section {
-            step(1, "打开「设置」")
-            step(2, "进入「通用」→「键盘」")
-            step(3, "点「添加新键盘」，在「第三方键盘」中选择 MyTrime")
-            step(4, "点开 MyTrime，打开「允许完全访问」")
+            step(1, "打开「设置」›「通用」›「键盘」›「键盘」›「添加新键盘…」")
+            step(2, "在「第三方键盘」中选择 MyTrime")
+            step(3, "点开 MyTrime，打开「允许完全访问」——不打开则键盘读不到词库")
+            step(4, "在任意输入框长按地球键切到 MyTrime")
 
             Button {
                 openKeyboardSettings()
             } label: {
                 Label("打开键盘设置", systemImage: "keyboard")
             }
+            .accessibilityIdentifier("enable.openSettings")
         } header: {
             Text("启用 MyTrime 键盘")
         } footer: {
-            Text("在任意输入框中长按地球键可切换输入法；未开启完全访问时，键盘只能使用受限功能。")
+            Text("词库放在 App Group 共享容器里，没有「允许完全访问」权限时键盘读不到它，只能输入英文。")
         }
+    }
+
+    // MARK: - 诊断（P6）
+
+    @ViewBuilder
+    private var diagnosticsSection: some View {
+        let report = model.diagnostics
+        Section {
+            Text(extensionSummary(report))
+                .font(.footnote)
+                .foregroundStyle(report.keyboardExtensions.isEmpty ? Color.red : Color.secondary)
+                .accessibilityIdentifier("diagnostics.keyboardExtension")
+
+            Text(bundleIdentifierSummary(report))
+                .font(.footnote)
+                .foregroundStyle(report.mismatchedExtensionIdentifiers.isEmpty ? Color.secondary : Color.red)
+                .accessibilityIdentifier("diagnostics.bundleId")
+
+            Text(appGroupSummary(report))
+                .font(.footnote)
+                .foregroundStyle(report.appGroupWritable == false ? Color.red : Color.secondary)
+                .accessibilityIdentifier("diagnostics.appGroup")
+
+            Text(altAppGroupsSummary(report))
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .accessibilityIdentifier("diagnostics.altAppGroups")
+
+            Button {
+                UIPasteboard.general.string = report.formattedText()
+            } label: {
+                Label("复制诊断信息", systemImage: "doc.on.doc")
+            }
+            .accessibilityIdentifier("diagnostics.copy")
+        } header: {
+            Text("诊断")
+        } footer: {
+            Text("设置里找不到键盘时先看这里：确认扩展随 App 打包、扩展 Bundle ID 以主 App 为前缀、App Group 可写。侧载时不要勾选“移除扩展”类选项，必要时重新签名安装。")
+        }
+    }
+
+    private func extensionSummary(_ report: DiagnosticsReport) -> String {
+        guard !report.keyboardExtensions.isEmpty else {
+            return DiagnosticsReport.missingExtensionMessage
+        }
+        return report.keyboardExtensions
+            .map { "\($0.bundleIdentifier)（\($0.extensionPointIdentifier)）" }
+            .joined(separator: "\n")
+    }
+
+    private func bundleIdentifierSummary(_ report: DiagnosticsReport) -> String {
+        let app = "主 App：\(report.appBundleIdentifier)"
+        guard !report.keyboardExtensions.isEmpty else {
+            return app + "\n扩展：未找到"
+        }
+        let ext = "扩展：" + report.keyboardExtensions.map(\.bundleIdentifier).joined(separator: ", ")
+        if report.mismatchedExtensionIdentifiers.isEmpty {
+            return app + "\n" + ext + "\n扩展 ID 前缀校验通过"
+        }
+        return app + "\n" + ext + "\n" + DiagnosticsReport.bundleIdentifierMismatchMessage
+    }
+
+    private func appGroupSummary(_ report: DiagnosticsReport) -> String {
+        guard let identifier = report.appGroupIdentifier else {
+            return "App Group：未解析到可用容器（未签名或缺 entitlement）"
+        }
+        let writable: String
+        switch report.appGroupWritable {
+        case .some(true): writable = "容器可写"
+        case .some(false): writable = "容器不可写"
+        case .none: writable = "容器未探测"
+        }
+        return "App Group：\(identifier)（\(writable)）"
+    }
+
+    private func altAppGroupsSummary(_ report: DiagnosticsReport) -> String {
+        if report.altAppGroups.isEmpty {
+            return "ALTAppGroups：无"
+        }
+        return "ALTAppGroups：" + report.altAppGroups.joined(separator: ", ")
     }
 
     private func step(_ index: Int, _ text: String) -> some View {

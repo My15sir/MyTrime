@@ -4,8 +4,8 @@
 //
 // RimeDeployer 的集成测试（模拟器）。
 //
-// 前置条件与 `RimeEngineTests` 相同：`RIME_SHARED_DIR` 指向
-// `app/src/main/assets/shared`。引擎与 staging 目录来自
+// 前置条件与 `RimeEngineTests` 相同：`RIME_SHARED_DIR` 指向与 App 相同的
+// 精简数据集（由 `ios/Scripts/assemble-rime-data.sh` 组装）。引擎与 staging 目录来自
 // `TestEnvironment.shared`（进程内 setup 只能一次，两组测试必须共用）。
 //
 // 注意：每次 `deploy()` 都会清空 staging 并全量重编译（38MB 数据），
@@ -27,7 +27,7 @@ final class RimeDeployerTests: XCTestCase {
     // MARK: - 首次部署
 
     /// 首次部署：无版本戳 → `needsDeployment() == true` → 部署成功 →
-    /// App Group 里出现三个方案的编译产物与可读回的版本戳。
+    /// App Group 里出现两个方案的编译产物与可读回的版本戳。
     func testAFirstDeploymentProducesArtifactsAndStamp() async throws {
         let deployer = context.makeDeployer()
         let paths = context.paths
@@ -43,7 +43,7 @@ final class RimeDeployerTests: XCTestCase {
         try FileManager.default.createDirectory(at: paths.appGroupRimeDir,
                                                 withIntermediateDirectories: true)
         try Data("# 用户定制（测试用，空 patch）\n".utf8)
-            .write(to: paths.appGroupRimeDir.appendingPathComponent("PY_c.custom.yaml"))
+            .write(to: paths.appGroupRimeDir.appendingPathComponent("double_pinyin_flypy.custom.yaml"))
 
         let stamp = try await deployer.deploy()
 
@@ -59,13 +59,16 @@ final class RimeDeployerTests: XCTestCase {
         for name in RimeDeployer.requiredBuildArtifacts {
             XCTAssertTrue(listing.contains(name), "build/ 缺少 \(name)，实际内容：\(listing)")
         }
-        // 词典编译产物（DictCompiler 总会生成 .prism.bin / .table.bin）。
-        XCTAssertTrue(listing.contains("PY_c.prism.bin"), "build/ 缺少 PY_c.prism.bin，实际内容：\(listing)")
-        XCTAssertTrue(listing.contains("PY_c.table.bin"), "build/ 缺少 PY_c.table.bin，实际内容：\(listing)")
+        // 词典编译产物（DictCompiler 总会生成 .prism.bin / .table.bin）：
+        // 小鹤双拼的方案名是 double_pinyin_flypy，词典名是 pinyin_simp。
+        XCTAssertTrue(listing.contains("double_pinyin_flypy.prism.bin"),
+                      "build/ 缺少 double_pinyin_flypy.prism.bin，实际内容：\(listing)")
+        XCTAssertTrue(listing.contains("pinyin_simp.table.bin"),
+                      "build/ 缺少 pinyin_simp.table.bin，实际内容：\(listing)")
 
         // 用户定制被回写 App Group（内容不变）。
         XCTAssertTrue(FileManager.default.fileExists(
-            atPath: paths.appGroupRimeDir.appendingPathComponent("PY_c.custom.yaml").path
+            atPath: paths.appGroupRimeDir.appendingPathComponent("double_pinyin_flypy.custom.yaml").path
         ))
 
         // 没有中间目录残留。
@@ -76,7 +79,7 @@ final class RimeDeployerTests: XCTestCase {
         XCTAssertEqual(context.engine.configuredUserDataDir, paths.stagingRimeDir.path,
                        "主 App 的 user_data_dir 必须固定为 staging")
         XCTAssertTrue(FileManager.default.fileExists(
-            atPath: paths.stagingBuildDir.appendingPathComponent("PY_c.schema.yaml").path
+            atPath: paths.stagingBuildDir.appendingPathComponent("double_pinyin_flypy.schema.yaml").path
         ))
         print("[RimeDeployerTests] build/ 内容（\(listing.count) 项）：\(listing)")
         print("[RimeDeployerTests] 版本戳：\(String(describing: deployer.currentStamp()))")
@@ -113,7 +116,7 @@ final class RimeDeployerTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: staleMarker.path),
                        "重新部署必须整体替换 build/，旧文件不能残留")
         XCTAssertTrue(FileManager.default.fileExists(
-            atPath: paths.appGroupBuildDir.appendingPathComponent("PY_c.prism.bin").path
+            atPath: paths.appGroupBuildDir.appendingPathComponent("double_pinyin_flypy.prism.bin").path
         ))
     }
 
@@ -131,8 +134,9 @@ final class RimeDeployerTests: XCTestCase {
         XCTAssertTrue(current.matches(expected))
         // 不部署的路径也要能拿到已初始化的引擎（否则方案列表为空）。
         XCTAssertTrue(deployer.prepareEngine(), "setup 幂等，且必须指向 staging")
-        let schemas = context.engine.schemaList()
-        XCTAssertTrue(schemas.count >= 3, "部署后应能列出三个方案，实际：\(schemas.map(\.schemaId))")
+        let schemas = context.engine.schemaList().map(\.schemaId)
+        XCTAssertEqual(schemas, ["double_pinyin_flypy", "tigress"],
+                       "部署后应只列出小鹤双拼与虎码，实际：\(schemas)")
         XCTAssertEqual(current.dataFingerprint,
                        try DeploymentStamp.fingerprint(sharedDataDir: context.sharedDataDir))
         XCTAssertTrue(try deployer.isDeploymentCurrent())

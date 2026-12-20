@@ -82,7 +82,6 @@ public final class RimeDeployer: @unchecked Sendable {
     /// 文件名恒等于 `default.yaml` 的 `schema_list` 里的 `schema` 值。
     public static let requiredBuildArtifacts = [
         "double_pinyin_flypy.schema.yaml",
-        "PY_c.schema.yaml",
         "tigress.schema.yaml",
     ]
 
@@ -101,8 +100,8 @@ public final class RimeDeployer: @unchecked Sendable {
     /// `getAvailableRimeSchemas()` 兜底写入，写完 shutdown 并**再 fullCheck
     /// 部署一次**——代价是首次启动要跑两遍部署。
     ///
-    /// MyTrime 的 `app/src/main/assets/shared/default.yaml` 已经写死
-    /// `schema_list: [double_pinyin_flypy, PY_c, tigress]`，librime 的
+    /// iOS 精简数据集 `ios/RimeData/default.yaml`（覆盖共享版）已经写死
+    /// `schema_list: [double_pinyin_flypy, tigress]`，librime 的
     /// `WorkspaceUpdate` 直接读共享目录里的 `default.yaml` 就能拿到方案列表，
     /// 部署前后 `get_schema_list()` 都可用。因此这里既不需要创建
     /// `default.custom.yaml`，也不需要二次部署。
@@ -127,7 +126,7 @@ public final class RimeDeployer: @unchecked Sendable {
     private var engineDeployInFlight = false
 
     /// 共享数据指纹的缓存：bundle 里的共享数据在进程生命周期内不会变，
-    /// 而 38MB 数据算一次要几百毫秒（Release）/ 数秒（Debug），
+    /// 而整份 RimeShared 算一次要几百毫秒（Release）/ 数秒（Debug），
     /// `needsDeployment()` 在启动与 UI 刷新中会被反复调用。
     private let fingerprintLock = NSLock()
     private var cachedFingerprint: String?

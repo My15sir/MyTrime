@@ -104,7 +104,7 @@ public final class RimeInputEngine: InputEngine, @unchecked Sendable {
         engine.selectSchema(schemaId, session: session)
     }
 
-    /// 当前方案 id（如 `PY_c`）。
+    /// 当前方案 id（如 `double_pinyin_flypy`）。
     public func currentSchemaId() -> String? {
         engine.currentSchemaId(session: session)
     }

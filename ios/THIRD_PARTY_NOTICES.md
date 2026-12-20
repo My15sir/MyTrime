@@ -54,6 +54,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 | `app/src/main/assets/shared/opencc/emoji.json` | OpenCC 转换配置（将 emoji_word 等改为 emoji.txt 的本地配置） | 无版权头，配置许可待确认（OpenCC 为 Apache-2.0） |
 | `app/src/main/assets/shared/opencc/emoji.txt` | 中文到 Emoji 转换词典（无文件头；格式与 rime/rime-emoji 数据对应） | 来源/许可待确认（文件头无许可；仓库内无上游 LICENSE 副本） |
 
+> P6 起 iOS 精简数据集（`ios/Scripts/assemble-rime-data.sh` 组装，覆盖文件在 `ios/RimeData/`）只打包上表中的 `double_pinyin_flypy.schema.yaml`、`pinyin_simp.dict.yaml`、`tigress*.yaml`、`symbols.yaml`、`rime.lua`、`opencc/` 与改写过反查的 `default.yaml` / `tigress.schema.yaml`；`PY_c.*` 与 `mytrime.trime.yaml` 不再进入 iOS App（`mytrime.trime.yaml` 仅在构建期用于生成配色 JSON）。`ios/RimeData/` 两份覆盖文件由本仓库修改，许可与来源同上表对应文件（GPL-3.0-or-later / 待确认项同源）。
+
 标注“待确认”的文件系仓库内无版权头且提交记录未附来源说明，未臆造许可；发布前应向上游方案/词库维护者确认。
 
 ## 3. 许可证全文

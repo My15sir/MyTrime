@@ -24,21 +24,22 @@ final class KeyboardPreviewUITests: XCTestCase {
 
     // MARK: - 用例
 
-    /// 中文：点 n-i-h-a-o → 出现候选 → 空格上屏“你好”。
+    /// 中文（默认方案小鹤双拼）：点 n-i-h-c → 出现候选 → 空格上屏“你好”。
     @MainActor
-    func testTypeNihaoProducesNihao() throws {
+    func testTypeNihcProducesNihao() throws {
         let app = launchApp()
         waitForDeployment(app)
         openKeyboardPreview(app)
         attachScreenshot(app, name: "01-preview-light")
 
-        for identifier in ["key.n", "key.i", "key.h", "key.a", "key.o"] {
+        // 小鹤双拼：ni + hc（hc = hao）
+        for identifier in ["key.n", "key.i", "key.h", "key.c"] {
             tapKey(app, identifier)
         }
 
         let firstCandidate = element(app, "candidate.0")
         XCTAssertTrue(firstCandidate.waitForExistence(timeout: 15),
-                      "输入 nihao 后没有出现候选：\n\(app.debugDescription)")
+                      "输入 nihc 后没有出现候选：\n\(app.debugDescription)")
         attachScreenshot(app, name: "02-nihao-candidates")
 
         tapKey(app, "key.space")
@@ -52,15 +53,14 @@ final class KeyboardPreviewUITests: XCTestCase {
         XCTAssertGreaterThan(light, 0.8, "浅色模式下页面背景应为浅色，亮度 \(light)")
     }
 
-    /// 英文（Shift 一次性大写）与数字布局。
-    /// 深色模式：启动参数强制深色，输入 nihao 后截图，并对像素做亮度断言。
+    /// 深色模式：启动参数强制深色，输入 nihc 后截图，并对像素做亮度断言。
     @MainActor
     func testDarkModeRendersDarkPalette() throws {
         let app = launchApp(extraArguments: ["-MyTrimeUITestDarkMode"])
         waitForDeployment(app)
         openKeyboardPreview(app)
 
-        for identifier in ["key.n", "key.i", "key.h", "key.a", "key.o"] {
+        for identifier in ["key.n", "key.i", "key.h", "key.c"] {
             tapKey(app, identifier)
         }
         XCTAssertTrue(element(app, "candidate.0").waitForExistence(timeout: 15))
@@ -120,39 +120,6 @@ final class KeyboardPreviewUITests: XCTestCase {
         attachScreenshot(app, name: "08-toolbar-ascii-a")
     }
 
-    /// 计算器：`1 + 2 × 3 =` 显示 7，`上屏` 把 7 提交到文本框。
-    @MainActor
-    func testCalculatorCommitsResult() throws {
-        let app = launchApp()
-        waitForDeployment(app)
-        openKeyboardPreview(app)
-
-        tapKey(app, "toolbar.calculator")
-        let display = element(app, "calc.display")
-        XCTAssertTrue(display.waitForExistence(timeout: 10), "打开计算器后没有显示区")
-        for identifier in ["calc.1", "calc.plus", "calc.2", "calc.times", "calc.3", "calc.equals"] {
-            tapKey(app, identifier)
-        }
-        XCTAssertEqual(display.label, "7", "1+2×3= 的结果应为 7，实际：\(display.label)")
-        attachScreenshot(app, name: "09-calculator-result")
-
-        tapKey(app, "calc.commit")
-        let value = textFieldValue(app)
-        XCTAssertTrue(value.contains("7"), "提交计算结果后文本框应含 7，实际：\(value)")
-        // 与 Android CalculatorWindow.commitText 一致：上屏后自动回到键盘。
-        XCTAssertTrue(element(app, "toolbar.settings").waitForExistence(timeout: 5),
-                      "上屏后应自动回到普通键盘")
-        attachScreenshot(app, name: "10-calculator-committed")
-
-        // “返回键盘”按钮：重新打开计算器后不上屏直接返回。
-        tapKey(app, "toolbar.calculator")
-        XCTAssertTrue(display.waitForExistence(timeout: 10))
-        tapKey(app, "calc.back")
-        XCTAssertTrue(element(app, "toolbar.settings").waitForExistence(timeout: 5),
-                      "计算器返回后应回到普通键盘工具栏")
-        XCTAssertEqual(textFieldValue(app), value, "返回键盘不应改动文本")
-    }
-
     /// 符号面板：中文 Tab 点“，”上屏；切 emoji Tab 截图；深色模式亮度断言。
     @MainActor
     func testSymbolPanelInsertsSymbol() throws {
@@ -190,62 +157,64 @@ final class KeyboardPreviewUITests: XCTestCase {
         XCTAssertLessThan(panel, 0.2, "深色模式下符号面板背景应为深色，亮度 \(panel)")
     }
 
-    /// 预览页注入的剪贴板历史：点击第一条上屏。
+    /// 方案键：默认小鹤双拼显示“鹤”，点击循环切到虎码（显示“虎”），
+    /// 切完后输入虎码一码字 `u` 应出“的”（编码与 RimeEngineTests.testTigress 一致）。
     @MainActor
-    func testClipboardSeedInsert() throws {
-        let app = launchApp(extraArguments: ["-MyTrimeUITestClipboardSeed"])
-        waitForDeployment(app)
-        openKeyboardPreview(app)
-
-        tapKey(app, "toolbar.clipboard")
-        let first = element(app, "clipboard.item.0")
-        XCTAssertTrue(first.waitForExistence(timeout: 10), "剪贴板面板没有预置条目")
-        XCTAssertTrue(element(app, "clipboard.item.1").exists, "剪贴板面板应有两条预置条目")
-        attachScreenshot(app, name: "14-clipboard-seed")
-
-        first.tap()
-        let value = textFieldValue(app)
-        XCTAssertTrue(value.contains("剪贴板测试"), "点击剪贴板条目后应上屏种子文本，实际：\(value)")
-        attachScreenshot(app, name: "15-clipboard-inserted")
-    }
-
-    /// 选项面板：列出开关与 3 个方案，切到小鹤双拼后输入 nihc 得“你好”（小鹤 hao=hc）。
-    @MainActor
-    func testOptionsPanelSwitchesSchema() throws {
+    func testSchemaKeyCyclesToTigress() throws {
         let app = launchApp()
         waitForDeployment(app)
         openKeyboardPreview(app)
 
-        tapKey(app, "toolbar.settings")
-        XCTAssertTrue(element(app, "options.back").waitForExistence(timeout: 10),
-                      "设置键应打开选项面板")
-        XCTAssertTrue(app.staticTexts["options.switch.ascii_mode"].exists, "选项面板应列出 ascii_mode 开关")
-        XCTAssertTrue(app.staticTexts["options.switch.full_shape"].exists, "选项面板应列出 full_shape 开关")
-        for schemaId in ["double_pinyin_flypy", "PY_c", "tigress"] {
-            XCTAssertTrue(app.staticTexts["options.schema.\(schemaId)"].exists,
-                          "选项面板应列出方案 \(schemaId)")
-        }
-        attachScreenshot(app, name: "16-options-panel")
+        let schemaKey = element(app, "toolbar.schema")
+        XCTAssertTrue(schemaKey.waitForExistence(timeout: 15), "工具栏缺少方案键")
+        XCTAssertTrue(schemaKey.label.contains("鹤"),
+                      "默认方案键应显示“鹤”（小鹤双拼），实际：\(schemaKey.label)")
+        attachScreenshot(app, name: "14-toolbar-schema-flypy")
 
-        tapKey(app, "options.schema.double_pinyin_flypy")
-        attachScreenshot(app, name: "17-options-schema")
-        tapKey(app, "options.back")
+        tapKey(app, "toolbar.schema")
+        let toTigress = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label CONTAINS %@", "虎"),
+            object: element(app, "toolbar.schema"))
+        XCTAssertEqual(XCTWaiter().wait(for: [toTigress], timeout: 10), .completed,
+                       "点击方案键后应切到虎码并显示“虎”，实际：\(element(app, "toolbar.schema").label)")
+        attachScreenshot(app, name: "15-toolbar-schema-tigress")
 
-        for identifier in ["key.n", "key.i", "key.h", "key.c"] {
-            tapKey(app, identifier)
-        }
+        // 虎码一码字：tigress.dict.yaml 的 "的\t...\tu\tun"，1 码不触发 auto_select。
+        tapKey(app, "key.u")
         let candidate = element(app, "candidate.0")
         XCTAssertTrue(candidate.waitForExistence(timeout: 15),
-                      "小鹤双拼输入 nihc 后没有候选：\n\(app.debugDescription)")
-        XCTAssertTrue(candidate.label.contains("你好"),
-                      "小鹤双拼 nihc 首选应为“你好”，实际：\(candidate.label)")
-        attachScreenshot(app, name: "18-options-flypy-nihao")
+                      "虎码输入 u 后没有候选：\n\(app.debugDescription)")
+        XCTAssertTrue(candidate.label.contains("的"),
+                      "虎码输入 u 的首选应为“的”，实际：\(candidate.label)")
+        attachScreenshot(app, name: "16-tigress-u-candidate")
 
-        // 恢复默认方案，避免本用例写回 App Group 的选择影响后续用例。
-        tapKey(app, "key.space")
-        tapKey(app, "toolbar.settings")
-        tapKey(app, "options.schema.PY_c")
-        tapKey(app, "options.back")
+        // 再点一次应循环回小鹤双拼。
+        tapKey(app, "toolbar.schema")
+        let toFlypy = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label CONTAINS %@", "鹤"),
+            object: element(app, "toolbar.schema"))
+        XCTAssertEqual(XCTWaiter().wait(for: [toFlypy], timeout: 10), .completed,
+                       "再点方案键应循环回小鹤双拼，实际：\(element(app, "toolbar.schema").label)")
+    }
+
+    /// 主页诊断区：应显示随 App 打包的键盘扩展 Bundle ID。
+    @MainActor
+    func testDiagnosticsShowsKeyboardExtension() throws {
+        let app = launchApp()
+        waitForDeployment(app)
+
+        let extensionRow = app.staticTexts["diagnostics.keyboardExtension"]
+        for _ in 0..<5 where !extensionRow.exists {
+            app.swipeUp()
+        }
+        XCTAssertTrue(extensionRow.waitForExistence(timeout: 15),
+                      "主页诊断区没有键盘扩展行：\n\(app.debugDescription)")
+        XCTAssertTrue(extensionRow.label.contains("com.my15sir.mytrime.keyboard"),
+                      "诊断区应显示扩展 Bundle ID com.my15sir.mytrime.keyboard，实际：\(extensionRow.label)")
+        XCTAssertTrue(app.staticTexts["diagnostics.bundleId"].exists,
+                      "诊断区缺少 Bundle ID 校验行")
+        XCTAssertTrue(element(app, "diagnostics.copy").exists, "诊断区缺少复制按钮")
+        attachScreenshot(app, name: "17-diagnostics")
     }
 
     /// 浅色模式下符号面板底栏按钮必须与底栏背景有可辨识差异（纯白底白字会看不出边界）。

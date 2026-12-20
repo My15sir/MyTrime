@@ -91,7 +91,7 @@ public struct DeploymentStamp: Codable, Equatable, Sendable {
         return SHA256.hexString(hasher.finalize())
     }
 
-    /// 分块（1MB）计算单文件 SHA-256，避免把 22MB 的 `PY_c.dict.yaml` 整个读进内存。
+    /// 分块（1MB）计算单文件 SHA-256，避免把 22MB 的 `tigress.extended.dict.yaml` 整个读进内存。
     private static func fileDigest(_ url: URL) throws -> [UInt8] {
         let handle: FileHandle
         do {

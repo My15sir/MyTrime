@@ -107,23 +107,31 @@ targets:
       # 必须在 postBuildScripts（资源阶段之后）执行：rsync 只写自己的子目录，
       # 且 --delete 的作用域被限制在 RimeShared/ 内，不会碰到其他资源。
       # 脚本沙箱（ENABLE_USER_SCRIPT_SANDBOXING=YES）要求声明输入/输出。
-      - name: 复制 Rime 共享数据到 RimeShared
+      #
+      # P6 起只打包 iOS 自用精简数据集：由 Scripts/assemble-rime-data.sh
+      # 按白名单从 shared 复制，再用 RimeData/ 覆盖（白名单只在脚本里维护一份，
+      # CI 的 RimeBridge 集成测试也调它）。不再包含 PY_c.* / mytrime.trime.yaml。
+      - name: 组装 Rime 共享数据到 RimeShared
         basedOnDependencyAnalysis: false
         inputFiles:
-          - $(SRCROOT)/../app/src/main/assets/shared
+          - $(SRCROOT)/Scripts/assemble-rime-data.sh
+          - $(SRCROOT)/RimeData
+          - $(SRCROOT)/../app/src/main/assets/shared/double_pinyin_flypy.schema.yaml
+          - $(SRCROOT)/../app/src/main/assets/shared/pinyin_simp.dict.yaml
+          - $(SRCROOT)/../app/src/main/assets/shared/tigress.schema.yaml
+          - $(SRCROOT)/../app/src/main/assets/shared/tigress.dict.yaml
+          - $(SRCROOT)/../app/src/main/assets/shared/tigress_ci.dict.yaml
+          - $(SRCROOT)/../app/src/main/assets/shared/tigress_simp_ci.dict.yaml
+          - $(SRCROOT)/../app/src/main/assets/shared/tigress.extended.dict.yaml
+          - $(SRCROOT)/../app/src/main/assets/shared/symbols.yaml
+          - $(SRCROOT)/../app/src/main/assets/shared/rime.lua
+          - $(SRCROOT)/../app/src/main/assets/shared/opencc
         outputFiles:
           - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/RimeShared
         script: |
           set -euo pipefail
-          SRC="${SRCROOT}/../app/src/main/assets/shared"
           DST="${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/RimeShared"
-          if [ ! -d "$SRC" ]; then
-            echo "error: 共享数据目录不存在：$SRC" >&2
-            exit 1
-          fi
-          mkdir -p "$DST"
-          rsync -a --delete "$SRC/" "$DST/"
-          echo "RimeShared: $(du -sh "$DST" | cut -f1) ($(find "$DST" -type f | wc -l | tr -d ' ') 个文件)"
+          bash "${SRCROOT}/Scripts/assemble-rime-data.sh" "$DST"
 
   MyTrimeKeyboard:
     type: app-extension

@@ -10,6 +10,9 @@ final class AppGroupTests: XCTestCase {
     func testConstants() {
         XCTAssertEqual(AppGroup.appGroupIdentifier, "group.com.my15sir.mytrime")
         XCTAssertEqual(AppGroup.rimeUserDirectoryName, "Rime")
+        // P6：iOS 精简数据集的 schema_list 首项是小鹤双拼。
+        XCTAssertEqual(AppGroup.defaultSchemaId, "double_pinyin_flypy")
+        XCTAssertEqual(AppGroup.selectedSchemaIdKey, "selectedSchemaId")
     }
 
     func testResolveIdentifierNilInfoFallsBackToDefault() {

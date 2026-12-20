@@ -59,9 +59,9 @@ final class DeploymentTests: XCTestCase {
     // MARK: - 数据指纹
 
     func testFingerprintIsStableAndOrderIndependent() throws {
-        try writeSharedFile("default.yaml", "schema_list: [PY_c]\n")
+        try writeSharedFile("default.yaml", "schema_list: [double_pinyin_flypy]\n")
         try writeSharedFile("opencc/emoji.json", "{\"emoji\":[]}")
-        try writeSharedFile("PY_c.schema.yaml", "schema: {schema_id: PY_c}\n")
+        try writeSharedFile("double_pinyin_flypy.schema.yaml", "schema: {schema_id: double_pinyin_flypy}\n")
 
         let first = try DeploymentStamp.fingerprint(sharedDataDir: sharedData)
         let second = try DeploymentStamp.fingerprint(sharedDataDir: sharedData)
@@ -76,10 +76,10 @@ final class DeploymentTests: XCTestCase {
     }
 
     func testFingerprintChangesWithOneByte() throws {
-        try writeSharedFile("default.yaml", "schema_list: [PY_c]\n")
+        try writeSharedFile("default.yaml", "schema_list: [double_pinyin_flypy]\n")
         let before = try DeploymentStamp.fingerprint(sharedDataDir: sharedData)
 
-        try writeSharedFile("default.yaml", "schema_list: [PY_C]\n")
+        try writeSharedFile("default.yaml", "schema_list: [double_pinyin_flypX]\n")
         let after = try DeploymentStamp.fingerprint(sharedDataDir: sharedData)
         XCTAssertNotEqual(before, after, "改 1 个字节必须改变指纹")
     }
@@ -110,19 +110,19 @@ final class DeploymentTests: XCTestCase {
     func testPrepareStagingCopiesUserFilesButNotBuild() throws {
         let rime = paths.appGroupRimeDir
         try fileManager.createDirectory(at: rime, withIntermediateDirectories: true)
-        try write("PY_c.custom.yaml", "patch: {}\n", in: rime)
+        try write("double_pinyin_flypy.custom.yaml", "patch: {}\n", in: rime)
         try write("installation.yaml", "installation_id: abc\n", in: rime)
         try write("user.txt", "词\tci\n", in: rime)
-        try write("PY_c.userdb/CURRENT", "MANIFEST-000001\n", in: rime)
+        try write("double_pinyin_flypy.userdb/CURRENT", "MANIFEST-000001\n", in: rime)
         try write("default.yaml", "schema_list: []\n", in: rime)
-        try write("build/PY_c.schema.yaml", "stale\n", in: rime)
+        try write("build/double_pinyin_flypy.schema.yaml", "stale\n", in: rime)
         try write(RimePaths.stampFileName, "{}", in: rime)
 
         let synchronizer = StagingSynchronizer()
         try synchronizer.prepareStaging(paths: paths)
 
         let staging = paths.stagingRimeDir
-        for expected in ["PY_c.custom.yaml", "installation.yaml", "user.txt", "PY_c.userdb/CURRENT"] {
+        for expected in ["double_pinyin_flypy.custom.yaml", "installation.yaml", "user.txt", "double_pinyin_flypy.userdb/CURRENT"] {
             XCTAssertTrue(fileManager.fileExists(atPath: staging.appendingPathComponent(expected).path),
                           "应复制 \(expected)")
         }
@@ -150,26 +150,26 @@ final class DeploymentTests: XCTestCase {
 
     func testCommitReplacesBuildAndWritesStamp() throws {
         // 旧 build + 用户配置
-        try write("build/PY_c.schema.yaml", "old\n", in: paths.appGroupRimeDir)
-        try write("PY_c.custom.yaml", "patch: {}\n", in: paths.appGroupRimeDir)
+        try write("build/double_pinyin_flypy.schema.yaml", "old\n", in: paths.appGroupRimeDir)
+        try write("double_pinyin_flypy.custom.yaml", "patch: {}\n", in: paths.appGroupRimeDir)
         // staging（部署产物 + 用户改过的配置）
-        try write("build/PY_c.schema.yaml", "new\n", in: paths.stagingRimeDir)
-        try write("build/PY_c.prism.bin", "prism", in: paths.stagingRimeDir)
-        try write("PY_c.custom.yaml", "patch: {edited: true}\n", in: paths.stagingRimeDir)
+        try write("build/double_pinyin_flypy.schema.yaml", "new\n", in: paths.stagingRimeDir)
+        try write("build/double_pinyin_flypy.prism.bin", "prism", in: paths.stagingRimeDir)
+        try write("double_pinyin_flypy.custom.yaml", "patch: {edited: true}\n", in: paths.stagingRimeDir)
 
         let stamp = makeStamp()
         let synchronizer = StagingSynchronizer()
         try synchronizer.commit(paths: paths, stamp: stamp)
 
         let build = paths.appGroupBuildDir
-        XCTAssertEqual(try String(contentsOf: build.appendingPathComponent("PY_c.schema.yaml"), encoding: .utf8),
+        XCTAssertEqual(try String(contentsOf: build.appendingPathComponent("double_pinyin_flypy.schema.yaml"), encoding: .utf8),
                        "new\n")
-        XCTAssertTrue(fileManager.fileExists(atPath: build.appendingPathComponent("PY_c.prism.bin").path))
+        XCTAssertTrue(fileManager.fileExists(atPath: build.appendingPathComponent("double_pinyin_flypy.prism.bin").path))
         XCTAssertFalse(fileManager.fileExists(atPath: paths.appGroupBuildNewDir.path))
         XCTAssertFalse(fileManager.fileExists(atPath: paths.appGroupBuildOldDir.path))
 
         // 用户配置被回写
-        XCTAssertEqual(try String(contentsOf: paths.appGroupRimeDir.appendingPathComponent("PY_c.custom.yaml"),
+        XCTAssertEqual(try String(contentsOf: paths.appGroupRimeDir.appendingPathComponent("double_pinyin_flypy.custom.yaml"),
                                   encoding: .utf8),
                        "patch: {edited: true}\n")
 
@@ -229,7 +229,7 @@ final class DeploymentTests: XCTestCase {
     /// 中断恢复：commit 在写版本戳之前抛错，旧 build 必须逐字节保持原样，
     /// 且下一次 commit 能正常完成。
     func testCommitFailureBeforeStampKeepsOldBuildIntact() throws {
-        try write("build/PY_c.schema.yaml", "old\n", in: paths.appGroupRimeDir)
+        try write("build/double_pinyin_flypy.schema.yaml", "old\n", in: paths.appGroupRimeDir)
         try write("build/old-only.bin", "keep", in: paths.appGroupRimeDir)
         try write("build/artifact.txt", "new", in: paths.stagingRimeDir)
 
@@ -242,7 +242,7 @@ final class DeploymentTests: XCTestCase {
         XCTAssertThrowsError(try failing.commit(paths: paths, stamp: makeStamp()))
 
         // 旧 build 完整未变
-        XCTAssertEqual(try String(contentsOf: paths.appGroupBuildDir.appendingPathComponent("PY_c.schema.yaml"),
+        XCTAssertEqual(try String(contentsOf: paths.appGroupBuildDir.appendingPathComponent("double_pinyin_flypy.schema.yaml"),
                                   encoding: .utf8),
                        "old\n")
         XCTAssertTrue(fileManager.fileExists(atPath: paths.appGroupBuildDir.appendingPathComponent("old-only.bin").path))

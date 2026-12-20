@@ -8,7 +8,7 @@ import UIKit
 
 /// 主界面的部署状态机：启动时按版本戳决定是否需要部署，部署期间常亮屏幕。
 ///
-/// 为什么部署放在主 App：部署是 librime 的内存峰值来源（38MB 数据 + 词典
+/// 为什么部署放在主 App：部署是 librime 的内存峰值来源（十几 MB 数据 + 词典
 /// 编译），键盘扩展的内存上限只有 48–77MB，放进去会被系统杀掉
 /// （`ios/docs/RESEARCH.md` §7.2）。
 @MainActor
@@ -29,6 +29,8 @@ final class DeploymentViewModel: ObservableObject {
     @Published private(set) var appGroupWarning: String?
 
     let environment: DeploymentEnvironment
+    /// 扩展注册诊断（P6）：启动时采集一次，内容不会在进程内变化。
+    let diagnostics: DiagnosticsReport
 
     private let engine: RimeEngine?
     private let deployer: RimeDeployer?
@@ -42,6 +44,7 @@ final class DeploymentViewModel: ObservableObject {
 
     init(environment: DeploymentEnvironment = .resolve()) {
         self.environment = environment
+        self.diagnostics = DiagnosticsCollector.collect(environment: environment)
 
         let engine = RimeEngine()
         self.engine = engine
@@ -106,7 +109,7 @@ final class DeploymentViewModel: ObservableObject {
 
     /// 界面出现时调用：需要部署就自动开始，否则直接进入“已就绪”。
     ///
-    /// 版本戳校验要算 38MB 共享数据的 SHA-256，不能在主线程做（Release 下
+    /// 版本戳校验要算整份 RimeShared 的 SHA-256，不能在主线程做（Release 下
     /// 也要几百毫秒，Debug 模拟器上是秒级），因此丢到 detached task 里。
     func start() async {
         guard case .idle = state else { return }

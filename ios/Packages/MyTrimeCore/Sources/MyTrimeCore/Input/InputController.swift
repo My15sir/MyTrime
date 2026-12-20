@@ -222,7 +222,7 @@ public final class InputController {
         return true
     }
 
-    /// 把一段文字直接上屏（剪贴板 / 符号）。
+    /// 把一段文字直接上屏（符号面板）。
     ///
     /// 中文组字中先把当前组字上屏（优先首选候选），与 Android 的符号面板
     /// 一致；随后再插入文字。

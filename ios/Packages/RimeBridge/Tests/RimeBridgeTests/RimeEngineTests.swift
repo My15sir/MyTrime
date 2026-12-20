@@ -57,14 +57,13 @@ final class RimeEngineTests: XCTestCase {
 
     // MARK: 拼音
 
-    func testPinyin() throws {
-        let (engine, session) = try makeSession(schemaId: "PY_c")
-        XCTAssertTrue(engine.inputString("nihao", session: session))
-
-        let snapshot = try candidates(engine, session: session)
-        let top5 = snapshot.candidates.prefix(5).map(\.text)
-        XCTAssertTrue(top5.contains("你好"),
-                      "前 5 个候选不含“你好”：\(top5)（preedit=\(snapshot.preedit)）")
+    /// P6：iOS 精简数据集不含全拼方案，默认方案是小鹤双拼。
+    func testDefaultSchemaIsDoublePinyinFlypy() throws {
+        let engine = try self.engine()
+        let schemas = engine.schemaList().map(\.schemaId)
+        XCTAssertEqual(schemas.prefix(2), ["double_pinyin_flypy", "tigress"],
+                       "schema_list 应只有小鹤双拼与虎码：\(schemas)")
+        XCTAssertFalse(schemas.contains("PY_c"), "iOS 数据集不应包含全拼方案：\(schemas)")
     }
 
     func testDoublePinyinFlypy() throws {
@@ -100,13 +99,28 @@ final class RimeEngineTests: XCTestCase {
                       "tigress 输入 u 的候选里没有“的”：\(texts.prefix(5))")
     }
 
+    // MARK: 反查
+
+    /// 虎码反查（P6）：` 前缀 + 小鹤双拼编码（nihc = ni hao）应走
+    /// reverse_lookup_translator，查 pinyin_simp 出候选，preedit 带 tips。
+    func testTigressReverseLookupWithDoublePinyin() throws {
+        let (engine, session) = try makeSession(schemaId: "tigress")
+        XCTAssertTrue(engine.inputString("`nihc", session: session))
+
+        let snapshot = try candidates(engine, session: session)
+        XCTAssertFalse(snapshot.candidates.isEmpty,
+                       "虎码反查 `nihc 无候选（preedit=\(snapshot.preedit)）")
+        XCTAssertTrue(snapshot.preedit.contains("〔双拼〕"),
+                      "反查 preedit 应带“〔双拼〕”提示，实际：\(snapshot.preedit)")
+    }
+
     // MARK: lua 过滤器
 
     func testLuaDateFilter() throws {
-        let (engine, session) = try makeSession(schemaId: "PY_c")
+        let (engine, session) = try makeSession(schemaId: "double_pinyin_flypy")
 
         // 日期：rime.lua 的 current_date_time_filter 在候选“日期”之后插入
-        // os.date("%Y-%m-%d")
+        // os.date("%Y-%m-%d")。小鹤双拼 riqi = ri + qi（i 不转换）。
         XCTAssertTrue(engine.inputString("riqi", session: session))
         let dateSnapshot = try candidates(engine, session: session)
         let dateTexts = dateSnapshot.candidates.map(\.text)
@@ -118,7 +132,8 @@ final class RimeEngineTests: XCTestCase {
         XCTAssertEqual(try candidates(engine, session: session).preedit, "")
 
         // 时间：候选“时间”之后插入 os.date("%H:%M:%S")
-        XCTAssertTrue(engine.inputString("shijian", session: session))
+        // 小鹤双拼 shijian = shi(ui) + jian(jm) = uijm。
+        XCTAssertTrue(engine.inputString("uijm", session: session))
         let timeSnapshot = try candidates(engine, session: session)
         let timeTexts = timeSnapshot.candidates.map(\.text)
         XCTAssertTrue(timeTexts.contains { $0.range(of: #"^\d{2}:\d{2}:\d{2}$"#,
@@ -129,15 +144,15 @@ final class RimeEngineTests: XCTestCase {
     // MARK: 候选上限
 
     func testCandidateCap() throws {
-        let (engine, session) = try makeSession(schemaId: "PY_c")
+        let (engine, session) = try makeSession(schemaId: "double_pinyin_flypy")
         XCTAssertTrue(engine.inputString("ni", session: session))
 
         let capped = try candidates(engine, session: session, maxCandidates: 100)
         XCTAssertGreaterThan(capped.candidates.count, 0)
         XCTAssertLessThanOrEqual(capped.candidates.count, 100,
                                  "候选数超过 maxCandidates：\(capped.candidates.count)")
-        // default.yaml 的 menu/page_size 是 30，PY_c 对 "ni" 有 6416 条前缀
-        // 候选；能超过一页说明走的是 candidate_list_* 迭代器，而不是 menu 兜底。
+        // default.yaml 的 menu/page_size 是 30，pinyin_simp 对 "ni" 有大量
+        // 前缀候选；能超过一页说明走的是 candidate_list_* 迭代器，而不是 menu 兜底。
         XCTAssertGreaterThan(capped.candidates.count, 30,
                              "候选只拿到一页，candidate_list_* 迭代器可能未生效")
 
@@ -148,16 +163,16 @@ final class RimeEngineTests: XCTestCase {
 
     func testSchemaSwitchesExposeAsciiAndFullShape() throws {
         let engine = try self.engine()
-        let switches = engine.schemaSwitches(schemaId: "PY_c")
+        let switches = engine.schemaSwitches(schemaId: "double_pinyin_flypy")
         let byName = Dictionary(uniqueKeysWithValues: switches.map { ($0.name, $0) })
-        let ascii = try XCTUnwrap(byName["ascii_mode"], "PY_c 缺少 ascii_mode 开关：\(switches)")
-        let fullShape = try XCTUnwrap(byName["full_shape"], "PY_c 缺少 full_shape 开关：\(switches)")
+        let ascii = try XCTUnwrap(byName["ascii_mode"], "小鹤双拼缺少 ascii_mode 开关：\(switches)")
+        let fullShape = try XCTUnwrap(byName["full_shape"], "小鹤双拼缺少 full_shape 开关：\(switches)")
         XCTAssertEqual(ascii.states.count, 2)
         XCTAssertEqual(fullShape.states.count, 2)
     }
 
     func testAsciiModeCommitsLetterDirectly() throws {
-        let (engine, session) = try makeSession(schemaId: "PY_c")
+        let (engine, session) = try makeSession(schemaId: "double_pinyin_flypy")
         XCTAssertFalse(engine.option("ascii_mode", session: session))
         engine.setOption("ascii_mode", value: true, session: session)
         XCTAssertTrue(engine.option("ascii_mode", session: session))
@@ -173,14 +188,14 @@ final class RimeEngineTests: XCTestCase {
     }
 
     func testHalfWidthCommaCommitsChineseComma() throws {
-        let (engine, session) = try makeSession(schemaId: "PY_c")
+        let (engine, session) = try makeSession(schemaId: "double_pinyin_flypy")
         XCTAssertTrue(engine.inputString(",", session: session))
         XCTAssertEqual(engine.commitText(session: session), "，",
-                       "PY_c 默认半角逗号应由 punctuator 上屏中文逗号")
+                       "默认半角逗号应由 punctuator 上屏中文逗号")
     }
 
     func testSlashCommandProducesCandidates() throws {
-        let (engine, session) = try makeSession(schemaId: "PY_c")
+        let (engine, session) = try makeSession(schemaId: "double_pinyin_flypy")
         XCTAssertTrue(engine.inputString("/fh", session: session))
         let snapshot = try candidates(engine, session: session, maxCandidates: 20)
         let texts = snapshot.candidates.prefix(20).map(\.text)

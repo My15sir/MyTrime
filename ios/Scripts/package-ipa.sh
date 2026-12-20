@@ -115,7 +115,15 @@ APPEX_REL="${APP_REL}/PlugIns/MyTrimeKeyboard.appex"
 require_in_ipa "${APP_REL}/MyTrime"
 require_in_ipa "${APPEX_REL}/MyTrimeKeyboard"
 require_in_ipa "${APP_REL}/RimeShared/default.yaml"
-require_in_ipa "${APP_REL}/RimeShared/PY_c.dict.yaml"
+require_in_ipa "${APP_REL}/RimeShared/double_pinyin_flypy.schema.yaml"
+require_in_ipa "${APP_REL}/RimeShared/pinyin_simp.dict.yaml"
+require_in_ipa "${APP_REL}/RimeShared/tigress.schema.yaml"
+# P6：iOS 精简数据集不包含 PY_c（也不允许任何名字带 PY_c 的文件混进 IPA）。
+if grep -i 'PY_c' <<<"${IPA_LIST}" >/dev/null; then
+  printf 'ERROR: IPA 内出现 PY_c 相关文件：\n' >&2
+  grep -i 'PY_c' <<<"${IPA_LIST}" >&2
+  exit 1
+fi
 for rel in "${APP_REL}" "${APPEX_REL}"; do
   require_in_ipa "${rel}/color_schemes.json"
   require_in_ipa "${rel}/symbol_panels.json"

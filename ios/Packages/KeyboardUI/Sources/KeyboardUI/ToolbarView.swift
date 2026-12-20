@@ -17,7 +17,8 @@ public final class ToolbarView: UIView {
         didSet { applyTheme() }
     }
 
-    private var model = ToolbarModel(isAsciiMode: false)
+    private var model = ToolbarModel(isAsciiMode: false,
+                                     schemaShortName: SchemaCycle.fallbackShortName)
     private var buttons: [UIButton] = []
     private let stack = UIStackView()
 
@@ -72,9 +73,13 @@ public final class ToolbarView: UIView {
             let button = buttons[index]
             button.accessibilityIdentifier = item.identifier
             button.accessibilityLabel = item.title
-            button.accessibilityValue = item.action == .toggleMode
-                ? (model.isAsciiMode ? "En" : "中")
-                : nil
+            button.accessibilityValue = {
+                switch item.action {
+                case .toggleMode: return model.isAsciiMode ? "En" : "中"
+                case .switchSchema: return item.title
+                case .symbols, .dismiss: return nil
+                }
+            }()
         }
         applyTheme()
     }

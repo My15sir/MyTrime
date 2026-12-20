@@ -44,7 +44,7 @@ final class RimeInputEngineTests: XCTestCase {
 
     /// 不用 `setUp()`：`TestEnvironment.context()` 会抛 `XCTSkip`（没有
     /// `RIME_SHARED_DIR` 时整组跳过），必须留在用例里才能正确跳过。
-    private func makeSystem(schemaId: String = "PY_c") throws -> System {
+    private func makeSystem(schemaId: String = "double_pinyin_flypy") throws -> System {
         let context = try TestEnvironment.shared.context()
         guard let engine = RimeInputEngine(engine: context.engine, schemaId: schemaId) else {
             throw TestEnvironmentError.engineUnavailable
@@ -62,16 +62,17 @@ final class RimeInputEngineTests: XCTestCase {
 
     // MARK: - 输入链路
 
-    func testNihaoThenSpaceCommitsNihao() throws {
+    func testNihcThenSpaceCommitsNihao() throws {
         let system = try makeSystem()
-        type("nihao", into: system.controller)
+        // 小鹤双拼：ni + hc（hc = hao）
+        type("nihc", into: system.controller)
 
         let snapshot = system.controller.state.snapshot
-        XCTAssertTrue(snapshot.isComposing, "nihao 应该进入组字状态")
-        // 不写死 `preedit` 的具体形式（PY_c 可能按音节插空格/撇号）：
-        // 去掉分隔符后应该正好是原码。
+        XCTAssertTrue(snapshot.isComposing, "nihc 应该进入组字状态")
+        // 双拼方案的 preedit_format 会把双拼码转成全拼（ni hao），
+        // 去掉分隔符后应等于全拼。
         let raw = snapshot.preedit.filter { !" '".contains($0) }
-        XCTAssertEqual(raw, "nihao", "组字串去掉分隔符后应等于原码，实际：\(snapshot.preedit)")
+        XCTAssertEqual(raw, "nihao", "组字串去掉分隔符后应等于全拼，实际：\(snapshot.preedit)")
         XCTAssertFalse(snapshot.candidates.isEmpty, "应该有候选")
         XCTAssertEqual(system.output.text, "", "组字过程中不应上屏")
 
@@ -84,7 +85,7 @@ final class RimeInputEngineTests: XCTestCase {
 
     func testTappingFirstCandidateCommitsNihao() throws {
         let system = try makeSystem()
-        type("nihao", into: system.controller)
+        type("nihc", into: system.controller)
         XCTAssertFalse(system.controller.state.snapshot.candidates.isEmpty)
 
         system.controller.selectCandidate(at: 0)
@@ -99,24 +100,24 @@ final class RimeInputEngineTests: XCTestCase {
     /// 不换行。
     func testReturnCommitsRawInputForPinyin() throws {
         let system = try makeSystem()
-        type("nihao", into: system.controller)
+        type("nihc", into: system.controller)
         XCTAssertTrue(system.controller.state.snapshot.isComposing)
 
         system.controller.handle(.return)
 
-        XCTAssertEqual(system.output.text, "nihao", "实际上屏：\(system.output.text)")
+        XCTAssertEqual(system.output.text, "nihc", "实际上屏：\(system.output.text)")
         XCTAssertFalse(system.controller.state.snapshot.isComposing)
     }
 
     /// 双拼的 preedit 显示的是转换后的全拼，回车必须上屏用户实际按下的键。
     func testReturnCommitsTypedKeysForDoublePinyin() throws {
         let system = try makeSystem(schemaId: "double_pinyin_flypy")
-        type("nihk", into: system.controller)
+        type("uijm", into: system.controller)
         XCTAssertTrue(system.controller.state.snapshot.isComposing)
 
         system.controller.handle(.return)
 
-        XCTAssertEqual(system.output.text, "nihk", "实际上屏：\(system.output.text)")
+        XCTAssertEqual(system.output.text, "uijm", "实际上屏：\(system.output.text)")
         XCTAssertFalse(system.controller.state.snapshot.isComposing)
     }
 
@@ -137,10 +138,10 @@ final class RimeInputEngineTests: XCTestCase {
 
     func testBackspaceClearsCompositionWithoutTouchingHostText() throws {
         let system = try makeSystem()
-        type("nihao", into: system.controller)
+        type("nihc", into: system.controller)
         XCTAssertTrue(system.controller.state.snapshot.isComposing)
 
-        for _ in 0..<5 {
+        for _ in 0..<4 {
             system.controller.handle(.backspace)
         }
 
@@ -152,14 +153,14 @@ final class RimeInputEngineTests: XCTestCase {
 
     func testSnapshotLimitIsRespected() throws {
         let system = try makeSystem()
-        type("nihao", into: system.controller)
+        type("nihc", into: system.controller)
         XCTAssertLessThanOrEqual(system.engine.snapshot(limit: 3).candidates.count, 3)
         XCTAssertGreaterThan(system.engine.snapshot(limit: 100).candidates.count, 3)
     }
 
-    func testSelectedSchemaIsPyC() throws {
+    func testSelectedSchemaIsDoublePinyinFlypy() throws {
         let system = try makeSystem()
-        XCTAssertEqual(system.engine.currentSchemaId(), "PY_c")
+        XCTAssertEqual(system.engine.currentSchemaId(), "double_pinyin_flypy")
     }
 
     // MARK: - 扩展引导（只验证拒绝路径：本进程的 setup 已绑定 staging 目录）
@@ -196,7 +197,7 @@ final class RimeInputEngineTests: XCTestCase {
             paths: paths,
             sharedDataDir: paths.appGroupContainer.appendingPathComponent("RimeShared", isDirectory: true),
             appBuild: "1",
-            selectedSchemaId: "PY_c"
+            selectedSchemaId: "double_pinyin_flypy"
         )
         let reason = failure(of: bootstrap)
         guard case .missingSharedData? = reason else {
@@ -209,7 +210,7 @@ final class RimeInputEngineTests: XCTestCase {
         let bootstrap = KeyboardRimeBootstrap(paths: paths,
                                               sharedDataDir: try makeSystem().context.sharedDataDir,
                                               appBuild: "1",
-                                              selectedSchemaId: "PY_c")
+                                              selectedSchemaId: "double_pinyin_flypy")
         XCTAssertEqual(failure(of: bootstrap), .notDeployed)
     }
 
@@ -225,7 +226,7 @@ final class RimeInputEngineTests: XCTestCase {
         let bootstrap = KeyboardRimeBootstrap(paths: paths,
                                               sharedDataDir: system.context.sharedDataDir,
                                               appBuild: "2",
-                                              selectedSchemaId: "PY_c")
+                                              selectedSchemaId: "double_pinyin_flypy")
         XCTAssertEqual(failure(of: bootstrap),
                        .staleDeployment(deployedAppBuild: "1", currentAppBuild: "2"))
     }
@@ -242,7 +243,7 @@ final class RimeInputEngineTests: XCTestCase {
         let bootstrap = KeyboardRimeBootstrap(paths: paths,
                                               sharedDataDir: system.context.sharedDataDir,
                                               appBuild: "1",
-                                              selectedSchemaId: "PY_c")
+                                              selectedSchemaId: "double_pinyin_flypy")
         XCTAssertEqual(failure(of: bootstrap),
                        .librimeVersionMismatch(deployedVersion: "0.0.1",
                                                currentVersion: system.context.engine.librimeVersion))
@@ -263,7 +264,7 @@ final class RimeInputEngineTests: XCTestCase {
         let bootstrap = KeyboardRimeBootstrap(paths: paths,
                                               sharedDataDir: system.context.sharedDataDir,
                                               appBuild: "1",
-                                              selectedSchemaId: "PY_c")
+                                              selectedSchemaId: "double_pinyin_flypy")
         let reason = failure(of: bootstrap)
         guard case let .userDataDirMismatch(actual)? = reason else {
             return XCTFail("应当报 userDataDirMismatch，实际：\(String(describing: reason))")

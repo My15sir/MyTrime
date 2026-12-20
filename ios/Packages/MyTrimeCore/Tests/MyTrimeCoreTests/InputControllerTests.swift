@@ -26,7 +26,7 @@ final class MockTextOutput: TextOutput {
     var hasText: Bool { !text.isEmpty }
 }
 
-/// 假的 rime 会话：模拟 PY_c 对 `nihao` 的行为，用于覆盖状态机全部分支。
+/// 假的 rime 会话：模拟小鹤双拼对 `nihao` 的行为，用于覆盖状态机全部分支。
 final class MockInputEngine: InputEngine {
 
     var isAvailable = true
@@ -41,12 +41,12 @@ final class MockInputEngine: InputEngine {
     private(set) var clearCompositionCount = 0
     private(set) var inputStrings: [String] = []
     var availableSchemas: [SchemaInfo] = [
-        SchemaInfo(schemaId: "PY_c", name: "全拼"),
         SchemaInfo(schemaId: "double_pinyin_flypy", name: "小鹤双拼"),
+        SchemaInfo(schemaId: "tigress", name: "虎码官方词库"),
         SchemaInfo(schemaId: "luna_pinyin", name: "朙月拼音"),
     ]
     var availableSwitchNames: [String] = ["ascii_mode", "full_shape"]
-    private var currentSchema = "PY_c"
+    private var currentSchema = "double_pinyin_flypy"
     /// 下一次 `commitText()` 要吐出的内容（`get_commit` 是“取出即清空”）。
     private var pendingCommit: String?
     /// 覆盖 `snapshot` 里的 preedit（模拟 rime 的 preedit_format 加空格）。

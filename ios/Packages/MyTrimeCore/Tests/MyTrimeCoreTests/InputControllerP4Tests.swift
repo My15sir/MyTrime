@@ -147,14 +147,14 @@ final class InputControllerP4Tests: XCTestCase {
         var selected: [String] = []
         controller.onSchemaSelected = { selected.append($0) }
         XCTAssertEqual(controller.schemas().count, 3)
-        XCTAssertEqual(controller.currentSchemaId(), "PY_c")
-
-        XCTAssertTrue(controller.selectSchema("double_pinyin_flypy"))
-        XCTAssertEqual(selected, ["double_pinyin_flypy"])
-        XCTAssertEqual(engine.selectedSchemas, ["double_pinyin_flypy"])
         XCTAssertEqual(controller.currentSchemaId(), "double_pinyin_flypy")
+
+        XCTAssertTrue(controller.selectSchema("tigress"))
+        XCTAssertEqual(selected, ["tigress"])
+        XCTAssertEqual(engine.selectedSchemas, ["tigress"])
+        XCTAssertEqual(controller.currentSchemaId(), "tigress")
         XCTAssertFalse(controller.selectSchema("no_such_schema"))
-        XCTAssertEqual(selected, ["double_pinyin_flypy"])
+        XCTAssertEqual(selected, ["tigress"])
     }
 
     func testSchemaSelectionFailureDoesNotNotify() {

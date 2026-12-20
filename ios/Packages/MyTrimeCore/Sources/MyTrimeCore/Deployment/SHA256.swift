@@ -17,7 +17,7 @@ import Foundation
 /// let digest = hasher.finalize() // 32 字节
 /// ```
 ///
-/// 分块读取大文件（本仓库 `PY_c.dict.yaml` 有 22MB）时不会一次性读入内存：
+/// 分块读取大文件（本仓库 `tigress.extended.dict.yaml` 有 22MB）时不会一次性读入内存：
 /// 内部只在跨块边界上缓存不足 64 字节的尾巴。
 public struct SHA256 {
 

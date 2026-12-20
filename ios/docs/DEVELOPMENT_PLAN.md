@@ -130,6 +130,21 @@ ios/
 5. **界面打磨**：符号/剪贴板/选项/计算器面板的顶栏/底栏按钮统一改用功能键配色 `offKeyBackground` / `offKeyText`（浅色下不再白底白字，和主键盘功能键一致）。选项面板开关显示名通过 `OptionSwitchName.displayName(for:)` 映射（`ascii_mode→中/英`、`emoji→Emoji`、`full_shape→全/半角`、`ascii_punct→中/英标点`、`simplification→简/繁`、`traditionalization→繁/简`，未知原样返回），`accessibilityIdentifier` 仍保留内部名。新增 UI 用例 `testLightModePanelButtonsHaveContrast` 以 `symbols.back` 中心与其下方底栏背景像素亮度差 > 0.05 做断言并附截图。
 6. **文档与许可**：`ios/README.md` 覆盖与 Android 版的关系、功能、系统要求、侧载安装/7 天重签、首次使用与完全访问影响、方案/选项、剪贴板隐私、已知限制、源码构建、目录结构与 V1–V4 验证。`ios/THIRD_PARTY_NOTICES.md` 逐项记录链接进 `CRime.xcframework` 的组件（含实际编译的 darts-clone）与共享数据的许可证/版权/来源文件；无版权头的数据文件明确标注“待确认”，未臆造。
 
+### P6 实现备注（个人自用精简 + 扩展注册诊断）
+
+背景：真机（iOS 18+，Sideloadly 侧载）反馈“App 能装，但设置 › MyTrime 里没有键盘项、键盘列表找不到 MyTrime”。用户只用小鹤双拼、英文与虎码，因此本轮同时做“精简”和“诊断”。
+
+1. **iOS 专用精简数据集**：新增 `ios/RimeData/`（`default.yaml`、`tigress.schema.yaml` 两份覆盖文件）与 `ios/Scripts/assemble-rime-data.sh <dst>`：按白名单从 `app/src/main/assets/shared/` 复制 `double_pinyin_flypy.schema.yaml`、`pinyin_simp.dict.yaml`、`tigress.schema.yaml`、`tigress.dict.yaml`、`tigress_ci.dict.yaml`、`tigress_simp_ci.dict.yaml`、`tigress.extended.dict.yaml`、`symbols.yaml`、`rime.lua`、`opencc/`，再用 `ios/RimeData/` 同名文件覆盖；脚本末尾打印清单并在出现 `PY_c` 时失败。`project.yml` 的“复制 Rime 共享数据”构建脚本与 CI 的 RimeBridge 集成测试都调用该脚本（单一白名单来源）。不再打包 `PY_c.*` 与 `mytrime.trime.yaml`（配色 JSON 仍在构建期由共享文件生成，但运行期不再需要它）。数据源仍在 `app/src/main/assets/shared/`，不改 Android 侧文件。
+   - `RimeData/default.yaml`：以 shared 版为基础，`schema_list` 只保留 `double_pinyin_flypy`、`tigress`（顺序即此）。
+   - `RimeData/tigress.schema.yaml`：只改反查 —— `dependencies: [double_pinyin_flypy]`、`reverse_lookup.dictionary: pinyin_simp`、`reverse_lookup.prism: double_pinyin_flypy`、`tips: "〔双拼〕"`，删除 `preedit_format`；`` ` `` 前缀、recognizer pattern 等不变。文件头注释写明与 Android 版的差异及原因。
+   - `AppGroup.defaultSchemaId` 改为 `double_pinyin_flypy`；`DeploymentStamp` 指纹本来就按 RimeShared 实际文件计算，新数据集下首次部署/重部署判定不变（RimeDeployerTests 已改为断言两份方案的编译产物与 `schema_list` 顺序）。
+   - `package-ipa.sh` 读回改为要求 `RimeShared/double_pinyin_flypy.schema.yaml`、`pinyin_simp.dict.yaml`、`tigress.schema.yaml`，并断言 IPA 内文件清单不含 `PY_c`。
+2. **键盘精简**：`ToolbarAction` 去掉 `calculator`/`clipboard`/`settings`，新增 `switchSchema`；工具栏顺序为 `中/En`、方案键（短名：小鹤双拼→“鹤”、虎码→“虎”）、`符`、`收起`。方案循环逻辑是 `MyTrimeCore/Schema/SchemaCycle.swift` 的纯函数 `next(after:in:)` 与 `shortName(for:displayName:)`（Linux 单测覆盖），键盘面板把选择结果经 `InputController.selectSchema` 应用并写回 App Group `selectedSchemaId`。**删除**：`CalculatorView` / `ExpressionEvaluator` / `CalculatorState`、`ClipboardView` / `ClipboardHistory`、`OptionsPanelView` / `OptionSwitchName` / `HostAppLauncher` 及对应单测、UI 用例和 `-MyTrimeUITestClipboardSeed` 注入；`InputController` 的剪贴板插入逻辑一并移除（符号/字面插入保留）。`KeyboardUI` 包内删除相应源文件，`project.yml` 与 `Package.swift` 无需额外改动（按目录自动收录）。
+3. **主 App 精简 + 诊断**：主页保留部署状态（含重新部署）、启用步骤（明确写“设置 › 通用 › 键盘 › 键盘 › 添加新键盘 › MyTrime”并**必须打开“允许完全访问”，否则键盘读不到词库**）、方案选择（两项）、键盘预览、关于，并删除对已移除功能的说明。新增“诊断”区（`diagnostics.*` 标识符）：`DiagnosticsCollector`（主 App 侧）枚举 `Bundle.main.builtInPlugInsURL` 下的 `.appex` 读出 `CFBundleIdentifier` / `NSExtensionPointIdentifier`，探测 App Group 容器可写性（写入并删除临时文件），读 Info.plist 的 `ALTAppGroups`；`DiagnosticsReport`（`MyTrimeCore/Diagnostics`，Linux 可测）负责前缀判断（`<app>.` 前缀）、缺失/不匹配文案与文本格式化；“复制诊断信息”按钮用 `UIPasteboard.general` 写入。UI 测试新增 `testDiagnosticsShowsKeyboardExtension` 断言诊断区出现 `com.my15sir.mytrime.keyboard`。
+4. **测试与文档**：UI 测试 `testTypeNihcProducesNihao`（默认小鹤双拼 `nihc`→“你好”）、新增 `testSchemaKeyCyclesToTigress`（点方案键显示“虎”，输入虎码一码字 `u` 出“的”，再点循环回“鹤”），删除计算器/剪贴板/选项面板用例；RimeBridge 测试把 `PY_c` 用例改为 `double_pinyin_flypy`（`nihc`→你好、`riqi`/`uijm` 走 lua 过滤器、`ni` 候选上限），新增虎码反查用例 `` `nihc `` 断言有候选且 preedit 含“〔双拼〕”，`testTigress` 保留；`testDefaultSchemaIsDoublePinyinFlypy` 断言 `schema_list` 顺序且不含 `PY_c`。README 增加“找不到键盘”排查（诊断区、Sideloadly 不要勾选移除扩展类选项、重新签名）并强调“允许完全访问”。
+5. **未能本地验证**：Linux 无法跑 librime 集成测试与 iOS UI 测试，`testTigressReverseLookupWithDoublePinyin` 对 preedit tips 的断言、`testSchemaSwitchesExposeAsciiAndFullShape` 与 `testCandidateCap` 在新数据集下的具体候选数需 CI 复核；真机侧载诊断区行为需用户读回。
+
+
 ## 6. 风险
 1. **librime iOS 交叉编译**（最高风险）：具体风险点见 3.2 的 iOS 专项选项；备选为 `ghostflyby/librime-xcframework`。插件 commit 与 librime 1.18.0 的兼容性需在 P1 CI 中验证。
 2. **扩展内存**：PY_c 词库最大，需在真机测量；超限时 PY_c 改为可选下载方案。
