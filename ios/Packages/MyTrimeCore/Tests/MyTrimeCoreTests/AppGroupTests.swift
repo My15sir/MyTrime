@@ -95,4 +95,89 @@ final class AppGroupTests: XCTestCase {
             ["group.default"]
         )
     }
+
+    // MARK: - P7：签名里的真实 App Group 优先
+
+    func testResolveIdentifierPrefersEntitlementGroups() {
+        let info: [String: Any] = [
+            AppGroup.altAppGroupsInfoKey: ["group.alt.one"],
+            AppGroup.identifierInfoKey: "group.info.custom",
+        ]
+        XCTAssertEqual(
+            AppGroup.resolveIdentifier(
+                infoDictionary: info,
+                defaultIdentifier: "group.default",
+                entitlementGroups: ["group.TEAM.other", "group.com.my15sir.mytrime.BXXASHN5CG"],
+                appBundleIdentifier: "com.my15sir.mytrime.BXXASHN5CG"
+            ),
+            [
+                "group.com.my15sir.mytrime.BXXASHN5CG",
+                "group.TEAM.other",
+                "group.alt.one",
+                "group.info.custom",
+                "group.default",
+            ]
+        )
+    }
+
+    func testResolveIdentifierSideloadlyScenarioWithoutAltAppGroups() {
+        // Sideloadly：Bundle ID 带 Team 后缀、不写 ALTAppGroups，真实分组只在签名里。
+        let info: [String: Any] = [
+            AppGroup.identifierInfoKey: "group.com.my15sir.mytrime",
+        ]
+        XCTAssertEqual(
+            AppGroup.resolveIdentifier(
+                infoDictionary: info,
+                defaultIdentifier: "group.com.my15sir.mytrime",
+                entitlementGroups: ["group.com.my15sir.mytrime.BXXASHN5CG"],
+                appBundleIdentifier: "com.my15sir.mytrime.BXXASHN5CG"
+            ),
+            [
+                "group.com.my15sir.mytrime.BXXASHN5CG",
+                "group.com.my15sir.mytrime",
+            ]
+        )
+    }
+
+    func testResolveIdentifierDerivesFromBundleIdentifierWhenNoEntitlements() {
+        XCTAssertEqual(
+            AppGroup.resolveIdentifier(
+                infoDictionary: nil,
+                defaultIdentifier: "group.default",
+                entitlementGroups: [],
+                appBundleIdentifier: "com.my15sir.mytrime.BXXASHN5CG"
+            ),
+            ["group.com.my15sir.mytrime.BXXASHN5CG", "group.default"]
+        )
+    }
+
+    func testResolveIdentifierExtensionBundleIDDerivesSameGroupAsApp() {
+        let fromApp = AppGroup.resolveIdentifier(
+            infoDictionary: nil,
+            defaultIdentifier: "group.default",
+            appBundleIdentifier: "com.my15sir.mytrime.BXXASHN5CG"
+        )
+        let fromExtension = AppGroup.resolveIdentifier(
+            infoDictionary: nil,
+            defaultIdentifier: "group.default",
+            appBundleIdentifier: "com.my15sir.mytrime.BXXASHN5CG.keyboard"
+        )
+        XCTAssertEqual(fromApp, fromExtension)
+    }
+
+    func testResolveIdentifierDeduplicatesEntitlementAndDerived() {
+        XCTAssertEqual(
+            AppGroup.resolveIdentifier(
+                infoDictionary: nil,
+                defaultIdentifier: "group.default",
+                entitlementGroups: [
+                    "",
+                    "group.com.my15sir.mytrime.BXXASHN5CG",
+                    "group.com.my15sir.mytrime.BXXASHN5CG",
+                ],
+                appBundleIdentifier: "com.my15sir.mytrime.BXXASHN5CG"
+            ),
+            ["group.com.my15sir.mytrime.BXXASHN5CG", "group.default"]
+        )
+    }
 }

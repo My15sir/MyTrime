@@ -31,7 +31,9 @@ enum DiagnosticsCollector {
             keyboardExtensions: keyboardExtensionDescriptors(bundle: bundle),
             appGroupIdentifier: environment.appGroupIdentifier,
             appGroupWritable: writable,
-            altAppGroups: altAppGroups
+            altAppGroups: altAppGroups,
+            entitlementGroups: environment.entitlementGroups,
+            triedCandidates: environment.triedCandidates
         )
     }
 

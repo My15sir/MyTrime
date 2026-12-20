@@ -40,17 +40,26 @@ public struct DiagnosticsReport: Equatable, Sendable {
     public var appGroupWritable: Bool?
     /// 侧载工具写入 Info.plist 的 `ALTAppGroups`（没有则为空）。
     public var altAppGroups: [String]
+    /// 从进程自身签名（可执行文件 entitlements / `embedded.mobileprovision`）读到的
+    /// App Group（没有则为空）。
+    public var entitlementGroups: [String]
+    /// App Group 解析器按序尝试过的全部候选标识符。
+    public var triedCandidates: [String]
 
     public init(appBundleIdentifier: String,
                 keyboardExtensions: [KeyboardExtensionDescriptor],
                 appGroupIdentifier: String? = nil,
                 appGroupWritable: Bool? = nil,
-                altAppGroups: [String] = []) {
+                altAppGroups: [String] = [],
+                entitlementGroups: [String] = [],
+                triedCandidates: [String] = []) {
         self.appBundleIdentifier = appBundleIdentifier
         self.keyboardExtensions = keyboardExtensions
         self.appGroupIdentifier = appGroupIdentifier
         self.appGroupWritable = appGroupWritable
         self.altAppGroups = altAppGroups
+        self.entitlementGroups = entitlementGroups
+        self.triedCandidates = triedCandidates
     }
 
     /// 扩展 Bundle ID 是否挂在主 App 之下（`<app>.<suffix>`）。
@@ -117,6 +126,18 @@ public struct DiagnosticsReport: Equatable, Sendable {
             lines.append("ALTAppGroups：无")
         } else {
             lines.append("ALTAppGroups：\(altAppGroups.joined(separator: ", "))")
+        }
+
+        if entitlementGroups.isEmpty {
+            lines.append("签名中的 App Group：无")
+        } else {
+            lines.append("签名中的 App Group：\(entitlementGroups.joined(separator: ", "))")
+        }
+
+        if triedCandidates.isEmpty {
+            lines.append("尝试过的候选：无")
+        } else {
+            lines.append("尝试过的候选：\(triedCandidates.joined(separator: ", "))")
         }
 
         return lines.joined(separator: "\n")

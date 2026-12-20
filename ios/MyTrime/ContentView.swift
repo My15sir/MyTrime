@@ -229,6 +229,16 @@ struct ContentView: View {
                 .foregroundStyle(.secondary)
                 .accessibilityIdentifier("diagnostics.altAppGroups")
 
+            Text(entitlementGroupsSummary(report))
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .accessibilityIdentifier("diagnostics.entitlementGroups")
+
+            Text(triedCandidatesSummary(report))
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .accessibilityIdentifier("diagnostics.candidates")
+
             Button {
                 UIPasteboard.general.string = report.formattedText()
             } label: {
@@ -281,6 +291,20 @@ struct ContentView: View {
             return "ALTAppGroups：无"
         }
         return "ALTAppGroups：" + report.altAppGroups.joined(separator: ", ")
+    }
+
+    private func entitlementGroupsSummary(_ report: DiagnosticsReport) -> String {
+        if report.entitlementGroups.isEmpty {
+            return "签名中的 App Group：无"
+        }
+        return "签名中的 App Group：" + report.entitlementGroups.joined(separator: ", ")
+    }
+
+    private func triedCandidatesSummary(_ report: DiagnosticsReport) -> String {
+        if report.triedCandidates.isEmpty {
+            return "尝试过的候选：无"
+        }
+        return "尝试过的候选：" + report.triedCandidates.joined(separator: ", ")
     }
 
     private func step(_ index: Int, _ text: String) -> some View {

@@ -21,6 +21,10 @@ struct DeploymentEnvironment {
     let isAppGroupAvailable: Bool
     /// 实际探测可用的 App Group 标识符（侧载重签名后可能带 Team ID）；不可用时为 nil。
     let appGroupIdentifier: String?
+    /// 从进程自身签名（entitlements / embedded.mobileprovision）读到的 App Group（P7）。
+    let entitlementGroups: [String]
+    /// App Group 解析器按序尝试过的全部候选标识符（诊断展示用）。
+    let triedCandidates: [String]
     let appVersion: String
     let appBuild: String
 
@@ -60,6 +64,8 @@ struct DeploymentEnvironment {
             sharedDataDir: bundle.url(forResource: "RimeShared", withExtension: nil),
             isAppGroupAvailable: isAppGroupAvailable,
             appGroupIdentifier: resolvedGroup.identifier,
+            entitlementGroups: resolvedGroup.entitlementGroups,
+            triedCandidates: resolvedGroup.triedCandidates,
             appVersion: appVersion,
             appBuild: appBuild
         )
@@ -75,6 +81,8 @@ struct DeploymentEnvironment {
             sharedDataDir: nil,
             isAppGroupAvailable: false,
             appGroupIdentifier: nil,
+            entitlementGroups: [],
+            triedCandidates: [],
             appVersion: "0.1.0",
             appBuild: "1"
         )

@@ -31,7 +31,7 @@ P0–P6 已实现并使用原生代码交付（P6 为个人自用精简 + 扩展
   - P6 已移除计算器、剪贴板历史与选项面板（个人自用精简，减少扩展内存与权限面）。
 - **主 App 与诊断**（P5 / P6）
   - 主页：部署状态（含重新部署）、启用键盘步骤（含“允许完全访问”）、方案选择、键盘预览、诊断区、关于。
-  - 诊断区逐行显示：键盘扩展是否随 App 打包（`.appex` 的 Bundle ID / 扩展点）、扩展 Bundle ID 与主 App 前缀校验、实际 App Group 与容器可写性、侧载工具写入的 `ALTAppGroups`，并支持一键“复制诊断信息”。
+  - 诊断区逐行显示：键盘扩展是否随 App 打包（`.appex` 的 Bundle ID / 扩展点）、扩展 Bundle ID 与主 App 前缀校验、实际 App Group 与容器可写性、侧载工具写入的 `ALTAppGroups`、签名中的 App Group（P7，从可执行文件 entitlements / `embedded.mobileprovision` 读到的真实分组）与按序尝试过的候选，并支持一键“复制诊断信息”。
 
 ## 系统要求
 
@@ -50,7 +50,7 @@ P0–P6 已实现并使用原生代码交付（P6 为个人自用精简 + 扩展
    ```
    与 `.sha256` 中的值一致后再安装。
 2. **AltStore / SideStore / Sideloadly**：用你的 Apple ID 对该未签名 IPA 重签名并安装。免费开发者账号签名 **7 天过期**，到期后需在侧载工具中刷新重签（AltStore/SideStore 可自动续签；Sideloadly 需手动重装）；付费开发者账号签名有效期更长。
-   - 侧载工具重签名会把 App Group 改写成带 Team ID 的标识，并把真实分组写入 Info.plist 的 `ALTAppGroups`。MyTrime 会按 `ALTAppGroups` 中匹配 `com.my15sir.mytrime` 的项、其余 `ALTAppGroups` 项、`MyTrimeAppGroupIdentifier`（构建期来自 xcconfig）与默认值的顺序解析实际可用容器；主 App 的“关于”区会显示最终使用的分组。若解析失败，键盘会提示 App Group 不可用。
+   - 侧载工具重签名会把 App Group 改写成带 Team ID 的标识；AltStore / SideStore 会同时把真实分组写入 Info.plist 的 `ALTAppGroups`，但 **Sideloadly 不会写 `ALTAppGroups`**，还会给主 App / 扩展的 Bundle ID 加上 Team 后缀（如 `com.my15sir.mytrime.BXXASHN5CG`）。因此 MyTrime 会直接从**进程自身的签名**读取真实 App Group：先读 `embedded.mobileprovision`（扩展 bundle 内没有时回退到主 App 的）里的 `Entitlements`，再扫自身可执行文件末尾 1MB 的 codesign entitlements（ad-hoc 签名即嵌在尾部），主 App 与键盘扩展走同一套解析。候选顺序为：签名中匹配 `com.my15sir.mytrime` 的分组 → 签名中的其余分组 → `ALTAppGroups`（匹配项优先）→ 由 Bundle ID 推导的 `group.<Bundle ID>`（扩展 ID 先去掉 `.keyboard` 后缀）→ `MyTrimeAppGroupIdentifier`（构建期来自 xcconfig）→ 默认常量，去重保序，逐个探测可用容器；主 App 的“关于”区会显示最终使用的分组。若解析失败，键盘会提示 App Group 不可用。
 3. **TrollStore**：支持 TrollStore 的设备可直接安装该未签名 IPA（TrollStore 完成永久签名，不依赖 7 天重签）。
 4. 安装后如系统提示“未受信任的开发者”，请到 **设置 › 通用 › VPN 与设备管理** 中信任对应开发者证书（AltStore/SideStore 通常自动处理）。
 
@@ -64,7 +64,7 @@ P0–P6 已实现并使用原生代码交付（P6 为个人自用精简 + 扩展
 
 1. **键盘扩展是否随 App 打包**：诊断区应显示 `com.my15sir.mytrime.keyboard（com.apple.keyboard-service）`。若显示“未找到键盘扩展（侧载工具可能移除了扩展）”，说明侧载工具重签名时把 `PlugIns/MyTrimeKeyboard.appex` 删掉了 —— **Sideloadly 等工具里不要勾选“移除扩展 / Remove app extensions / Remove PlugIns”一类选项**，重新签名并安装。
 2. **扩展 ID 与主 App 是否匹配**：扩展 Bundle ID 必须等于 `<主 App Bundle ID>.keyboard`（默认 `com.my15sir.mytrime.keyboard`）。诊断区标红“扩展 ID 与主 App 不匹配，系统不会注册键盘”时，说明侧载工具改写了主 App 或扩展的 Bundle ID 使其失去前缀关系 —— 改回默认 Bundle ID 或保持两者前缀一致后**重新签名安装**。
-3. **App Group 是否可写**：诊断区应显示实际解析到的分组且“容器可写”。若显示“未解析到可用容器”或“容器不可写”，说明重签名没带上 App Group entitlement（即使装上键盘也读不到词库）；重新用侧载工具签名，确认未关闭 App Group 相关选项。
+3. **App Group 是否可写**：诊断区应显示实际解析到的分组且“容器可写”。若显示“未解析到可用容器”或“容器不可写”，先对照诊断区的 `签名中的 App Group` 与 `尝试过的候选`：前者为空说明重签名没把 App Group 写进 entitlements / 描述文件（即使装上键盘也读不到词库）；前者有值但候选全部不可用，说明签名里的分组与系统实际分配的容器不一致 —— 重新用侧载工具签名，确认未关闭 App Group 相关选项。
 4. 仍看不到时：删除设备上的旧 App（含旧扩展）后重新安装；重启一次设备让系统重新扫描键盘扩展；确认“设置 › 通用 › 键盘 › 键盘 › 添加新键盘”里是否出现 MyTrime。
 5. 排查时可点诊断区的**复制诊断信息**，把内容贴到 issue 里。
 

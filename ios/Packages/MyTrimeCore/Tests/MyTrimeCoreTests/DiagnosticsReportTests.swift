@@ -106,4 +106,33 @@ final class DiagnosticsReportTests: XCTestCase {
                                        appGroupWritable: nil)
         XCTAssertTrue(report.formattedText().contains("容器未探测"))
     }
+
+    // MARK: - P7：签名中的 App Group 与尝试过的候选
+
+    func testFormattedTextShowsEntitlementGroupsAndTriedCandidates() {
+        let report = DiagnosticsReport(
+            appBundleIdentifier: "com.my15sir.mytrime.BXXASHN5CG",
+            keyboardExtensions: [keyboard],
+            appGroupIdentifier: nil,
+            appGroupWritable: nil,
+            altAppGroups: [],
+            entitlementGroups: ["group.com.my15sir.mytrime.BXXASHN5CG"],
+            triedCandidates: [
+                "group.com.my15sir.mytrime.BXXASHN5CG",
+                "group.com.my15sir.mytrime",
+            ]
+        )
+        let text = report.formattedText()
+        XCTAssertTrue(text.contains("签名中的 App Group：group.com.my15sir.mytrime.BXXASHN5CG"))
+        XCTAssertTrue(text.contains(
+            "尝试过的候选：group.com.my15sir.mytrime.BXXASHN5CG, group.com.my15sir.mytrime"
+        ))
+    }
+
+    func testFormattedTextShowsNoneForEmptyEntitlementGroupsAndCandidates() {
+        let report = DiagnosticsReport(appBundleIdentifier: app, keyboardExtensions: [keyboard])
+        let text = report.formattedText()
+        XCTAssertTrue(text.contains("签名中的 App Group：无"))
+        XCTAssertTrue(text.contains("尝试过的候选：无"))
+    }
 }
