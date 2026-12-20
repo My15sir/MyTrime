@@ -113,8 +113,8 @@ public final class RimeEngine {
 
     /// `setup()` 实际生效的 `user_data_dir`。
     ///
-    /// `setup()` 进程内只生效一次，因此部署方（``RimeDeployer``）必须确认
-    /// 生效的目录就是自己的 staging 目录，否则部署产物会落到别处。
+    /// `setup()` 进程内只生效一次，因此调用方（键盘 / 主 App / 测试）必须确认
+    /// 生效的目录就是自己的 `user_data_dir`，否则用户词库会落到别处。
     /// librime 的 setup 是**进程级**的，所以这里返回进程级状态：任何实例
     /// （包括 setup 被跳过的后建实例）读到的都是真正生效的目录；未 setup 为 nil。
     public var configuredUserDataDir: String? {
@@ -147,8 +147,15 @@ public final class RimeEngine {
     ///
     /// - Parameters:
     ///   - sharedDataDir: 共享数据目录（*.yaml / *.dict.yaml / opencc 数据）。
-    ///   - userDataDir: 用户数据目录（build/*.bin、用户词库）。
-    public func setup(sharedDataDir: String, userDataDir: String) {
+    ///   - userDataDir: 用户数据目录（用户词库、*.custom.yaml）。
+    ///   - prebuiltDataDir: 预编译词库目录（默认 `<shared>/build`）；P8 预编译模式下
+    ///     由构建期生成并随 IPA 打包。
+    ///   - stagingDir: 部署暂存目录（默认 `<user>/build`）；预编译模式下与
+    ///     `prebuiltDataDir` 指向同一目录，librime 的 deployed resolver 优先读它。
+    public func setup(sharedDataDir: String,
+                      userDataDir: String,
+                      prebuiltDataDir: String? = nil,
+                      stagingDir: String? = nil) {
         queue.sync {
             RimeEngine.setupLock.lock()
             defer { RimeEngine.setupLock.unlock() }
@@ -181,8 +188,16 @@ public final class RimeEngine {
             traits.min_log_level = RimeEngine.minLogLevel
             // rime_api.h: "" 表示只写 stderr；NULL 会写临时目录里的文件。
             traits.log_dir = cString("")
-            traits.prebuilt_data_dir = nil
-            traits.staging_dir = nil
+            if let prebuiltDataDir {
+                traits.prebuilt_data_dir = cString(prebuiltDataDir)
+            } else {
+                traits.prebuilt_data_dir = nil
+            }
+            if let stagingDir {
+                traits.staging_dir = cString(stagingDir)
+            } else {
+                traits.staging_dir = nil
+            }
 
             api.pointee.setup?(&traits)
             api.pointee.initialize?(&traits)

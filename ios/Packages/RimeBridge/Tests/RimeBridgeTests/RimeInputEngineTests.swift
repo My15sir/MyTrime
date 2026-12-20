@@ -163,7 +163,7 @@ final class RimeInputEngineTests: XCTestCase {
         XCTAssertEqual(system.engine.currentSchemaId(), "double_pinyin_flypy")
     }
 
-    // MARK: - 扩展引导（只验证拒绝路径：本进程的 setup 已绑定 staging 目录）
+    // MARK: - 扩展引导（预编译模式：本进程的 setup 已绑定 TestEnvironment 目录）
 
     private func makeTempPaths() throws -> RimePaths {
         let root = URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)
@@ -176,10 +176,16 @@ final class RimeInputEngineTests: XCTestCase {
         return RimePaths(appGroupContainer: group, appSupportDirectory: appSupport)
     }
 
-    private func writeStamp(_ stamp: DeploymentStamp, paths: RimePaths) throws {
-        try FileManager.default.createDirectory(at: paths.appGroupRimeDir,
-                                                withIntermediateDirectories: true)
-        try stamp.jsonData().write(to: paths.stampFile)
+    private func makeSharedWithBuild(defaultYaml: Bool = true) throws -> URL {
+        let root = URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)
+            .appendingPathComponent("mytrime-keyboard-shared-\(UUID().uuidString)", isDirectory: true)
+        let build = root.appendingPathComponent("build", isDirectory: true)
+        try FileManager.default.createDirectory(at: build, withIntermediateDirectories: true)
+        if defaultYaml {
+            try Data("schema_list: []\n".utf8).write(to: build.appendingPathComponent("default.yaml"))
+        }
+        addTeardownBlock { try? FileManager.default.removeItem(at: root) }
+        return root
     }
 
     private func failure(of bootstrap: KeyboardRimeBootstrap) -> KeyboardBootstrapFailure? {
@@ -193,10 +199,10 @@ final class RimeInputEngineTests: XCTestCase {
 
     func testBootstrapRejectsMissingSharedData() throws {
         let paths = try makeTempPaths()
+        let missing = paths.appSupportDirectory.appendingPathComponent("RimeShared", isDirectory: true)
         let bootstrap = KeyboardRimeBootstrap(
             paths: paths,
-            sharedDataDir: paths.appGroupContainer.appendingPathComponent("RimeShared", isDirectory: true),
-            appBuild: "1",
+            sharedDataDir: missing,
             selectedSchemaId: "double_pinyin_flypy"
         )
         let reason = failure(of: bootstrap)
@@ -205,95 +211,79 @@ final class RimeInputEngineTests: XCTestCase {
         }
     }
 
-    func testBootstrapRejectsMissingStamp() throws {
+    func testBootstrapRejectsMissingPrebuiltData() throws {
         let paths = try makeTempPaths()
-        let bootstrap = KeyboardRimeBootstrap(paths: paths,
-                                              sharedDataDir: try makeSystem().context.sharedDataDir,
-                                              appBuild: "1",
-                                              selectedSchemaId: "double_pinyin_flypy")
-        XCTAssertEqual(failure(of: bootstrap), .notDeployed)
+        let shared = try makeSharedWithBuild(defaultYaml: false)
+        let bootstrap = KeyboardRimeBootstrap(
+            paths: paths,
+            sharedDataDir: shared,
+            selectedSchemaId: "double_pinyin_flypy"
+        )
+        let reason = failure(of: bootstrap)
+        let expected = shared.appendingPathComponent("build/default.yaml").path
+        guard case let .missingPrebuiltData(path)? = reason else {
+            return XCTFail("应当报 missingPrebuiltData，实际：\(String(describing: reason))")
+        }
+        XCTAssertEqual(path, expected)
     }
 
-    func testBootstrapRejectsStaleAppBuild() throws {
-        let system = try makeSystem()
-        let paths = try makeTempPaths()
-        try writeStamp(DeploymentStamp(appVersion: "0.1.0",
-                                       appBuild: "1",
-                                       dataFingerprint: "deadbeef",
-                                       librimeVersion: system.context.engine.librimeVersion),
-                       paths: paths)
-
-        let bootstrap = KeyboardRimeBootstrap(paths: paths,
-                                              sharedDataDir: system.context.sharedDataDir,
-                                              appBuild: "2",
-                                              selectedSchemaId: "double_pinyin_flypy")
-        XCTAssertEqual(failure(of: bootstrap),
-                       .staleDeployment(deployedAppBuild: "1", currentAppBuild: "2"))
-    }
-
-    func testBootstrapRejectsLibrimeVersionMismatch() throws {
-        let system = try makeSystem()
-        let paths = try makeTempPaths()
-        try writeStamp(DeploymentStamp(appVersion: "0.1.0",
-                                       appBuild: "1",
-                                       dataFingerprint: "deadbeef",
-                                       librimeVersion: "0.0.1"),
-                       paths: paths)
-
-        let bootstrap = KeyboardRimeBootstrap(paths: paths,
-                                              sharedDataDir: system.context.sharedDataDir,
-                                              appBuild: "1",
-                                              selectedSchemaId: "double_pinyin_flypy")
-        XCTAssertEqual(failure(of: bootstrap),
-                       .librimeVersionMismatch(deployedVersion: "0.0.1",
-                                               currentVersion: system.context.engine.librimeVersion))
-    }
-
-    /// 版本戳完全匹配时，引导会走到 `setup()`；本进程的 setup 已绑定 staging，
-    /// 因此必须被 ``KeyboardBootstrapFailure/userDataDirMismatch(actual:)`` 拦下，
+    /// 预编译产物齐全时，引导会走到 `setup()`；本进程的 setup 已绑定
+    /// TestEnvironment 的 user 目录，因此必须被
+    /// ``KeyboardBootstrapFailure/userDataDirMismatch(actual:)`` 拦下，
     /// 绝不能悄悄用错目录建会话。
     func testBootstrapRefusesWhenSetupBoundToAnotherDirectory() throws {
         let system = try makeSystem()
         let paths = try makeTempPaths()
-        try writeStamp(DeploymentStamp(appVersion: "0.1.0",
-                                       appBuild: "1",
-                                       dataFingerprint: "deadbeef",
-                                       librimeVersion: system.context.engine.librimeVersion),
-                       paths: paths)
-
-        let bootstrap = KeyboardRimeBootstrap(paths: paths,
-                                              sharedDataDir: system.context.sharedDataDir,
-                                              appBuild: "1",
-                                              selectedSchemaId: "double_pinyin_flypy")
+        let shared = try makeSharedWithBuild()
+        let bootstrap = KeyboardRimeBootstrap(
+            paths: paths,
+            sharedDataDir: shared,
+            selectedSchemaId: "double_pinyin_flypy"
+        )
         let reason = failure(of: bootstrap)
         guard case let .userDataDirMismatch(actual)? = reason else {
             return XCTFail("应当报 userDataDirMismatch，实际：\(String(describing: reason))")
         }
-        XCTAssertEqual(actual, system.context.paths.stagingRimeDir.path,
-                       "setup 已经生效到 TestEnvironment 的 staging 目录")
+        XCTAssertEqual(actual, system.context.paths.keyboardUserDataDir.path,
+                       "setup 已经生效到 TestEnvironment 的 user 目录")
+    }
+
+    func testPathsDeriveUserDataDirFromAppGroupOrLocalSandbox() throws {
+        let paths = try makeTempPaths()
+        XCTAssertEqual(paths.keyboardUserDataDir, paths.appGroupRimeDir)
+        XCTAssertEqual(paths.appGroupRimeDir?.lastPathComponent, AppGroup.rimeUserDirectoryName)
+
+        let local = RimePaths(appGroupContainer: nil,
+                              appSupportDirectory: paths.appSupportDirectory)
+        XCTAssertNil(local.appGroupRimeDir)
+        XCTAssertEqual(
+            local.keyboardUserDataDir.path,
+            paths.appSupportDirectory.appendingPathComponent(AppGroup.rimeUserDirectoryName).path
+        )
     }
 
     func testResolvedSchemaIdFallsBackToDefault() throws {
-        let system = try makeSystem()
         let paths = try makeTempPaths()
         let suiteName = "mytrime.keyboard.bootstrap.\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
         addTeardownBlock { defaults.removePersistentDomain(forName: suiteName) }
 
-        let bootstrap = KeyboardRimeBootstrap(paths: paths,
-                                              sharedDataDir: system.context.sharedDataDir,
-                                              appBuild: "1",
-                                              userDefaults: defaults)
+        let bootstrap = KeyboardRimeBootstrap(
+            paths: paths,
+            sharedDataDir: paths.appSupportDirectory.appendingPathComponent("RimeShared", isDirectory: true),
+            userDefaults: defaults
+        )
         XCTAssertEqual(bootstrap.resolvedSchemaId(), AppGroup.defaultSchemaId)
 
         defaults.set("luna_pinyin", forKey: AppGroup.selectedSchemaIdKey)
         XCTAssertEqual(bootstrap.resolvedSchemaId(), "luna_pinyin")
 
-        let explicit = KeyboardRimeBootstrap(paths: paths,
-                                             sharedDataDir: system.context.sharedDataDir,
-                                             appBuild: "1",
-                                             selectedSchemaId: "double_pinyin",
-                                             userDefaults: defaults)
+        let explicit = KeyboardRimeBootstrap(
+            paths: paths,
+            sharedDataDir: paths.appSupportDirectory.appendingPathComponent("RimeShared", isDirectory: true),
+            selectedSchemaId: "double_pinyin",
+            userDefaults: defaults
+        )
         XCTAssertEqual(explicit.resolvedSchemaId(), "double_pinyin")
     }
 

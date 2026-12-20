@@ -14,7 +14,7 @@ let package = Package(
         .library(name: "RimeBridge", targets: ["RimeBridge"])
     ],
     dependencies: [
-        // 部署路径 / 版本戳 / 两步落盘全部在 MyTrimeCore 里实现，
+        // 路径约定、App Group 解析与诊断格式化在 MyTrimeCore 里实现，
         // 这样它们能在 Linux 上用 `swift test` 跑（不需要 librime）。
         .package(path: "../MyTrimeCore"),
     ],

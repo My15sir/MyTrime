@@ -135,4 +135,18 @@ final class DiagnosticsReportTests: XCTestCase {
         XCTAssertTrue(text.contains("签名中的 App Group：无"))
         XCTAssertTrue(text.contains("尝试过的候选：无"))
     }
+
+    // MARK: - P8：预编译词库
+
+    func testFormattedTextShowsPrebuiltFileCount() {
+        let report = DiagnosticsReport(appBundleIdentifier: app,
+                                       keyboardExtensions: [keyboard],
+                                       prebuiltDataFileCount: 12)
+        XCTAssertTrue(report.formattedText().contains("预编译词库：12 个文件"))
+    }
+
+    func testFormattedTextShowsPrebuiltMissing() {
+        let report = DiagnosticsReport(appBundleIdentifier: app, keyboardExtensions: [keyboard])
+        XCTAssertTrue(report.formattedText().contains("预编译词库：缺失"))
+    }
 }

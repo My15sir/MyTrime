@@ -14,16 +14,24 @@ import MyTrimeCore
 enum DiagnosticsCollector {
 
     /// 采集当前 App 的诊断信息。
-    static func collect(environment: DeploymentEnvironment,
+    static func collect(environment: AppEnvironment,
                         bundle: Bundle = .main) -> DiagnosticsReport {
         let altAppGroups = (bundle.infoDictionary?[AppGroup.altAppGroupsInfoKey] as? [Any] ?? [])
             .compactMap { $0 as? String }
 
         let writable: Bool?
-        if environment.isAppGroupAvailable {
-            writable = isWritable(directory: environment.paths.appGroupContainer)
+        if let container = environment.paths.appGroupContainer {
+            writable = isWritable(directory: container)
         } else {
             writable = nil
+        }
+
+        let prebuiltFileCount: Int?
+        if let sharedDataDir = environment.sharedDataDir {
+            let buildDir = sharedDataDir.appendingPathComponent("build", isDirectory: true)
+            prebuiltFileCount = PrebuiltDataInfo.inspect(buildDir: buildDir)?.fileCount
+        } else {
+            prebuiltFileCount = nil
         }
 
         return DiagnosticsReport(
@@ -33,7 +41,8 @@ enum DiagnosticsCollector {
             appGroupWritable: writable,
             altAppGroups: altAppGroups,
             entitlementGroups: environment.entitlementGroups,
-            triedCandidates: environment.triedCandidates
+            triedCandidates: environment.triedCandidates,
+            prebuiltDataFileCount: prebuiltFileCount
         )
     }
 

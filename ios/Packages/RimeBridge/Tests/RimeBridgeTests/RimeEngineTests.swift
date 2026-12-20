@@ -8,8 +8,8 @@
 // CI 上用 xcodebuild 的 TEST_RUNNER_ 前缀注入：
 //   TEST_RUNNER_RIME_SHARED_DIR=$GITHUB_WORKSPACE/app/src/main/assets/shared
 //
-// 引擎与部署目录由 `TestEnvironment.shared` 统一创建（进程内只有一次
-// `setup()`，`RimeDeployerTests` 共用同一份）。
+// 引擎与测试 user 目录由 `TestEnvironment.shared` 统一创建（进程内只有一次
+// `setup()`，`RimeInputEngineTests` 共用同一份）。
 
 import XCTest
 

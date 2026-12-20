@@ -17,7 +17,7 @@ import UIKit
 @MainActor
 struct KeyboardPreviewView: View {
 
-    /// 主 App 已 setup 好的引擎（部署未完成时为 nil，候选栏显示提示）。
+    /// 主 App 已 setup 好的引擎（预编译词库加载完成前为 nil，候选栏显示提示）。
     let engine: RimeInputEngine?
     /// 引擎不可用时给用户看的提示。
     let statusMessage: String?
@@ -69,10 +69,10 @@ final class KeyboardPreviewController: UIViewController {
         let controller = InputController(engine: engine,
                                          output: output,
                                          statusMessage: statusMessage)
-        if let defaults = AppGroupContainerResolver.resolve().makeUserDefaults() {
-            controller.onSchemaSelected = { selected in
-                defaults.set(selected, forKey: AppGroup.selectedSchemaIdKey)
-            }
+        // 方案选择优先写 App Group；不可用时退回主 App 自己的 UserDefaults.standard。
+        let defaults = AppGroupContainerResolver.resolve().makeUserDefaults() ?? .standard
+        controller.onSchemaSelected = { selected in
+            defaults.set(selected, forKey: AppGroup.selectedSchemaIdKey)
         }
         // 用类名而不是 `Self.`：这里还在 `super.init` 之前，不碰 self。
         self.panel = KeyboardPanel(controller: controller,
@@ -110,7 +110,7 @@ final class KeyboardPreviewController: UIViewController {
         }
     }
 
-    /// 部署状态变化后刷新（例如先在预览页里等部署完成）。
+    /// 引擎状态变化后刷新（预编译词库加载完成 / 失败）。
     func update(engine: RimeInputEngine?, statusMessage: String?) {
         var needsRefresh = false
         if engine !== self.engine {

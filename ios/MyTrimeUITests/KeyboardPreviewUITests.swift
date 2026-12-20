@@ -11,12 +11,12 @@ import XCTest
 /// `CandidateBarView` / `InputController`（见 `ios/MyTrime/KeyboardPreviewView.swift`），
 /// 因此这里验证的正是扩展里那份输入链路。
 ///
-/// 前提：模拟器已部署（`deploy.status` 变成“已就绪”），最长等 600s。
+/// 前提：内置预编译词库加载完成（`engine.status` 变成“已就绪”），最长等 120s。
 /// XCUIApplication / XCUIElement 在 Xcode 16+ 是 `@MainActor`：测试方法与辅助
 /// 函数显式标 `@MainActor`（与 Xcode 模板一致），`setUpWithError` 保持非隔离。
 final class KeyboardPreviewUITests: XCTestCase {
 
-    private static let deploymentTimeout: TimeInterval = 600
+    private static let engineTimeout: TimeInterval = 120
 
     override func setUpWithError() throws {
         continueAfterFailure = false
@@ -28,7 +28,7 @@ final class KeyboardPreviewUITests: XCTestCase {
     @MainActor
     func testTypeNihcProducesNihao() throws {
         let app = launchApp()
-        waitForDeployment(app)
+        waitForEngineReady(app)
         openKeyboardPreview(app)
         attachScreenshot(app, name: "01-preview-light")
 
@@ -57,7 +57,7 @@ final class KeyboardPreviewUITests: XCTestCase {
     @MainActor
     func testDarkModeRendersDarkPalette() throws {
         let app = launchApp(extraArguments: ["-MyTrimeUITestDarkMode"])
-        waitForDeployment(app)
+        waitForEngineReady(app)
         openKeyboardPreview(app)
 
         for identifier in ["key.n", "key.i", "key.h", "key.c"] {
@@ -78,7 +78,7 @@ final class KeyboardPreviewUITests: XCTestCase {
     @MainActor
     func testEnglishAndNumberLayouts() throws {
         let app = launchApp()
-        waitForDeployment(app)
+        waitForEngineReady(app)
         openKeyboardPreview(app)
 
         tapKey(app, "key.layout.english")
@@ -103,7 +103,7 @@ final class KeyboardPreviewUITests: XCTestCase {
     @MainActor
     func testToolbarModeToggle() throws {
         let app = launchApp()
-        waitForDeployment(app)
+        waitForEngineReady(app)
         openKeyboardPreview(app)
 
         tapKey(app, "toolbar.mode")
@@ -124,7 +124,7 @@ final class KeyboardPreviewUITests: XCTestCase {
     @MainActor
     func testSymbolPanelInsertsSymbol() throws {
         let app = launchApp()
-        waitForDeployment(app)
+        waitForEngineReady(app)
         openKeyboardPreview(app)
 
         tapKey(app, "toolbar.symbols")
@@ -141,7 +141,7 @@ final class KeyboardPreviewUITests: XCTestCase {
 
         app.terminate()
         let darkApp = launchApp(extraArguments: ["-MyTrimeUITestDarkMode"])
-        waitForDeployment(darkApp)
+        waitForEngineReady(darkApp)
         openKeyboardPreview(darkApp)
         tapKey(darkApp, "toolbar.symbols")
         XCTAssertTrue(element(darkApp, "symbols.item.0.0").waitForExistence(timeout: 10),
@@ -162,7 +162,7 @@ final class KeyboardPreviewUITests: XCTestCase {
     @MainActor
     func testSchemaKeyCyclesToTigress() throws {
         let app = launchApp()
-        waitForDeployment(app)
+        waitForEngineReady(app)
         openKeyboardPreview(app)
 
         let schemaKey = element(app, "toolbar.schema")
@@ -208,7 +208,7 @@ final class KeyboardPreviewUITests: XCTestCase {
     @MainActor
     func testDiagnosticsShowsKeyboardExtension() throws {
         let app = launchApp()
-        waitForDeployment(app)
+        waitForEngineReady(app)
 
         let extensionRow = app.staticTexts["diagnostics.keyboardExtension"]
         // 诊断区在列表底部；复制按钮是最后一行，滚到它可见为止
@@ -223,6 +223,13 @@ final class KeyboardPreviewUITests: XCTestCase {
                       "诊断区应显示扩展 Bundle ID com.my15sir.mytrime.keyboard，实际：\(extensionRow.label)")
         XCTAssertTrue(app.staticTexts["diagnostics.bundleId"].exists,
                       "诊断区缺少 Bundle ID 校验行")
+        let prebuiltRow = app.staticTexts["diagnostics.prebuilt"]
+        XCTAssertTrue(prebuiltRow.waitForExistence(timeout: 10),
+                      "诊断区缺少预编译词库行：\n\(app.debugDescription)")
+        XCTAssertTrue(prebuiltRow.label.contains("预编译词库"),
+                      "预编译词库行应包含“预编译词库”，实际：\(prebuiltRow.label)")
+        XCTAssertTrue(prebuiltRow.label.contains("个文件"),
+                      "预编译词库行应显示文件数，实际：\(prebuiltRow.label)")
         XCTAssertTrue(element(app, "diagnostics.copy").exists, "诊断区缺少复制按钮")
         attachScreenshot(app, name: "17-diagnostics")
     }
@@ -231,7 +238,7 @@ final class KeyboardPreviewUITests: XCTestCase {
     @MainActor
     func testLightModePanelButtonsHaveContrast() throws {
         let app = launchApp()
-        waitForDeployment(app)
+        waitForEngineReady(app)
         openKeyboardPreview(app)
 
         tapKey(app, "toolbar.symbols")
@@ -289,18 +296,18 @@ final class KeyboardPreviewUITests: XCTestCase {
         return app
     }
 
-    /// 等部署就绪：`deploy.status` 的 label 含“已就绪”。
+    /// 等引擎就绪：`engine.status` 的 label 含“已就绪”。
     @MainActor
-    private func waitForDeployment(_ app: XCUIApplication) {
-        let status = app.staticTexts["deploy.status"]
-        XCTAssertTrue(status.waitForExistence(timeout: 60), "主页找不到部署状态行")
+    private func waitForEngineReady(_ app: XCUIApplication) {
+        let status = app.staticTexts["engine.status"]
+        XCTAssertTrue(status.waitForExistence(timeout: 60), "主页找不到引擎状态行")
         let ready = XCTNSPredicateExpectation(
             predicate: NSPredicate(format: "label CONTAINS %@", "已就绪"),
             object: status
         )
-        let result = XCTWaiter().wait(for: [ready], timeout: Self.deploymentTimeout)
+        let result = XCTWaiter().wait(for: [ready], timeout: Self.engineTimeout)
         XCTAssertEqual(result, .completed,
-                       "部署未在 \(Int(Self.deploymentTimeout))s 内就绪，当前状态：\(status.label)")
+                       "引擎未在 \(Int(Self.engineTimeout))s 内就绪，当前状态：\(status.label)")
     }
 
     @MainActor

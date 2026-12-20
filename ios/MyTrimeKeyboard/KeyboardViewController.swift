@@ -6,14 +6,16 @@ import MyTrimeCore
 import RimeBridge
 import UIKit
 
-/// P3 键盘扩展：librime 会话 + 布局 + 候选栏 + 配色。
+/// P3 / P8 键盘扩展：librime 会话 + 布局 + 候选栏 + 配色。
 ///
 /// 边界（`ios/docs/DEVELOPMENT_PLAN.md` §3.1、`ios/docs/RESEARCH.md` §7）：
 /// - 扩展进程内存上限 48–77MB，**只**做 `setup()` + 建一个会话，
-///   绝不调用 maintenance / deploy（部署由主 App 完成，扩展只读版本戳）；
-/// - 版本戳缺失或与当前 `appBuild` / `librimeVersion` 不符时不 setup，
-///   候选栏显示“请打开 MyTrime 完成部署”，键盘仍可输入英文/符号；
-/// - App Group 不可用（未签名构建）时同样降级。
+///   绝不调用 maintenance / deploy（词库在构建期预编译好，随 IPA 放在
+///   主 App 的 `RimeShared/build/`）；
+/// - `RimeShared/build/default.yaml` 缺失时返回 `.missingPrebuiltData`，
+///   候选栏提示“键盘词库缺失，请重新安装 MyTrime”，键盘仍可输入英文/符号；
+/// - App Group 可用时 `user_data_dir` 用其 `Rime/`，不可用时退回扩展自己的
+///   `Application Support/Rime`（不再要求 App Group）。
 ///
 /// 引擎初始化放在后台串行队列，界面先装好、英文立即可用，等引擎就绪后再切到
 /// 中文布局，因此不会出现“键盘空白几百毫秒”。
@@ -84,11 +86,11 @@ final class KeyboardViewController: UIInputViewController {
         let controller = InputController(engine: nil, output: textOutput)
         let resolvedGroup = AppGroupContainerResolver.resolve()
         resolvedAppGroup = resolvedGroup
-        let defaults = resolvedGroup.makeUserDefaults()
-        // 符号使用历史优先写 App Group；未签名构建 App Group 不可用时退到扩展本地。
-        let symbolDefaults = defaults ?? UserDefaults.standard
+        // 符号使用历史与方案选择优先写 App Group；不可用时退到扩展本地。
+        let defaults = resolvedGroup.makeUserDefaults() ?? UserDefaults.standard
+        let symbolDefaults = defaults
         controller.onSchemaSelected = { selected in
-            defaults?.set(selected, forKey: AppGroup.selectedSchemaIdKey)
+            defaults.set(selected, forKey: AppGroup.selectedSchemaIdKey)
         }
         let panel = KeyboardPanel(controller: controller,
                                   theme: theme,
@@ -158,29 +160,24 @@ final class KeyboardViewController: UIInputViewController {
 
     // MARK: - 引擎
 
-    /// 后台完成“读版本戳 → setup → 建会话”，完成前键盘可用英文。
+    /// 后台完成“加载预编译词库 → setup → 建会话”，完成前键盘可用英文。
     private func startEngineBootstrapIfNeeded() {
         guard !didStartBootstrap else { return }
         didStartBootstrap = true
 
         let resolvedGroup = resolvedAppGroup ?? AppGroupContainerResolver.resolve()
-        guard let container = resolvedGroup.containerURL else {
-            panel?.controller.setStatusMessage(KeyboardBootstrapFailure.appGroupUnavailable.userMessage)
-            panel?.refresh()
-            return
-        }
-
         let appSupport = FileManager.default.urls(for: .applicationSupportDirectory,
-                                                  in: .userDomainMask).first ?? container
-        let paths = RimePaths(appGroupContainer: container, appSupportDirectory: appSupport)
+                                                  in: .userDomainMask).first
+            ?? URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)
+                .appendingPathComponent("ApplicationSupport", isDirectory: true)
+        let paths = RimePaths(appGroupContainer: resolvedGroup.containerURL,
+                              appSupportDirectory: appSupport)
         let sharedDataDir = KeyboardRimeBootstrap.extensionSharedDataDir(
             extensionBundleURL: Bundle.main.bundleURL
         )
-        let appBuild = KeyboardRimeBootstrap.currentAppBuild()
-        let defaults = resolvedGroup.makeUserDefaults()
+        let defaults = resolvedGroup.makeUserDefaults() ?? UserDefaults.standard
         let bootstrap = KeyboardRimeBootstrap(paths: paths,
                                               sharedDataDir: sharedDataDir,
-                                              appBuild: appBuild,
                                               userDefaults: defaults)
         panel?.controller.setStatusMessage("正在加载词库…")
         panel?.refresh()

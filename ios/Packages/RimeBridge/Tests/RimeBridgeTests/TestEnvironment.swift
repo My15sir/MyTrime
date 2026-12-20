@@ -5,13 +5,10 @@
 // 进程内唯一的测试环境。
 //
 // 关键约束：librime 的 `setup()` 进程内只能生效一次。`RimeEngineTests` 与
-// `RimeDeployerTests` 跑在同一个测试进程里，谁先跑都可能，因此两边必须
+// `RimeInputEngineTests` 跑在同一个测试进程里，谁先跑都可能，因此两边必须
 // **共用同一个 `user_data_dir`**：这里统一创建临时 App Group / App 沙盒目录，
-// 并把 staging 目录（`<appSupport>/Rime.staging`）作为唯一的 `user_data_dir`。
-// 这与主 App 的约定一致（见 RimeDeployer 的说明）。
-//
-// 首次访问时做一次全量部署（38MB 数据，模拟器上约 1 分钟），之后所有用例
-// 复用。临时目录故意不删：部署产物是共享的，删了后续用例就要重新编译。
+// 并做一次全量部署（把精简数据集编译到 `<user>/build/`），之后所有用例复用。
+// 临时目录故意不删：部署产物是共享的，删了后续用例就要重新编译。
 
 import Foundation
 import MyTrimeCore
@@ -41,18 +38,6 @@ final class TestEnvironment {
         let engine: RimeEngine
         let paths: RimePaths
         let sharedDataDir: URL
-
-        /// 测试用的“App 版本”，故意固定，便于断言版本戳内容。
-        var appVersion: String { "0.1.0" }
-        var appBuild: String { "1" }
-
-        func makeDeployer() -> RimeDeployer {
-            RimeDeployer(engine: engine,
-                         paths: paths,
-                         sharedDataDir: sharedDataDir,
-                         appVersion: appVersion,
-                         appBuild: appBuild)
-        }
     }
 
     static let shared = TestEnvironment()
@@ -94,16 +79,16 @@ final class TestEnvironment {
         let group = root.appendingPathComponent("group", isDirectory: true)
         let appSupport = root.appendingPathComponent("appSupport", isDirectory: true)
         let paths = RimePaths(appGroupContainer: group, appSupportDirectory: appSupport)
-        try FileManager.default.createDirectory(at: group, withIntermediateDirectories: true)
-        try FileManager.default.createDirectory(at: paths.stagingRimeDir, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: paths.keyboardUserDataDir,
+                                                withIntermediateDirectories: true)
 
         guard let engine = RimeEngine() else {
             throw TestEnvironmentError.engineUnavailable
         }
-        engine.setup(sharedDataDir: sharedDirPath, userDataDir: paths.stagingRimeDir.path)
+        engine.setup(sharedDataDir: sharedDirPath, userDataDir: paths.keyboardUserDataDir.path)
         guard engine.deploy(fullCheck: true) else {
             throw TestEnvironmentError.deployFailed(sharedDir: sharedDirPath,
-                                                    userDir: paths.stagingRimeDir.path)
+                                                    userDir: paths.keyboardUserDataDir.path)
         }
 
         return Context(root: root,

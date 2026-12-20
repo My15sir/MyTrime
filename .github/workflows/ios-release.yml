@@ -16,6 +16,7 @@ on:
       - '.github/workflows/ios-release.yml'
       - 'ios/Scripts/package-ipa.sh'
       - 'ios/Scripts/assemble-rime-data.sh'
+      - 'ios/Scripts/prebuild-rime-data.sh'
       - 'ios/RimeData/**'
   workflow_dispatch:
 
@@ -86,6 +87,30 @@ jobs:
       - name: 安装 XcodeGen
         run: brew install xcodegen
 
+      - name: 选择可用 iPhone 模拟器
+        id: simulator
+        run: |
+          set -euo pipefail
+          udid="$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          for runtime in sorted(devices, reverse=True):
+              if "iOS" not in runtime:
+                  continue
+              for device in devices[runtime]:
+                  if device.get("isAvailable") and device.get("name", "").startswith("iPhone"):
+                      print(device["udid"])
+                      sys.exit(0)
+          sys.exit("没有可用的 iPhone 模拟器")
+          ')"
+          echo "选中模拟器: ${udid}"
+          echo "udid=${udid}" >> "$GITHUB_OUTPUT"
+
+      - name: 预编译词库
+        run: |
+          set -euo pipefail
+          bash ios/Scripts/prebuild-rime-data.sh "${{ steps.simulator.outputs.udid }}"
+
       - name: 构建并封装未签名 IPA
         id: package
         run: |
@@ -119,7 +144,8 @@ jobs:
           安装方式：
           - AltStore / SideStore / Sideloadly：下载 IPA 后使用自己的 Apple ID 重签名并侧载；免费开发者账号签名 7 天后需重新签名。
           - TrollStore：可直接安装（无需重签名）。
-          - 首次使用：打开 MyTrime 等待词库部署完成，再到 设置 › 通用 › 键盘 添加 MyTrime，并开启“允许完全访问”。
+          - 安装后无需等待部署，打开 MyTrime 即可预览；再到 设置 › 通用 › 键盘 添加 MyTrime 并启用。
+          - “允许完全访问”不再是必需：不开也能用中文；开启后可让将来的用户词库在 App 与键盘间共享。
 
           SHA-256：\`${SHA256}\`
 

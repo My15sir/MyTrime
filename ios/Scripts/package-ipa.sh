@@ -118,6 +118,15 @@ require_in_ipa "${APP_REL}/RimeShared/default.yaml"
 require_in_ipa "${APP_REL}/RimeShared/double_pinyin_flypy.schema.yaml"
 require_in_ipa "${APP_REL}/RimeShared/pinyin_simp.dict.yaml"
 require_in_ipa "${APP_REL}/RimeShared/tigress.schema.yaml"
+# P8：构建期预编译产物必须随 IPA 打进 RimeShared/build/。
+require_in_ipa "${APP_REL}/RimeShared/build/default.yaml"
+require_in_ipa "${APP_REL}/RimeShared/build/double_pinyin_flypy.schema.yaml"
+require_in_ipa "${APP_REL}/RimeShared/build/tigress.schema.yaml"
+if ! grep -Eq "^${APP_REL}/RimeShared/build/.*\.prism\.bin$" <<<"${IPA_LIST}"; then
+  printf 'ERROR: IPA 内缺少 %s/RimeShared/build/*.prism.bin\n' "${APP_REL}" >&2
+  exit 1
+fi
+printf '    OK  %s/RimeShared/build/*.prism.bin\n' "${APP_REL}"
 # P6：iOS 精简数据集不包含 PY_c（也不允许任何名字带 PY_c 的文件混进 IPA）。
 if grep -i 'PY_c' <<<"${IPA_LIST}" >/dev/null; then
   printf 'ERROR: IPA 内出现 PY_c 相关文件：\n' >&2

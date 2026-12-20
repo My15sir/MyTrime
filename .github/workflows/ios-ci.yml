@@ -126,6 +126,54 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  rime-prebuilt:
+    name: 预编译 iOS 词库 (librime)
+    runs-on: macos-latest
+    needs: librime
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: false
+
+      - name: 下载 CRime.xcframework
+        uses: actions/download-artifact@v4
+        with:
+          name: CRime-xcframework
+          path: ios/Vendor/CRime.xcframework
+
+      - name: 选择可用 iPhone 模拟器
+        id: simulator
+        run: |
+          set -euo pipefail
+          udid="$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          for runtime in sorted(devices, reverse=True):
+              if "iOS" not in runtime:
+                  continue
+              for device in devices[runtime]:
+                  if device.get("isAvailable") and device.get("name", "").startswith("iPhone"):
+                      print(device["udid"])
+                      sys.exit(0)
+          sys.exit("没有可用的 iPhone 模拟器")
+          ')"
+          echo "选中模拟器: ${udid}"
+          echo "udid=${udid}" >> "$GITHUB_OUTPUT"
+
+      - name: 预编译词库
+        run: |
+          set -euo pipefail
+          bash ios/Scripts/prebuild-rime-data.sh "${{ steps.simulator.outputs.udid }}"
+
+      - name: 上传预编译词库
+        uses: actions/upload-artifact@v4
+        with:
+          name: rime-prebuilt
+          path: ios/build/rime-prebuilt
+          if-no-files-found: error
+          retention-days: 14
+
   rime-tests:
     name: RimeBridge 集成测试 (iOS 模拟器)
     runs-on: macos-latest
@@ -178,10 +226,10 @@ jobs:
           bash ios/Scripts/assemble-rime-data.sh "$GITHUB_WORKSPACE/ios/build/rime-shared"
 
       - name: 运行 RimeBridge 测试
-        # RimeEngineTests（引擎/候选/lua 过滤器）与 RimeDeployerTests（部署 +
-        # 版本戳 + 中断重试）在同一个 test target 里，同一条命令一起跑。
-        # 两边共用 TestEnvironment 的同一个 user_data_dir（setup 进程内只生效一次）。
-        # 首次全量部署约 16MB 数据，模拟器上单次约 1 分钟；deployer 用例最多跑 3 次。
+        # RimeEngineTests / RimeInputEngineTests 共用 TestEnvironment 的同一个
+        # user_data_dir（setup 进程内只生效一次）；TestEnvironment 启动时部署一次。
+        # PrebuildTests 依赖单独的 TEST_RUNNER_MYTRIME_* 环境变量，此处自动 skip。
+        # 首次全量部署约 16MB 数据，模拟器上约 1 分钟。
         working-directory: ios/Packages/RimeBridge
         env:
           TEST_RUNNER_RIME_SHARED_DIR: ${{ github.workspace }}/ios/build/rime-shared
@@ -208,7 +256,7 @@ jobs:
   ui-tests:
     name: 键盘预览 UI 测试 (iOS 模拟器)
     runs-on: macos-latest
-    needs: librime
+    needs: [librime, rime-prebuilt]
     timeout-minutes: 60
     steps:
       - name: Checkout
@@ -219,6 +267,12 @@ jobs:
         with:
           name: CRime-xcframework
           path: ios/Vendor/CRime.xcframework
+
+      - name: 下载预编译词库
+        uses: actions/download-artifact@v4
+        with:
+          name: rime-prebuilt
+          path: ios/build/rime-prebuilt
 
       - name: 安装 XcodeGen
         run: brew install xcodegen
@@ -258,8 +312,8 @@ jobs:
       - name: 运行 UI 测试
         id: ui
         working-directory: ios
-        # 预览页里第一次进 App 会触发部署（模拟器上约 1 分钟），
-        # 用例内部等 `deploy.status` 变成“已就绪”，最长 600s。
+        # 词库已随构建预编译，App 启动只需加载 RimeShared/build，
+        # 用例内部等 `engine.status` 变成“已就绪”，最长 120s。
         run: |
           set -o pipefail
           mkdir -p build
@@ -373,7 +427,7 @@ jobs:
   build-ios:
     name: 构建 iOS 模拟器包
     runs-on: macos-latest
-    needs: librime
+    needs: [librime, rime-prebuilt]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -385,6 +439,12 @@ jobs:
           # upload-artifact 对单个目录只上传其内容（不含目录本身），
           # 因此必须下载到 xcframework 目录本身，而不是 ios/Vendor。
           path: ios/Vendor/CRime.xcframework
+
+      - name: 下载预编译词库
+        uses: actions/download-artifact@v4
+        with:
+          name: rime-prebuilt
+          path: ios/build/rime-prebuilt
 
       - name: Xcode 版本
         run: xcodebuild -version
@@ -428,7 +488,10 @@ jobs:
             "RimeShared/pinyin_simp.dict.yaml" \
             "RimeShared/tigress.schema.yaml" \
             "RimeShared/rime.lua" \
-            "RimeShared/opencc/emoji.json"; do
+            "RimeShared/opencc/emoji.json" \
+            "RimeShared/build/default.yaml" \
+            "RimeShared/build/double_pinyin_flypy.schema.yaml" \
+            "RimeShared/build/tigress.schema.yaml"; do
             if [ ! -f "$app/$path" ]; then
               echo "error: 缺少 $app/$path" >&2
               ls -la "$app" >&2
@@ -443,6 +506,14 @@ jobs:
             echo "error: default.yaml 里仍有 PY_c" >&2
             exit 1
           fi
+          # P8：预编译产物必须包含至少一个 .prism.bin
+          prism_files=("$app"/RimeShared/build/*.prism.bin)
+          if [ ! -e "${prism_files[0]}" ]; then
+            echo "error: RimeShared/build 内缺少 *.prism.bin" >&2
+            ls -la "$app/RimeShared/build" >&2
+            exit 1
+          fi
+          printf 'OK   %-40s %s\n' "RimeShared/build/*.prism.bin" "${#prism_files[@]} 个"
           # 不允许出现按目录名落盘的 shared/（folder reference 的旧方案）
           if [ -e "$app/shared" ]; then
             echo "error: bundle 内出现多余的 shared/ 目录" >&2

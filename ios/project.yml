@@ -111,6 +111,8 @@ targets:
       # P6 起只打包 iOS 自用精简数据集：由 Scripts/assemble-rime-data.sh
       # 按白名单从 shared 复制，再用 RimeData/ 覆盖（白名单只在脚本里维护一份，
       # CI 的 RimeBridge 集成测试也调它）。不再包含 PY_c.* / mytrime.trime.yaml。
+      # P8 起词库在构建期预编译：若 ios/build/rime-prebuilt/ 存在（CI 产出），
+      # 脚本会复制为 RimeShared/build/；Release 构建强制要求它存在。
       - name: 组装 Rime 共享数据到 RimeShared
         basedOnDependencyAnalysis: false
         inputFiles:
@@ -131,7 +133,10 @@ targets:
         script: |
           set -euo pipefail
           DST="${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/RimeShared"
-          bash "${SRCROOT}/Scripts/assemble-rime-data.sh" "$DST"
+          if [ "${CONFIGURATION}" = "Release" ]; then
+            export MYTRIME_REQUIRE_PREBUILT=1
+          fi
+          bash "${SRCROOT}/Scripts/assemble-rime-data.sh" "${DST}"
 
   MyTrimeKeyboard:
     type: app-extension

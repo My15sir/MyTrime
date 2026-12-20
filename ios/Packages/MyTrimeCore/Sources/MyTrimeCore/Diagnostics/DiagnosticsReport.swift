@@ -45,6 +45,8 @@ public struct DiagnosticsReport: Equatable, Sendable {
     public var entitlementGroups: [String]
     /// App Group 解析器按序尝试过的全部候选标识符。
     public var triedCandidates: [String]
+    /// 预编译词库 `RimeShared/build` 的文件数；`nil` 表示目录缺失。
+    public var prebuiltDataFileCount: Int?
 
     public init(appBundleIdentifier: String,
                 keyboardExtensions: [KeyboardExtensionDescriptor],
@@ -52,7 +54,8 @@ public struct DiagnosticsReport: Equatable, Sendable {
                 appGroupWritable: Bool? = nil,
                 altAppGroups: [String] = [],
                 entitlementGroups: [String] = [],
-                triedCandidates: [String] = []) {
+                triedCandidates: [String] = [],
+                prebuiltDataFileCount: Int? = nil) {
         self.appBundleIdentifier = appBundleIdentifier
         self.keyboardExtensions = keyboardExtensions
         self.appGroupIdentifier = appGroupIdentifier
@@ -60,6 +63,7 @@ public struct DiagnosticsReport: Equatable, Sendable {
         self.altAppGroups = altAppGroups
         self.entitlementGroups = entitlementGroups
         self.triedCandidates = triedCandidates
+        self.prebuiltDataFileCount = prebuiltDataFileCount
     }
 
     /// 扩展 Bundle ID 是否挂在主 App 之下（`<app>.<suffix>`）。
@@ -138,6 +142,12 @@ public struct DiagnosticsReport: Equatable, Sendable {
             lines.append("尝试过的候选：无")
         } else {
             lines.append("尝试过的候选：\(triedCandidates.joined(separator: ", "))")
+        }
+
+        if let prebuiltDataFileCount {
+            lines.append("预编译词库：\(prebuiltDataFileCount) 个文件")
+        } else {
+            lines.append("预编译词库：缺失")
         }
 
         return lines.joined(separator: "\n")

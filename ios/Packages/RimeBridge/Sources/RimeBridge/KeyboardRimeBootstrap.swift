@@ -2,43 +2,45 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// 键盘扩展专用的 librime 引导。
+// 键盘扩展启动 librime 的预编译模式（P8）：
 //
-// 扩展进程的内存上限只有 48–77MB（见 ios/docs/RESEARCH.md §7），因此这里
-// **只做三件事**：校验版本戳 → `setup()` → 建一个 session。绝不触发
-// maintenance / deploy，也不做任何文件复制。
+// * 词库在 CI 里用 librime 编译好，随 IPA 放在主 App 的 `RimeShared/build/`；
+//   主 App 与键盘都直接加载它，不在设备上部署。
+// * librime 的 `CreateDeployedResourceResolver` 先查 `staging_dir` 再回退
+//   `prebuilt_data_dir`（`rime/service.cc:181`），所以这里把两者都指向
+//   `RimeShared/build`，即使 App Group 不可用、`user_data_dir` 是空的也能读词库。
+// * `user_data_dir` 优先用 App Group 的 `Rime/`（将来共享用户词库），
+//   不可用时退回扩展自身沙盒的 `Application Support/Rime`；不再要求 App Group。
+// * 不再读取部署版本戳，不再要求 App Group。
 
 import Foundation
 import MyTrimeCore
 
-/// 引导失败原因（同时提供给用户看的中文说明）。
+/// 键盘启动失败原因。
 public enum KeyboardBootstrapFailure: Error, Equatable, Sendable, CustomStringConvertible {
-    /// 宿主 App bundle 里没有 `RimeShared/`（构建产物不完整）。
+
+    /// 主 App 的 `RimeShared` 目录缺失（侧载工具可能只装了扩展）。
     case missingSharedData(path: String)
-    /// 拿不到 App Group 容器（未签名构建 / 缺 entitlement）。
-    case appGroupUnavailable
-    /// App Group 里没有版本戳：主 App 从未部署过。
-    case notDeployed
-    /// 版本戳与当前 App 构建不一致（用户升级了 App 但没打开过）。
-    case staleDeployment(deployedAppBuild: String, currentAppBuild: String)
-    /// librime 版本不一致（旧 build/*.bin 不能复用）。
-    case librimeVersionMismatch(deployedVersion: String, currentVersion: String)
+
+    /// `RimeShared/build/default.yaml` 不存在（IPA 打包时漏了预编译词库）。
+    case missingPrebuiltData(path: String)
+
     /// `rime_get_api()` 返回空。
     case engineUnavailable
-    /// `setup()` 已经在本进程里生效到别的目录（扩展里不该发生，防御性检查）。
+
+    /// `setup()` 进程内已绑定到别的 `user_data_dir`。
     case userDataDirMismatch(actual: String?)
-    /// `create_session` 失败。
+
+    /// 无法创建 librime 会话。
     case sessionCreationFailed
 
-    /// 候选栏上给用户看的提示。
+    /// 给用户看的简短提示。
     public var userMessage: String {
         switch self {
         case .missingSharedData:
             return "键盘数据缺失，请重新安装 MyTrime"
-        case .appGroupUnavailable:
-            return "请打开 MyTrime 完成部署"
-        case .notDeployed, .staleDeployment, .librimeVersionMismatch:
-            return "请打开 MyTrime 完成部署"
+        case .missingPrebuiltData:
+            return "键盘词库缺失，请重新安装 MyTrime"
         case .engineUnavailable, .userDataDirMismatch, .sessionCreationFailed:
             return "词库加载失败，请重开键盘"
         }
@@ -46,146 +48,125 @@ public enum KeyboardBootstrapFailure: Error, Equatable, Sendable, CustomStringCo
 
     public var description: String {
         switch self {
-        case let .missingSharedData(path):
-            return "找不到共享数据目录：\(path)"
-        case .appGroupUnavailable:
-            return "App Group 容器不可用"
-        case .notDeployed:
-            return "没有部署版本戳"
-        case let .staleDeployment(deployed, current):
-            return "部署版本过期：部署时 \(deployed)，当前 \(current)"
-        case let .librimeVersionMismatch(deployed, current):
-            return "librime 版本不一致：部署时 \(deployed)，当前 \(current)"
+        case .missingSharedData(let path):
+            return "missingSharedData(\(path))"
+        case .missingPrebuiltData(let path):
+            return "missingPrebuiltData(\(path))"
         case .engineUnavailable:
-            return "rime_get_api() 返回空"
-        case let .userDataDirMismatch(actual):
-            return "setup() 已生效到别的 user_data_dir：\(actual ?? "nil")"
+            return "engineUnavailable"
+        case .userDataDirMismatch(let actual):
+            return "userDataDirMismatch(actual: \(actual ?? "nil"))"
         case .sessionCreationFailed:
-            return "create_session 失败"
+            return "sessionCreationFailed"
         }
     }
 }
 
-/// 键盘扩展的 librime 引导：读戳校验 → `setup`（不 deploy）→ 建 session → 选方案。
-///
-/// 与主 App 的 ``RimeDeployer`` 分工明确：主 App 负责编译与落盘，扩展只读。
+/// 键盘扩展启动 Rime 的入口（预编译模式）。
 public struct KeyboardRimeBootstrap: @unchecked Sendable {
 
-    /// 部署相关目录。
     public let paths: RimePaths
-    /// 宿主 App bundle 里的 `RimeShared/`（扩展的 `shared_data_dir`）。
+
+    /// 主 App 的 `RimeShared` 目录（含源 yaml 与 `build/` 预编译产物）。
     public let sharedDataDir: URL
-    /// 当前 App 的 `CFBundleVersion`。
-    public let appBuild: String
-    /// 要选中的方案；nil 时从 App Group 的 `UserDefaults` 读。
+
+    /// 显式指定的方案 ID；为空时从 `UserDefaults` 读取，再退回默认方案。
     public let selectedSchemaId: String?
-    /// 读 `selectedSchemaId` 用的 `UserDefaults`（测试可注入）。
+
+    /// 注入的 `UserDefaults`（测试用）；nil 时优先 App Group，否则标准 defaults。
     public let userDefaults: UserDefaults?
-    /// 版本戳读取器（默认走 ``StagingSynchronizer/readStamp(paths:)``）。
-    private let readStamp: (RimePaths) -> DeploymentStamp?
+
+    private let fileManager: FileManager
 
     public init(paths: RimePaths,
                 sharedDataDir: URL,
-                appBuild: String,
                 selectedSchemaId: String? = nil,
                 userDefaults: UserDefaults? = nil,
-                readStamp: ((RimePaths) -> DeploymentStamp?)? = nil) {
+                fileManager: FileManager = .default) {
         self.paths = paths
         self.sharedDataDir = sharedDataDir
-        self.appBuild = appBuild
         self.selectedSchemaId = selectedSchemaId
         self.userDefaults = userDefaults
-        let synchronizer = StagingSynchronizer()
-        self.readStamp = readStamp ?? { synchronizer.readStamp(paths: $0) }
+        self.fileManager = fileManager
     }
 
-    // MARK: - 启动
+    /// 预编译词库目录：`<shared>/build`。
+    public var prebuiltDataDir: URL {
+        sharedDataDir.appendingPathComponent("build", isDirectory: true)
+    }
 
-    /// 校验并启动引擎。成功时返回可直接交给 `InputController` 的引擎。
-    ///
-    /// 失败时**不**降级到任何部署动作：扩展只负责把失败原因交给候选栏。
+    /// 启动引擎并创建会话。
     public func start() -> Result<RimeInputEngine, KeyboardBootstrapFailure> {
         var isDirectory: ObjCBool = false
-        guard FileManager.default.fileExists(atPath: sharedDataDir.path, isDirectory: &isDirectory),
-              isDirectory.boolValue
-        else {
+        guard fileManager.fileExists(atPath: sharedDataDir.path, isDirectory: &isDirectory),
+              isDirectory.boolValue else {
             return .failure(.missingSharedData(path: sharedDataDir.path))
         }
 
-        guard let stamp = readStamp(paths) else {
-            return .failure(.notDeployed)
+        let buildDir = prebuiltDataDir
+        let defaultYaml = buildDir.appendingPathComponent("default.yaml")
+        guard fileManager.fileExists(atPath: defaultYaml.path) else {
+            return .failure(.missingPrebuiltData(path: defaultYaml.path))
         }
-        guard stamp.appBuild == appBuild else {
-            return .failure(.staleDeployment(deployedAppBuild: stamp.appBuild,
-                                             currentAppBuild: appBuild))
-        }
+
         guard let engine = RimeEngine() else {
             return .failure(.engineUnavailable)
         }
-        guard stamp.librimeVersion == engine.librimeVersion else {
-            return .failure(.librimeVersionMismatch(deployedVersion: stamp.librimeVersion,
-                                                    currentVersion: engine.librimeVersion))
-        }
 
-        // setup 进程内只生效一次；扩展里是第一次，因此这里的目录就是最终目录。
-        let userDataDir = paths.appGroupRimeDir.path
-        engine.setup(sharedDataDir: sharedDataDir.path, userDataDir: userDataDir)
-        guard engine.configuredUserDataDir == userDataDir else {
+        let userDataDir = paths.keyboardUserDataDir
+        // 扩展自己的沙盒目录（或 App Group 目录）必须先存在，librime 才不会把
+        // 用户词库写到别处；App Group 不可用时这里是扩展自己的 Application Support。
+        try? fileManager.createDirectory(at: userDataDir, withIntermediateDirectories: true)
+
+        engine.setup(sharedDataDir: sharedDataDir.path,
+                     userDataDir: userDataDir.path,
+                     prebuiltDataDir: buildDir.path,
+                     stagingDir: buildDir.path)
+
+        guard engine.configuredUserDataDir == userDataDir.path else {
             return .failure(.userDataDirMismatch(actual: engine.configuredUserDataDir))
         }
 
-        guard let inputEngine = RimeInputEngine(engine: engine,
-                                                schemaId: resolvedSchemaId()) else {
+        guard let inputEngine = RimeInputEngine(engine: engine, schemaId: resolvedSchemaId()) else {
             return .failure(.sessionCreationFailed)
         }
         return .success(inputEngine)
     }
 
-    /// 选中方案：优先用注入值，其次 App Group 的 `UserDefaults`，最后用默认方案。
+    /// 解析当前应使用的方案 ID：显式参数 → 持久化的选择 → 默认方案。
+    ///
+    /// App Group 可用时读写共享 `UserDefaults`；不可用时用扩展自身的
+    /// `UserDefaults.standard`（主 App 同样回退到自己的 standard）。
     public func resolvedSchemaId() -> String {
         if let selectedSchemaId, !selectedSchemaId.isEmpty {
             return selectedSchemaId
         }
         let defaults = userDefaults
             ?? AppGroupContainerResolver.resolve().makeUserDefaults()
-        if let stored = defaults?.string(forKey: AppGroup.selectedSchemaIdKey), !stored.isEmpty {
+            ?? .standard
+        if let stored = defaults.string(forKey: AppGroup.selectedSchemaIdKey), !stored.isEmpty {
             return stored
         }
         return AppGroup.defaultSchemaId
     }
 
-    // MARK: - 扩展环境的路径约定
-
-    /// 键盘扩展里 `shared_data_dir` 的位置。
-    ///
-    /// 扩展 bundle 位于 `MyTrime.app/PlugIns/MyTrimeKeyboard.appex`，
-    /// `Bundle.main.bundleURL` 上溯两级就是 `MyTrime.app`。
+    /// 键盘扩展 bundle 的 `RimeShared` 位置：`<App.app>/PlugIns/<Keyboard.appex>`
+    /// 向上两级到主 App bundle，再拼 `RimeShared`。
     public static func extensionSharedDataDir(extensionBundleURL: URL,
-                                              sharedDirectoryName: String = "RimeShared") -> URL {
+                                              fileManager: FileManager = .default) -> URL {
         extensionBundleURL
-            .deletingLastPathComponent()   // PlugIns
-            .deletingLastPathComponent()   // MyTrime.app
-            .appendingPathComponent(sharedDirectoryName, isDirectory: true)
+            .deletingLastPathComponent() // PlugIns
+            .deletingLastPathComponent() // MyTrime.app
+            .appendingPathComponent("RimeShared", isDirectory: true)
     }
 
-    /// 当前 App 的 `CFBundleVersion`（取不到时给 "0"，必然与版本戳不匹配，
-    /// 从而走“请打开 MyTrime 完成部署”的降级路径）。
-    public static func currentAppBuild(bundle: Bundle = .main) -> String {
-        (bundle.object(forInfoDictionaryKey: "CFBundleVersion") as? String) ?? "0"
-    }
-
-    /// 扩展侧的一站式引导：App Group 与共享数据目录就绪后调用 ``start()``。
-    ///
-    /// 注意：`FileManager.containerURL(forSecurityApplicationGroupIdentifier:)`
-    /// 只在 Darwin 上存在（swift-corelibs-foundation 没有），因此这一步放在
-    /// 扩展的 `KeyboardViewController` 里，本包只保留可跨平台类型检查的部分。
+    /// 按宿主 bundle 推导 `RimeShared` 并启动。
     public static func forPaths(paths: RimePaths,
                                 bundle: Bundle = .main,
                                 selectedSchemaId: String? = nil) -> Result<RimeInputEngine, KeyboardBootstrapFailure> {
         let bootstrap = KeyboardRimeBootstrap(
             paths: paths,
             sharedDataDir: extensionSharedDataDir(extensionBundleURL: bundle.bundleURL),
-            appBuild: currentAppBuild(bundle: bundle),
             selectedSchemaId: selectedSchemaId
         )
         return bootstrap.start()

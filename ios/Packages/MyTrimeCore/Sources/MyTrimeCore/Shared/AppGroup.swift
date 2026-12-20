@@ -88,8 +88,4 @@ public enum AppGroup {
     /// iOS 精简数据集（`ios/RimeData/default.yaml`）的 `schema_list` 只有
     /// `double_pinyin_flypy`、`tigress` 两项，第一项即默认。
     public static let defaultSchemaId = "double_pinyin_flypy"
-
-    /// App Group 不可用时（未签名构建 / 缺 entitlement）的降级目录名，
-    /// 位于 App 沙盒 `Library/Application Support/` 下。
-    public static let fallbackDirectoryName = "AppGroupFallback"
 }

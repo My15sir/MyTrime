@@ -11,7 +11,9 @@
 # 白名单只维护这一份）：
 #   1. 从 app/src/main/assets/shared 按白名单复制（不再整目录复制）；
 #   2. 再用 ios/RimeData/ 下的同名文件/目录覆盖（iOS 专用精简配置）；
-#   3. 打印最终文件清单；若出现 PY_c 开头的文件则失败。
+#   3. 若 ios/build/rime-prebuilt/ 存在（CI 预编译产物），复制为 <DST>/build/；
+#      MYTRIME_REQUIRE_PREBUILT=1 时缺失即失败（Release 构建强制要求）；
+#   4. 打印最终文件清单；若出现 PY_c 开头的文件则失败。
 #
 # 白名单刻意不含 PY_c.* 与 mytrime.trime.yaml（后者只在构建期给
 # gen-color-schemes.py / gen-symbol-panels.py 生成 JSON 用，不进 bundle）。
@@ -82,6 +84,22 @@ for entry in "${OVERRIDE_SRC}"/*; do
   cp -R "${entry}" "${DST}/${base}"
 done
 shopt -u nullglob
+
+# P8：构建期预编译的词库（CI 产出）随 IPA 放进 RimeShared/build/。
+PREBUILT_SRC="${IOS_DIR}/build/rime-prebuilt"
+if [ -d "${PREBUILT_SRC}" ]; then
+  rm -rf "${DST}/build"
+  cp -R "${PREBUILT_SRC}" "${DST}/build"
+  for required in default.yaml double_pinyin_flypy.schema.yaml tigress.schema.yaml; do
+    if [ ! -f "${DST}/build/${required}" ]; then
+      echo "error: 预编译词库缺少 build/${required}：${PREBUILT_SRC}" >&2
+      exit 1
+    fi
+  done
+elif [ "${MYTRIME_REQUIRE_PREBUILT:-0}" = "1" ]; then
+  echo "error: 缺少预编译词库：${PREBUILT_SRC}（MYTRIME_REQUIRE_PREBUILT=1）" >&2
+  exit 1
+fi
 
 for required in default.yaml double_pinyin_flypy.schema.yaml tigress.schema.yaml; do
   if [ ! -f "${DST}/${required}" ]; then
