@@ -116,18 +116,18 @@ final class AppViewModel: ObservableObject {
         guard case .idle = engineState else { return }
 
         guard let sharedDataDir = environment.sharedDataDir else {
-            engineState = .failed("App bundle 里找不到 RimeShared 共享数据")
+            engineState = .failed(message: "App bundle 里找不到 RimeShared 共享数据")
             return
         }
         let buildDir = sharedDataDir.appendingPathComponent("build", isDirectory: true)
         let info = PrebuiltDataInfo.inspect(buildDir: buildDir)
         prebuiltInfo = info
         guard let info, info.hasDefaultYaml else {
-            engineState = .failed("内置预编译词库缺失（RimeShared/build/default.yaml）")
+            engineState = .failed(message: "内置预编译词库缺失（RimeShared/build/default.yaml）")
             return
         }
         guard let engine else {
-            engineState = .failed("librime 初始化失败（rime_get_api 返回空）")
+            engineState = .failed(message: "librime 初始化失败（rime_get_api 返回空）")
             return
         }
 
@@ -139,13 +139,13 @@ final class AppViewModel: ObservableObject {
                      prebuiltDataDir: buildDir.path,
                      stagingDir: buildDir.path)
         guard engine.configuredUserDataDir == userDataDir.path else {
-            engineState = .failed("Rime 用户目录初始化失败")
+            engineState = .failed(message: "Rime 用户目录初始化失败")
             return
         }
 
         let schemas = engine.schemaList()
         guard !schemas.isEmpty else {
-            engineState = .failed("预编译词库没有可用方案")
+            engineState = .failed(message: "预编译词库没有可用方案")
             return
         }
         // 共享数据里的方案可能被改名/删除，兜底回到默认方案。
@@ -154,7 +154,7 @@ final class AppViewModel: ObservableObject {
             defaults.set(selectedSchemaId, forKey: AppGroup.selectedSchemaIdKey)
         }
         guard let inputEngine = RimeInputEngine(engine: engine, schemaId: selectedSchemaId) else {
-            engineState = .failed("无法创建 Rime 会话")
+            engineState = .failed(message: "无法创建 Rime 会话")
             return
         }
         previewEngineCache = inputEngine
