@@ -188,7 +188,14 @@ final class KeyboardPreviewUITests: XCTestCase {
                       "虎码输入 u 的首选应为“的”，实际：\(candidate.label)")
         attachScreenshot(app, name: "16-tigress-u-candidate")
 
-        // 再点一次应循环回小鹤双拼。
+        // 有候选时候选栏会盖住工具栏（KeyboardPanel.updateTopVisibility），
+        // 先空格上屏“的”，工具栏重新出现后再点方案键循环回小鹤双拼。
+        tapKey(app, "key.space")
+        let committed = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "value CONTAINS %@", "的"),
+            object: app.textFields["preview.textField"])
+        XCTAssertEqual(XCTWaiter().wait(for: [committed], timeout: 10), .completed,
+                       "虎码空格应上屏“的”，实际：\(textFieldValue(app))")
         tapKey(app, "toolbar.schema")
         let toFlypy = XCTNSPredicateExpectation(
             predicate: NSPredicate(format: "label CONTAINS %@", "鹤"),
@@ -204,7 +211,10 @@ final class KeyboardPreviewUITests: XCTestCase {
         waitForDeployment(app)
 
         let extensionRow = app.staticTexts["diagnostics.keyboardExtension"]
-        for _ in 0..<5 where !extensionRow.exists {
+        // 诊断区在列表底部；复制按钮是最后一行，滚到它可见为止
+        //（List 懒加载，屏幕外的行不在无障碍树里）。
+        let copyButton = element(app, "diagnostics.copy")
+        for _ in 0..<8 where !(copyButton.exists && copyButton.isHittable) {
             app.swipeUp()
         }
         XCTAssertTrue(extensionRow.waitForExistence(timeout: 15),
