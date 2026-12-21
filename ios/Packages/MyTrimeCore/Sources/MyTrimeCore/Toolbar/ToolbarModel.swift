@@ -5,12 +5,10 @@
 import Foundation
 
 /// 工具栏按钮触发的动作。
-///
-/// P6 精简：去掉 calculator / clipboard / settings，新增 switchSchema
-/// （在 `schema_list` 的方案间循环切换）。
 public enum ToolbarAction: String, Equatable, Sendable {
     case toggleMode
     case switchSchema
+    case clipboard
     case symbols
     case dismiss
 }
@@ -20,20 +18,26 @@ public struct ToolbarItem: Equatable, Sendable {
     public let identifier: String
     public let title: String
     public let action: ToolbarAction
+    /// SF Symbols 图标名；nil 表示直接显示 `title` 文字。
+    public let systemImage: String?
 
-    public init(identifier: String, title: String, action: ToolbarAction) {
+    public init(identifier: String,
+                title: String,
+                action: ToolbarAction,
+                systemImage: String? = nil) {
         self.identifier = identifier
         self.title = title
         self.action = action
+        self.systemImage = systemImage
     }
 }
 
-/// 工具栏模型：按钮顺序固定，`中/En` 显示的是当前 rime `ascii_mode`，
-/// 方案键显示当前方案短名（小鹤双拼→“鹤”、虎码→“虎”）。
+/// 工具栏模型：按钮顺序固定 5 键（中/En、鹤/虎、剪贴板、符、收起）。
 public struct ToolbarModel: Equatable, Sendable {
 
     public static let modeIdentifier = "toolbar.mode"
     public static let schemaIdentifier = "toolbar.schema"
+    public static let clipboardIdentifier = "toolbar.clipboard"
     public static let symbolsIdentifier = "toolbar.symbols"
     public static let dismissIdentifier = "toolbar.dismiss"
 
@@ -48,12 +52,24 @@ public struct ToolbarModel: Equatable, Sendable {
 
     public var items: [ToolbarItem] {
         [
-            ToolbarItem(identifier: Self.modeIdentifier, title: modeTitle, action: .toggleMode),
+            ToolbarItem(identifier: Self.modeIdentifier,
+                        title: modeTitle,
+                        action: .toggleMode),
             ToolbarItem(identifier: Self.schemaIdentifier,
                         title: schemaShortName,
                         action: .switchSchema),
-            ToolbarItem(identifier: Self.symbolsIdentifier, title: "符", action: .symbols),
-            ToolbarItem(identifier: Self.dismissIdentifier, title: "收起", action: .dismiss),
+            ToolbarItem(identifier: Self.clipboardIdentifier,
+                        title: "剪贴板",
+                        action: .clipboard,
+                        systemImage: "doc.on.clipboard"),
+            ToolbarItem(identifier: Self.symbolsIdentifier,
+                        title: "符",
+                        action: .symbols,
+                        systemImage: "face.smiling"),
+            ToolbarItem(identifier: Self.dismissIdentifier,
+                        title: "收起",
+                        action: .dismiss,
+                        systemImage: "keyboard.chevron.compact.down"),
         ]
     }
 

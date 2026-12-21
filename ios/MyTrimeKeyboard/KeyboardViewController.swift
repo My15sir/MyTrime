@@ -22,10 +22,11 @@ import UIKit
 @MainActor
 final class KeyboardViewController: UIInputViewController {
 
-    /// 键盘总高：候选栏 44pt + 键盘 216pt，接近系统中文键盘。
+    /// 竖屏默认总高（pt）：候选栏 44pt + 键盘 216pt。
     static let keyboardHeight: CGFloat = 260
 
     private var panel: KeyboardPanel?
+    private var heightConstraint: NSLayoutConstraint?
     private var engine: RimeInputEngine?
     /// `InputController` 记录的文本操作在这里落盘到 `textDocumentProxy`。
     private let textOutput = TextOutputBuffer()
@@ -57,12 +58,23 @@ final class KeyboardViewController: UIInputViewController {
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+        updateHeightConstraint()
         panel?.frame = view.bounds
         // `traitCollectionDidChange` 在 iOS 17 起被弃用，这里用布局时机比对外观，
         // 避免为了一个配色切换引入 `registerForTraitChanges` 的版本分支。
         if appliedStyle != traitCollection.userInterfaceStyle {
             applyTheme()
         }
+    }
+
+    override func viewWillTransition(to size: CGSize,
+                                     with coordinator: UIViewControllerTransitionCoordinator) {
+        super.viewWillTransition(to: size, with: coordinator)
+        coordinator.animate(alongsideTransition: { [weak self] _ in
+            self?.updateHeightConstraint()
+        }, completion: { [weak self] _ in
+            self?.updateHeightConstraint()
+        })
     }
 
     override func textDidChange(_ textInput: UITextInput?) {
@@ -114,9 +126,28 @@ final class KeyboardViewController: UIInputViewController {
 
     private func addHeightConstraint() {
         // 高优先级而非必需：系统对 inputView 高度有自己的约束，必需约束会冲突。
-        let height = view.heightAnchor.constraint(equalToConstant: Self.keyboardHeight)
+        let height = view.heightAnchor.constraint(equalToConstant: targetKeyboardHeight())
         height.priority = .defaultHigh
         height.isActive = true
+        heightConstraint = height
+    }
+
+    private func targetKeyboardHeight() -> CGFloat {
+        let screenBounds = UIScreen.main.bounds
+        return CGFloat(KeyboardSizing.totalHeight(
+            containerWidth: Double(view.bounds.width),
+            screenWidth: Double(screenBounds.width),
+            screenHeight: Double(screenBounds.height),
+            isPad: traitCollection.userInterfaceIdiom == .pad
+        ))
+    }
+
+    private func updateHeightConstraint() {
+        guard let heightConstraint else { return }
+        let target = targetKeyboardHeight()
+        if heightConstraint.constant != target {
+            heightConstraint.constant = target
+        }
     }
 
     /// 地球键必须走 `handleInputModeList(from:with:)`，系统会把手势事件一并传进来。

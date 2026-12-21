@@ -81,15 +81,16 @@ final class KeyboardPreviewUITests: XCTestCase {
         waitForEngineReady(app)
         openKeyboardPreview(app)
 
-        tapKey(app, "key.layout.english")
+        tapKey(app, "toolbar.mode")
         tapKey(app, "key.shift")
         tapKey(app, "key.h")
         tapKey(app, "key.i")
         attachScreenshot(app, name: "05-english-shift")
 
         var value = textFieldValue(app)
-        XCTAssertTrue(value.contains("Hi"), "Shift + h + i 应输出“Hi”，实际：\(value)")
+        XCTAssertTrue(value.contains("Hi"), "En 模式 Shift + h + i 应输出“Hi”，实际：\(value)")
 
+        tapKey(app, "toolbar.mode")
         tapKey(app, "key.layout.number")
         tapKey(app, "key.1")
         tapKey(app, "key.2")
@@ -97,6 +98,58 @@ final class KeyboardPreviewUITests: XCTestCase {
 
         value = textFieldValue(app)
         XCTAssertTrue(value.contains("12"), "数字布局应输出“12”，实际：\(value)")
+
+        tapKey(app, "key.layout.symbols")
+        tapKey(app, "key.symbol.plus")
+        value = textFieldValue(app)
+        XCTAssertTrue(value.contains("+"), "符号布局应输出“+”，实际：\(value)")
+    }
+
+    /// 虎码反查：切到虎码，在 z 键上滑触发 `` ` `` 进入反查，再输入 ni 出现候选。
+    @MainActor
+    func testBacktickSwipeEntersReverseLookup() throws {
+        let app = launchApp()
+        waitForEngineReady(app)
+        openKeyboardPreview(app)
+
+        tapKey(app, "toolbar.schema")
+        let toTigress = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label CONTAINS %@", "虎"),
+            object: element(app, "toolbar.schema"))
+        XCTAssertEqual(XCTWaiter().wait(for: [toTigress], timeout: 10), .completed,
+                       "应切到虎码，实际：\(element(app, "toolbar.schema").label)")
+
+        let zKey = element(app, "key.z")
+        XCTAssertTrue(zKey.waitForExistence(timeout: 15), "找不到 key.z")
+        let start = zKey.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        let end = start.withOffset(CGVector(dx: 0, dy: -40))
+        start.press(forDuration: 0.05, thenDragTo: end)
+
+        let preedit = element(app, "candidate.preedit")
+        XCTAssertTrue(preedit.waitForExistence(timeout: 15),
+                      "z 键上滑后未进入反查组字：\n\(app.debugDescription)")
+        XCTAssertTrue(preedit.label.contains("`") || preedit.label.contains("〔双拼〕"),
+                      "反查预编辑应含 ` 或〔双拼〕，实际：\(preedit.label)")
+
+        tapKey(app, "key.n")
+        tapKey(app, "key.i")
+        let firstCandidate = element(app, "candidate.0")
+        XCTAssertTrue(firstCandidate.waitForExistence(timeout: 15),
+                      "反查输入 ni 后没有出现候选：\n\(app.debugDescription)")
+        attachScreenshot(app, name: "20-tigress-reverse-lookup")
+    }
+
+    /// 第一排按键气泡：在 key.q 上长按并截图，供人工检查气泡位于按键上方。
+    @MainActor
+    func testTopRowPopupAboveKey() throws {
+        let app = launchApp()
+        waitForEngineReady(app)
+        openKeyboardPreview(app)
+
+        let qKey = element(app, "key.q")
+        XCTAssertTrue(qKey.waitForExistence(timeout: 15), "找不到 key.q")
+        qKey.press(forDuration: 0.3)
+        attachScreenshot(app, name: "21-popup-top-row")
     }
 
     /// 工具栏 `中/En` 切换后，rime 进入 ascii_mode，字母直接上屏。

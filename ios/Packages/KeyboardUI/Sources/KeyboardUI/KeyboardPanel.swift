@@ -74,6 +74,7 @@ public final class KeyboardPanel: UIView {
         addSubview(candidateBar)
         addSubview(toolbar)
         addSubview(keyboardView)
+        keyboardView.popupHost = self
         if let metrics {
             keyboardView.metrics = metrics
         }
@@ -155,7 +156,8 @@ public final class KeyboardPanel: UIView {
     }
 
     private func apply(_ state: InputControllerState) {
-        keyboardView.update(layout: controller.layout, shiftActive: state.rendersUppercase)
+        keyboardView.update(layout: controller.layout,
+                            shiftState: state.rendersUppercase ? state.shift : .off)
         candidateBar.update(snapshot: state.snapshot, statusMessage: state.statusMessage)
         toolbar.update(model: ToolbarModel(isAsciiMode: state.asciiMode,
                                            schemaShortName: currentSchemaShortName()))
@@ -198,6 +200,9 @@ public final class KeyboardPanel: UIView {
             onAfterAction?()
         case .switchSchema:
             switchToNextSchema()
+        case .clipboard:
+            // P9a 期间仅保留按钮外观，Task 8 接入剪贴板/常用语面板。
+            break
         case .symbols:
             showSymbolPanel()
         case .dismiss:

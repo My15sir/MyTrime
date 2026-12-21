@@ -45,7 +45,7 @@ public struct InputControllerState: Equatable, Sendable {
 
     /// 渲染时是否按大写显示字母键。
     public var rendersUppercase: Bool {
-        layoutKind == .english && shift.isActive
+        (layoutKind == .english || (layoutKind == .chinese && asciiMode)) && shift.isActive
     }
 }
 
@@ -63,8 +63,8 @@ public final class InputController {
     public static let doubleTapInterval: TimeInterval = 0.3
     /// 每次最多取多少候选（与 `RimeEngine.context(maxCandidates:)` 的默认值一致）。
     public static let candidateLimit = 100
-    /// 引擎不可用时给用户的提示（与 `ios/docs/DEVELOPMENT_PLAN.md` §3.1 一致）。
-    public static let notDeployedMessage = "请打开 MyTrime 完成部署"
+    /// 引擎不可用时给用户的提示。
+    public static let notDeployedMessage = "键盘词库未就绪"
 
     // MARK: - 依赖
 
@@ -100,9 +100,11 @@ public final class InputController {
     /// 用户点选方案后的回调（宿主用它把 `selectedSchemaId` 写到 App Group）。
     public var onSchemaSelected: ((String) -> Void)?
 
-    /// 当前布局（含地球键与否）。
+    /// 当前布局（含地球键与否、以及 asciiMode 对应的形状）。
     public var layout: KeyboardLayout {
-        KeyboardLayout.layout(state.layoutKind, needsInputModeSwitchKey: needsInputModeSwitchKey)
+        KeyboardLayout.layout(state.layoutKind,
+                              needsInputModeSwitchKey: needsInputModeSwitchKey,
+                              asciiMode: state.asciiMode)
     }
 
     /// 上一次按 Shift 的时间（双击判定）。
@@ -173,11 +175,19 @@ public final class InputController {
     public func toggleMode() {
         guard let engine, engine.isAvailable else {
             state.asciiMode.toggle()
+            if !state.asciiMode {
+                state.shift = .off
+                lastShiftTap = nil
+            }
             return
         }
         let next = !engine.option("ascii_mode")
         engine.setOption("ascii_mode", value: next)
         state.asciiMode = engine.option("ascii_mode")
+        if !state.asciiMode {
+            state.shift = .off
+            lastShiftTap = nil
+        }
         reloadSnapshot()
     }
 
@@ -333,6 +343,13 @@ public final class InputController {
     private func handleCharacter(_ text: String) {
         switch state.layoutKind {
         case .chinese:
+            if state.asciiMode, state.shift.isActive {
+                output.insertText(text.uppercased())
+                if state.shift == .once {
+                    state.shift = .off
+                }
+                return
+            }
             guard let engine, engine.isAvailable else {
                 // 未部署：降级为直接上屏，键盘仍然可用。
                 output.insertText(text)
@@ -357,7 +374,7 @@ public final class InputController {
                 state.shift = .off
             }
 
-        case .number:
+        case .number, .symbols:
             output.insertText(text)
         }
     }
@@ -424,7 +441,9 @@ public final class InputController {
     }
 
     private func handleShift() {
-        guard state.layoutKind == .english else { return }
+        guard state.layoutKind == .english || (state.layoutKind == .chinese && state.asciiMode) else {
+            return
+        }
         let timestamp = now()
         let isDoubleTap = lastShiftTap.map { timestamp.timeIntervalSince($0) <= InputController.doubleTapInterval } ?? false
         lastShiftTap = timestamp

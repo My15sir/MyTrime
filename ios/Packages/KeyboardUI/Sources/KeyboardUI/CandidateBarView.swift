@@ -33,16 +33,17 @@ public final class CandidateBarView: UIView {
         self.theme = theme
         let layout = UICollectionViewFlowLayout()
         layout.scrollDirection = .horizontal
-        layout.estimatedItemSize = CGSize(width: 56, height: 26)
+        layout.estimatedItemSize = CGSize(width: 56, height: 28)
         layout.minimumInteritemSpacing = 6
         layout.minimumLineSpacing = 6
         layout.sectionInset = UIEdgeInsets(top: 0, left: 10, bottom: 0, right: 10)
         collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
         super.init(frame: .zero)
 
-        preeditLabel.font = .systemFont(ofSize: 14, weight: .regular)
+        preeditLabel.font = .systemFont(ofSize: 12, weight: .regular)
         preeditLabel.lineBreakMode = .byTruncatingTail
         preeditLabel.isUserInteractionEnabled = false
+        preeditLabel.accessibilityIdentifier = "candidate.preedit"
         addSubview(preeditLabel)
 
         statusLabel.font = .systemFont(ofSize: 13, weight: .regular)
@@ -111,13 +112,13 @@ public final class CandidateBarView: UIView {
     public override func layoutSubviews() {
         super.layoutSubviews()
         let width = bounds.width
-        let preeditHeight: CGFloat = 18
+        let preeditHeight: CGFloat = 14
         preeditLabel.frame = CGRect(x: 10, y: 1, width: max(0, width - 20), height: preeditHeight)
-        statusLabel.frame = CGRect(x: 10, y: 1, width: max(0, width - 20), height: preeditHeight)
+        statusLabel.frame = CGRect(x: 10, y: 0, width: max(0, width - 20), height: bounds.height)
         collectionView.frame = CGRect(x: 0,
                                       y: preeditHeight + 2,
                                       width: width,
-                                      height: max(0, bounds.height - preeditHeight - 3))
+                                      height: max(0, bounds.height - preeditHeight - 2))
     }
 }
 
@@ -188,7 +189,7 @@ final class CandidateCell: UICollectionViewCell {
         let text = NSMutableAttributedString(
             string: candidate.text,
             attributes: [
-                .font: UIFont.systemFont(ofSize: 18, weight: .regular),
+                .font: UIFont.systemFont(ofSize: 17, weight: .regular),
                 .foregroundColor: isHighlighted ? theme.hilitedCandidateText : theme.candidateText,
             ]
         )

@@ -18,20 +18,7 @@ public enum KeyboardColor {
 
     /// 感知亮度（0…1），用于判断一个背景色是深还是浅。
     public static func luminance(of argb: UInt32) -> CGFloat {
-        let red = CGFloat((argb >> 16) & 0xFF) / 255
-        let green = CGFloat((argb >> 8) & 0xFF) / 255
-        let blue = CGFloat(argb & 0xFF) / 255
-        return 0.299 * red + 0.587 * green + 0.114 * blue
-    }
-
-    /// 按比例缩放 RGB（alpha 保持不变），用于从方案主色派生深色键盘色。
-    static func scaled(_ argb: UInt32, by factor: CGFloat) -> UInt32 {
-        func channel(_ shift: UInt32) -> UInt32 {
-            let value = CGFloat((argb >> shift) & 0xFF) * factor
-            return UInt32(max(0, min(255, value.rounded())))
-        }
-        let alpha = (argb >> 24) & 0xFF
-        return (alpha << 24) | (channel(16) << 16) | (channel(8) << 8) | channel(0)
+        CGFloat(ThemeDerivation.luminance(argb))
     }
 }
 
@@ -67,6 +54,10 @@ public struct KeyboardTheme {
         isDark && KeyboardColor.luminance(of: scheme.keyboardBackColor) > 0.6
     }
 
+    private var darkPalette: DarkPalette {
+        ThemeDerivation.darkPalette(backColor: scheme.backColor)
+    }
+
     // MARK: - 候选栏
 
     public var candidateBarBackground: UIColor {
@@ -78,7 +69,10 @@ public struct KeyboardTheme {
     }
 
     public var commentText: UIColor {
-        KeyboardColor.color(argb: scheme.commentTextColor)
+        let adjusted = ThemeDerivation.ensureContrast(text: scheme.commentTextColor,
+                                                      on: scheme.backColor,
+                                                      minDelta: 0.35)
+        return KeyboardColor.color(argb: adjusted)
     }
 
     public var hilitedCandidateText: UIColor {
@@ -104,14 +98,14 @@ public struct KeyboardTheme {
 
     public var keyboardBackground: UIColor {
         if derivesDarkKeyboardPalette {
-            return KeyboardColor.color(argb: KeyboardColor.scaled(scheme.backColor, by: 0.55))
+            return KeyboardColor.color(argb: darkPalette.keyboardBack)
         }
         return KeyboardColor.color(argb: scheme.keyboardBackColor)
     }
 
     public var keyBackground: UIColor {
         if derivesDarkKeyboardPalette {
-            return KeyboardColor.color(argb: KeyboardColor.scaled(scheme.backColor, by: 0.82))
+            return KeyboardColor.color(argb: darkPalette.keyBack)
         }
         return KeyboardColor.color(argb: scheme.keyBackColor)
     }
@@ -122,7 +116,7 @@ public struct KeyboardTheme {
 
     public var hilitedKeyBackground: UIColor {
         if derivesDarkKeyboardPalette {
-            return KeyboardColor.color(argb: KeyboardColor.scaled(scheme.backColor, by: 1.35))
+            return KeyboardColor.color(argb: darkPalette.hilitedKeyBack)
         }
         return KeyboardColor.color(argb: scheme.hilitedKeyBackColor)
     }
@@ -130,7 +124,7 @@ public struct KeyboardTheme {
     /// 关闭态功能键（Shift 未激活、123 等）。
     public var offKeyBackground: UIColor {
         if derivesDarkKeyboardPalette {
-            return KeyboardColor.color(argb: KeyboardColor.scaled(scheme.backColor, by: 0.68))
+            return KeyboardColor.color(argb: darkPalette.offKeyBack)
         }
         return KeyboardColor.color(argb: scheme.offKeyBackColor)
     }

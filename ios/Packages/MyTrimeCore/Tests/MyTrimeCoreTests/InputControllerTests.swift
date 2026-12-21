@@ -383,7 +383,7 @@ final class InputControllerTests: XCTestCase {
     func testNumberLayoutInsertsDirectly() {
         controller.handle(.switchLayout(.number))
         XCTAssertEqual(controller.state.layoutKind, .number)
-        XCTAssertEqual(controller.layout.rows.count, 3)
+        XCTAssertEqual(controller.layout.rows.count, 4)
 
         type("12")
         XCTAssertEqual(output.text, "12")

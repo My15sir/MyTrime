@@ -15,13 +15,15 @@ final class ToolbarModelTests: XCTestCase {
         XCTAssertEqual(model.items.map(\.identifier), [
             "toolbar.mode",
             "toolbar.schema",
+            "toolbar.clipboard",
             "toolbar.symbols",
             "toolbar.dismiss",
         ])
         XCTAssertEqual(model.items.map(\.action), [
-            .toggleMode, .switchSchema, .symbols, .dismiss,
+            .toggleMode, .switchSchema, .clipboard, .symbols, .dismiss,
         ])
-        XCTAssertEqual(model.items.map(\.title), ["中", "鹤", "符", "收起"])
+        XCTAssertEqual(model.items.map(\.title), ["中", "鹤", "剪贴板", "符", "收起"])
+        XCTAssertEqual(ToolbarModel.clipboardIdentifier, "toolbar.clipboard")
     }
 
     func testAsciiModeChangesOnlyModeButtonTitle() {
@@ -31,13 +33,23 @@ final class ToolbarModelTests: XCTestCase {
         XCTAssertEqual(model.items.first?.action, .toggleMode)
         XCTAssertEqual(model.items.map(\.identifier),
                        ToolbarModel(isAsciiMode: false, schemaShortName: "鹤").items.map(\.identifier))
-        XCTAssertEqual(model.items.map(\.title), ["En", "虎", "符", "收起"])
+        XCTAssertEqual(model.items.map(\.title), ["En", "虎", "剪贴板", "符", "收起"])
     }
 
-    /// P6：工具栏不再有计算器/剪贴板/设置按钮。
     func testRemovedActionsAreGone() {
         XCTAssertNil(ToolbarAction(rawValue: "calculator"))
-        XCTAssertNil(ToolbarAction(rawValue: "clipboard"))
         XCTAssertNil(ToolbarAction(rawValue: "settings"))
+        XCTAssertEqual(ToolbarAction(rawValue: "clipboard"), .clipboard)
+    }
+
+    func testIconItemsHaveSystemImage() {
+        let model = ToolbarModel(isAsciiMode: false, schemaShortName: "鹤")
+        XCTAssertEqual(model.items.map(\.systemImage), [
+            nil,
+            nil,
+            "doc.on.clipboard",
+            "face.smiling",
+            "keyboard.chevron.compact.down",
+        ])
     }
 }
