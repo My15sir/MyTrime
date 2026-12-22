@@ -59,4 +59,27 @@ final class InputControllerP9Tests: XCTestCase {
         XCTAssertEqual(output.text, "+")
         XCTAssertTrue(engine.processedKeycodes.isEmpty)
     }
+
+    func testInsertLiteralWhileComposingCommitsFirst() {
+        let (controller, _, output) = makeController()
+        for ch in ["n", "i"] {
+            controller.handle(.character(ch))
+        }
+        XCTAssertTrue(controller.state.snapshot.isComposing)
+        let firstCandidate = controller.state.snapshot.candidates.first?.text ?? ""
+        XCTAssertFalse(firstCandidate.isEmpty)
+
+        controller.insertLiteral("abc")
+        XCTAssertEqual(output.text, firstCandidate + "abc")
+        XCTAssertFalse(controller.state.snapshot.isComposing)
+
+        // 再验证候选与编码不同（nihao → 首选“你好”）时同样先提交首选再插入条目。
+        for ch in ["n", "i", "h", "a", "o"] {
+            controller.handle(.character(ch))
+        }
+        XCTAssertEqual(controller.state.snapshot.candidates.first?.text, "你好")
+        controller.insertLiteral("剪贴板内容")
+        XCTAssertEqual(output.text, firstCandidate + "abc" + "你好" + "剪贴板内容")
+        XCTAssertFalse(controller.state.snapshot.isComposing)
+    }
 }

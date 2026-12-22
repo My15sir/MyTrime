@@ -46,10 +46,21 @@ public final class KeyboardPanel: UIView {
     private let symbolStore: SymbolPanelStore?
     private let symbolHistoryDefaults: UserDefaults?
     private var symbolHistory: SymbolHistory
+    private let clipboardHistory: ClipboardHistory
+    private let phraseStore: PhraseStore
+    private let clipboardMonitor: ClipboardMonitor?
+
+    /// 宿主当前是否拥有「允许完全访问」权限（扩展每次 `viewWillAppear` 刷新）。
+    public var hasFullAccess: Bool {
+        didSet {
+            activeClipboardView?.hasFullAccess = hasFullAccess
+        }
+    }
 
     private var activePanel: UIView?
     private var activePanelThemeUpdater: ((KeyboardTheme) -> Void)?
     private var activeSymbolView: SymbolPanelView?
+    private var activeClipboardView: ClipboardPanelView?
     private var cachedSchemaId: String?
     private var cachedSchemaShortName = SchemaCycle.fallbackShortName
 
@@ -59,7 +70,11 @@ public final class KeyboardPanel: UIView {
     public init(controller: InputController,
                 theme: KeyboardTheme,
                 metrics: KeyboardView.Metrics? = nil,
-                symbolHistoryDefaults: UserDefaults? = nil) {
+                symbolHistoryDefaults: UserDefaults? = nil,
+                clipboard: ClipboardHistory? = nil,
+                phrases: PhraseStore? = nil,
+                clipboardMonitor: ClipboardMonitor? = nil,
+                hasFullAccess: Bool = false) {
         self.controller = controller
         self.theme = theme
         self.candidateBar = CandidateBarView(theme: theme)
@@ -68,6 +83,10 @@ public final class KeyboardPanel: UIView {
         self.symbolHistoryDefaults = symbolHistoryDefaults
         self.symbolHistory = SymbolHistory.load(from: symbolHistoryDefaults)
         self.symbolStore = Self.loadBundledSymbolStore()
+        self.clipboardHistory = clipboard ?? ClipboardHistory()
+        self.phraseStore = phrases ?? PhraseStore()
+        self.clipboardMonitor = clipboardMonitor
+        self.hasFullAccess = hasFullAccess
         super.init(frame: .zero)
 
         backgroundColor = theme.keyboardBackground
@@ -97,6 +116,18 @@ public final class KeyboardPanel: UIView {
         }
         toolbar.onAction = { [weak self] action in
             self?.handleToolbarAction(action)
+        }
+        toolbar.onTapClipboardSuggestion = { [weak self] in
+            guard let self, let entry = self.clipboardMonitor?.freshEntry else { return }
+            self.controller.insertLiteral(entry.text)
+            self.clipboardMonitor?.dismissFresh()
+            self.apply(self.controller.state)
+            self.onAfterAction?()
+        }
+        toolbar.onDismissClipboardSuggestion = { [weak self] in
+            guard let self else { return }
+            self.clipboardMonitor?.dismissFresh()
+            self.refreshClipboardSuggestion()
         }
         apply(controller.state)
     }
@@ -132,6 +163,11 @@ public final class KeyboardPanel: UIView {
         apply(controller.state)
     }
 
+    /// 刷新工具栏上的剪贴板快捷条（从 `ClipboardMonitor.freshEntry` 读取，过期自动隐藏）。
+    public func refreshClipboardSuggestion() {
+        toolbar.updateClipboardSuggestion(clipboardMonitor?.freshEntry?.text)
+    }
+
     // MARK: - 布局
 
     public override func layoutSubviews() {
@@ -161,6 +197,7 @@ public final class KeyboardPanel: UIView {
         candidateBar.update(snapshot: state.snapshot, statusMessage: state.statusMessage)
         toolbar.update(model: ToolbarModel(isAsciiMode: state.asciiMode,
                                            schemaShortName: currentSchemaShortName()))
+        refreshClipboardSuggestion()
         updateTopVisibility(for: state)
         onStateChange?(state)
     }
@@ -201,8 +238,7 @@ public final class KeyboardPanel: UIView {
         case .switchSchema:
             switchToNextSchema()
         case .clipboard:
-            // P9a 期间仅保留按钮外观，Task 8 接入剪贴板/常用语面板。
-            break
+            showClipboardPanel()
         case .symbols:
             showSymbolPanel()
         case .dismiss:
@@ -225,6 +261,7 @@ public final class KeyboardPanel: UIView {
     private func presentPanel(_ panel: UIView, themeUpdater: ((KeyboardTheme) -> Void)?) {
         activePanel?.removeFromSuperview()
         activeSymbolView = nil
+        activeClipboardView = nil
         activePanel = panel
         activePanelThemeUpdater = themeUpdater
         addSubview(panel)
@@ -239,8 +276,29 @@ public final class KeyboardPanel: UIView {
         activePanel = nil
         activePanelThemeUpdater = nil
         activeSymbolView = nil
+        activeClipboardView = nil
         apply(controller.state)
         setNeedsLayout()
+    }
+
+    private func showClipboardPanel() {
+        let clipboardPanel = ClipboardPanelView(history: clipboardHistory,
+                                                phrases: phraseStore,
+                                                hasFullAccess: hasFullAccess,
+                                                theme: theme)
+        clipboardPanel.onBack = { [weak self] in
+            self?.closePanel()
+        }
+        clipboardPanel.onInsert = { [weak self] text in
+            guard let self else { return }
+            self.controller.insertLiteral(text)
+            self.closePanel()
+            self.onAfterAction?()
+        }
+        presentPanel(clipboardPanel, themeUpdater: { [weak clipboardPanel] theme in
+            clipboardPanel?.theme = theme
+        })
+        activeClipboardView = clipboardPanel
     }
 
     private func showSymbolPanel() {

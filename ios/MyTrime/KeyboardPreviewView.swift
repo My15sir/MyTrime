@@ -52,10 +52,17 @@ final class KeyboardPreviewController: UIViewController {
 
     /// 与扩展一致：候选栏 44pt + 键盘 216pt。
     static let panelHeight: CGFloat = 260
+    /// UI 测试启动参数：往剪贴板历史注入一条文本并置为 fresh（不触碰系统剪贴板）。
+    static let uiTestClipboardSeedArgument = "-MyTrimeUITestClipboardSeed"
+    private static let uiTestResetStateArgument = "-MyTrimeUITestResetState"
 
     private let textField = UITextField()
     private let hintLabel = UILabel()
     private let panel: KeyboardPanel
+    private let clipboardHistory: ClipboardHistory
+    private let phraseStore: PhraseStore
+    private let clipboardMonitor: ClipboardMonitor
+    private let shouldPollSystemPasteboard: Bool
     /// `InputController` 记录的文本操作在这里落盘到上面的文本框。
     private let output = TextOutputBuffer()
     /// 预览文本框的内容（与 `textField.text` 同步，见 ``flushTextOutput``）。
@@ -74,10 +81,32 @@ final class KeyboardPreviewController: UIViewController {
         controller.onSchemaSelected = { selected in
             defaults.set(selected, forKey: AppGroup.selectedSchemaIdKey)
         }
+        let appSupport = FileManager.default.urls(for: .applicationSupportDirectory,
+                                                  in: .userDomainMask).first
+            ?? URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)
+                .appendingPathComponent("ApplicationSupport", isDirectory: true)
+        let clipboard = ClipboardHistory(fileURL: ClipboardStorage.clipboardURL(appSupport: appSupport))
+        let phrases = PhraseStore(fileURL: ClipboardStorage.phrasesURL(appSupport: appSupport))
+        let monitor = ClipboardMonitor(history: clipboard)
+        self.clipboardHistory = clipboard
+        self.phraseStore = phrases
+        self.clipboardMonitor = monitor
+
+        let args = ProcessInfo.processInfo.arguments
+        self.shouldPollSystemPasteboard = !args.contains(KeyboardPreviewController.uiTestResetStateArgument)
+        if let seedIndex = args.firstIndex(of: KeyboardPreviewController.uiTestClipboardSeedArgument),
+           seedIndex + 1 < args.count {
+            monitor.ingest(args[seedIndex + 1])
+        }
+
         // 用类名而不是 `Self.`：这里还在 `super.init` 之前，不碰 self。
         self.panel = KeyboardPanel(controller: controller,
                                    theme: KeyboardPreviewController.makeTheme(isDark: false),
-                                   symbolHistoryDefaults: UserDefaults.standard)
+                                   symbolHistoryDefaults: UserDefaults.standard,
+                                   clipboard: clipboard,
+                                   phrases: phrases,
+                                   clipboardMonitor: monitor,
+                                   hasFullAccess: true)
         super.init(nibName: nil, bundle: nil)
         panel.onAfterAction = { [weak self] in
             self?.flushTextOutput()
@@ -101,6 +130,14 @@ final class KeyboardPreviewController: UIViewController {
         configureTextField()
         configurePanel()
         applyTheme()
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        if shouldPollSystemPasteboard {
+            clipboardMonitor.poll(SystemPasteboard.shared, hasFullAccess: true)
+        }
+        panel.refreshClipboardSuggestion()
     }
 
     override func viewWillLayoutSubviews() {

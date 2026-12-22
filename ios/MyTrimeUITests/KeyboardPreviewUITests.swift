@@ -336,6 +336,65 @@ final class KeyboardPreviewUITests: XCTestCase {
                              "浅色模式下 symbols.back 按钮底色与底栏背景亮度差应 > 0.05，实际按钮底色 \(buttonBackgroundLuminance)，底栏 \(barLuminance)，差 \(backgroundDifference)")
     }
 
+    /// 剪贴板 / 常用语双标签面板：查看注入条目 → 左滑收藏到常用语 → 切常用语页点击上屏并回到键盘。
+    @MainActor
+    func testClipboardAndPhrasesPanel() throws {
+        let seedText = "MyTrime剪贴板测试"
+        let app = launchApp(extraArguments: ["-MyTrimeUITestClipboardSeed", seedText])
+        waitForEngineReady(app)
+        openKeyboardPreview(app)
+
+        tapKey(app, "toolbar.clipboard")
+        let clipItem = element(app, "clip.item.0")
+        XCTAssertTrue(clipItem.waitForExistence(timeout: 10),
+                      "剪贴板面板未显示 clip.item.0：\n\(app.debugDescription)")
+        XCTAssertTrue(clipItem.label.contains(seedText),
+                      "剪贴板首条应包含“\(seedText)”，实际：\(clipItem.label)")
+        attachScreenshot(app, name: "22-clipboard-panel")
+
+        clipItem.swipeLeft()
+        let favoriteButton = app.buttons["收藏"]
+        XCTAssertTrue(favoriteButton.waitForExistence(timeout: 10),
+                      "左滑 clip.item.0 后找不到“收藏”按钮：\n\(app.debugDescription)")
+        favoriteButton.tap()
+
+        tapKey(app, "clip.tab.phrases")
+        let phraseItem = element(app, "clip.item.0")
+        XCTAssertTrue(phraseItem.waitForExistence(timeout: 10),
+                      "切到常用语页后未显示 clip.item.0：\n\(app.debugDescription)")
+        XCTAssertTrue(phraseItem.label.contains(seedText),
+                      "常用语首条应包含“\(seedText)”，实际：\(phraseItem.label)")
+        attachScreenshot(app, name: "23-phrases-panel")
+
+        phraseItem.tap()
+        let value = textFieldValue(app)
+        XCTAssertTrue(value.contains(seedText),
+                      "点击常用语后文本框应包含“\(seedText)”，实际：\(value)")
+        XCTAssertTrue(element(app, "key.q").waitForExistence(timeout: 10),
+                      "点击常用语后应关闭面板回到字母键盘")
+    }
+
+    /// 剪贴板快捷条：工具栏中间展示刚复制条目，点击直接上屏。
+    @MainActor
+    func testClipboardSuggestionChip() throws {
+        let seedText = "MyTrime快捷条"
+        let app = launchApp(extraArguments: ["-MyTrimeUITestClipboardSeed", seedText])
+        waitForEngineReady(app)
+        openKeyboardPreview(app)
+
+        let chip = element(app, "toolbar.clipSuggestion")
+        XCTAssertTrue(chip.waitForExistence(timeout: 10),
+                      "工具栏未显示剪贴板快捷条：\n\(app.debugDescription)")
+        XCTAssertTrue(chip.label.contains(seedText),
+                      "剪贴板快捷条 label 应包含“\(seedText)”，实际：\(chip.label)")
+        attachScreenshot(app, name: "24-clip-suggestion")
+
+        chip.tap()
+        let value = textFieldValue(app)
+        XCTAssertTrue(value.contains(seedText),
+                      "点击剪贴板快捷条后文本框应包含“\(seedText)”，实际：\(value)")
+    }
+
     // MARK: - 辅助
 
     @MainActor

@@ -4,8 +4,8 @@
 // 公共构建设置：版本号与标识符单点定义，project.yml 通过 $(变量) 引用。
 
 // 版本
-MARKETING_VERSION = 0.2.0
-CURRENT_PROJECT_VERSION = 4
+MARKETING_VERSION = 0.3.0
+CURRENT_PROJECT_VERSION = 5
 
 // 标识符
 MYTRIME_APP_BUNDLE_ID = com.my15sir.mytrime

@@ -159,16 +159,4 @@ public struct KeyboardRimeBootstrap: @unchecked Sendable {
             .deletingLastPathComponent() // MyTrime.app
             .appendingPathComponent("RimeShared", isDirectory: true)
     }
-
-    /// 按宿主 bundle 推导 `RimeShared` 并启动。
-    public static func forPaths(paths: RimePaths,
-                                bundle: Bundle = .main,
-                                selectedSchemaId: String? = nil) -> Result<RimeInputEngine, KeyboardBootstrapFailure> {
-        let bootstrap = KeyboardRimeBootstrap(
-            paths: paths,
-            sharedDataDir: extensionSharedDataDir(extensionBundleURL: bundle.bundleURL),
-            selectedSchemaId: selectedSchemaId
-        )
-        return bootstrap.start()
-    }
 }

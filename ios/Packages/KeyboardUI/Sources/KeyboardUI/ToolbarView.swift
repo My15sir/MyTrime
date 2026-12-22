@@ -20,6 +20,8 @@ public final class ToolbarView: UIView {
     private static let leadingCount = 2
 
     public var onAction: (@MainActor (ToolbarAction) -> Void)?
+    public var onTapClipboardSuggestion: (@MainActor () -> Void)?
+    public var onDismissClipboardSuggestion: (@MainActor () -> Void)?
 
     public var theme: KeyboardTheme {
         didSet { applyTheme() }
@@ -28,6 +30,11 @@ public final class ToolbarView: UIView {
     private var model = ToolbarModel(isAsciiMode: false,
                                      schemaShortName: SchemaCycle.fallbackShortName)
     private var buttons: [UIButton] = []
+    private var suggestionText: String?
+
+    private let suggestionContainer = UIView()
+    private let suggestionButton = UIButton(type: .system)
+    private let suggestionCloseButton = UIButton(type: .system)
 
     public init(theme: KeyboardTheme) {
         self.theme = theme
@@ -49,6 +56,29 @@ public final class ToolbarView: UIView {
             addSubview(button)
             buttons.append(button)
         }
+
+        suggestionContainer.layer.cornerRadius = 6
+        suggestionContainer.layer.masksToBounds = true
+        suggestionContainer.isAccessibilityElement = false
+        suggestionContainer.isHidden = true
+        addSubview(suggestionContainer)
+
+        suggestionButton.accessibilityIdentifier = "toolbar.clipSuggestion"
+        suggestionButton.isAccessibilityElement = true
+        suggestionButton.accessibilityTraits = .button
+        suggestionButton.titleLabel?.font = .systemFont(ofSize: 12, weight: .regular)
+        suggestionButton.titleLabel?.lineBreakMode = .byTruncatingTail
+        suggestionButton.contentHorizontalAlignment = .leading
+        suggestionButton.addTarget(self, action: #selector(handleSuggestionTap), for: .touchUpInside)
+        suggestionContainer.addSubview(suggestionButton)
+
+        suggestionCloseButton.accessibilityIdentifier = "toolbar.clipSuggestion.close"
+        suggestionCloseButton.accessibilityLabel = "关闭剪贴板快捷条"
+        suggestionCloseButton.isAccessibilityElement = true
+        suggestionCloseButton.accessibilityTraits = .button
+        suggestionCloseButton.addTarget(self, action: #selector(handleSuggestionCloseTap), for: .touchUpInside)
+        suggestionContainer.addSubview(suggestionCloseButton)
+
         applyModel()
     }
 
@@ -62,6 +92,25 @@ public final class ToolbarView: UIView {
         applyModel()
     }
 
+    /// 更新工具栏中间区的剪贴板快捷条；传 nil 或空串隐藏。
+    public func updateClipboardSuggestion(_ text: String?) {
+        let preview: String?
+        if let text, !text.isEmpty {
+            let singleLine = text
+                .replacingOccurrences(of: "\r\n", with: " ")
+                .replacingOccurrences(of: "\n", with: " ")
+                .replacingOccurrences(of: "\r", with: " ")
+            preview = String(singleLine.prefix(20))
+        } else {
+            preview = nil
+        }
+        suggestionText = preview
+        suggestionButton.setTitle(preview, for: .normal)
+        suggestionButton.accessibilityLabel = preview
+        suggestionContainer.isHidden = (preview == nil)
+        setNeedsLayout()
+    }
+
     public override func layoutSubviews() {
         super.layoutSubviews()
         let y = max(0, (bounds.height - Self.buttonHeight) / 2)
@@ -70,11 +119,17 @@ public final class ToolbarView: UIView {
             let x = Self.horizontalInset + CGFloat(index) * (Self.buttonWidth + Self.buttonSpacing)
             buttons[index].frame = CGRect(x: x, y: y, width: Self.buttonWidth, height: Self.buttonHeight)
         }
+        let leadingEnd = Self.horizontalInset
+            + CGFloat(leadingCount) * Self.buttonWidth
+            + CGFloat(max(0, leadingCount - 1)) * Self.buttonSpacing
+
         let trailingCount = buttons.count - leadingCount
+        var trailingStart = bounds.width - Self.horizontalInset
         if trailingCount > 0 {
             let trailingWidth = CGFloat(trailingCount) * Self.buttonWidth
                 + CGFloat(trailingCount - 1) * Self.buttonSpacing
             let startX = max(Self.horizontalInset, bounds.width - Self.horizontalInset - trailingWidth)
+            trailingStart = startX
             for offset in 0..<trailingCount {
                 let x = startX + CGFloat(offset) * (Self.buttonWidth + Self.buttonSpacing)
                 buttons[leadingCount + offset].frame = CGRect(x: x,
@@ -82,6 +137,20 @@ public final class ToolbarView: UIView {
                                                               width: Self.buttonWidth,
                                                               height: Self.buttonHeight)
             }
+        }
+
+        let slotX = leadingEnd + Self.buttonSpacing
+        let slotWidth = trailingStart - Self.buttonSpacing - slotX
+        if suggestionText != nil, slotWidth >= 48 {
+            suggestionContainer.isHidden = false
+            suggestionContainer.frame = CGRect(x: slotX, y: y, width: slotWidth, height: Self.buttonHeight)
+            let closeW: CGFloat = 24
+            let textInset: CGFloat = 6
+            let textW = max(0, slotWidth - textInset - closeW)
+            suggestionButton.frame = CGRect(x: textInset, y: 0, width: textW, height: Self.buttonHeight)
+            suggestionCloseButton.frame = CGRect(x: slotWidth - closeW, y: 0, width: closeW, height: Self.buttonHeight)
+        } else {
+            suggestionContainer.isHidden = true
         }
     }
 
@@ -121,11 +190,25 @@ public final class ToolbarView: UIView {
                 button.setTitleColor(foreground, for: .normal)
             }
         }
+
+        suggestionContainer.backgroundColor = theme.keyBackground
+        suggestionButton.setTitleColor(theme.keyText, for: .normal)
+        let closeConfig = UIImage.SymbolConfiguration(pointSize: 11, weight: .semibold)
+        suggestionCloseButton.setImage(UIImage(systemName: "xmark", withConfiguration: closeConfig), for: .normal)
+        suggestionCloseButton.tintColor = theme.offKeyText
     }
 
     @objc private func handleTap(_ sender: UIButton) {
         let items = model.items
         guard items.indices.contains(sender.tag) else { return }
         onAction?(items[sender.tag].action)
+    }
+
+    @objc private func handleSuggestionTap() {
+        onTapClipboardSuggestion?()
+    }
+
+    @objc private func handleSuggestionCloseTap() {
+        onDismissClipboardSuggestion?()
     }
 }

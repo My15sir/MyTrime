@@ -28,6 +28,9 @@ final class KeyboardViewController: UIInputViewController {
     private var panel: KeyboardPanel?
     private var heightConstraint: NSLayoutConstraint?
     private var engine: RimeInputEngine?
+    private var clipboardHistory: ClipboardHistory?
+    private var phraseStore: PhraseStore?
+    private var clipboardMonitor: ClipboardMonitor?
     /// `InputController` 记录的文本操作在这里落盘到 `textDocumentProxy`。
     private let textOutput = TextOutputBuffer()
     private var didStartBootstrap = false
@@ -51,8 +54,10 @@ final class KeyboardViewController: UIInputViewController {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         panel?.needsInputModeSwitchKey = needsInputModeSwitchKey
+        panel?.hasFullAccess = hasFullAccess
         attachGlobeAction()
         updateReturnKeyType()
+        pollClipboard()
         startEngineBootstrapIfNeeded()
     }
 
@@ -80,6 +85,7 @@ final class KeyboardViewController: UIInputViewController {
     override func textDidChange(_ textInput: UITextInput?) {
         super.textDidChange(textInput)
         updateReturnKeyType()
+        pollClipboard()
     }
 
     override func didReceiveMemoryWarning() {
@@ -104,9 +110,21 @@ final class KeyboardViewController: UIInputViewController {
         controller.onSchemaSelected = { selected in
             defaults.set(selected, forKey: AppGroup.selectedSchemaIdKey)
         }
+        let appSupport = Self.applicationSupportDirectory()
+        let clipboard = ClipboardHistory(fileURL: ClipboardStorage.clipboardURL(appSupport: appSupport))
+        let phrases = PhraseStore(fileURL: ClipboardStorage.phrasesURL(appSupport: appSupport))
+        let monitor = ClipboardMonitor(history: clipboard)
+        self.clipboardHistory = clipboard
+        self.phraseStore = phrases
+        self.clipboardMonitor = monitor
+
         let panel = KeyboardPanel(controller: controller,
                                   theme: theme,
-                                  symbolHistoryDefaults: symbolDefaults)
+                                  symbolHistoryDefaults: symbolDefaults,
+                                  clipboard: clipboard,
+                                  phrases: phrases,
+                                  clipboardMonitor: monitor,
+                                  hasFullAccess: hasFullAccess)
         panel.frame = view.bounds
         panel.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         panel.onStateChange = { [weak self] _ in
@@ -164,6 +182,20 @@ final class KeyboardViewController: UIInputViewController {
 
     private func updateReturnKeyType() {
         panel?.updateReturnKeyType(textDocumentProxy.returnKeyType ?? .default)
+    }
+
+    private func pollClipboard() {
+        let fullAccess = hasFullAccess
+        panel?.hasFullAccess = fullAccess
+        clipboardMonitor?.poll(fullAccess ? SystemPasteboard.shared : nil,
+                               hasFullAccess: fullAccess)
+        panel?.refreshClipboardSuggestion()
+    }
+
+    private static func applicationSupportDirectory() -> URL {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+            ?? URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)
+                .appendingPathComponent("ApplicationSupport", isDirectory: true)
     }
 
     // MARK: - 配色
