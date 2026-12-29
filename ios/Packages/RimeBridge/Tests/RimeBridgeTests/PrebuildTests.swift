@@ -164,7 +164,7 @@ final class PrebuildTests: XCTestCase {
                        "小鹤双拼 nihc 首选不是“你好”：\(flypyContext.candidates.prefix(5).map(\.text))")
 
         // 雾凇词库：旧词库打不出的常用词应为首选。
-        for (code, word) in [("wzxbvifu", "微信支付"), ("qukklm", "区块链"), ("ihdmbc", "充电宝")] {
+        for (code, word) in [("wwxbvifu", "微信支付"), ("qukklm", "区块链"), ("isdmbc", "充电宝")] {
             engine.clearComposition(session: flypySession)
             XCTAssertTrue(engine.inputString(code, session: flypySession))
             let context = try XCTUnwrap(engine.context(session: flypySession, maxCandidates: 10))
