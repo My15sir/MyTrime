@@ -44,10 +44,11 @@ targets:
     deploymentTarget: "16.0"
     sources:
       - path: MyTrime
-      # 配色/符号 JSON 与扩展共用同一份文件（仓库里只有一份，两边各自打包一份）：
-      # 主 App 的“键盘预览”也要按同一套配色与符号面板渲染。
+      # 配色/符号/布局 JSON 与扩展共用同一份文件（仓库里只有一份，两边各自打包一份）：
+      # 主 App 的“键盘预览”也要按同一套配色、符号面板与布局渲染。
       - path: MyTrimeKeyboard/Resources/color_schemes.json
       - path: MyTrimeKeyboard/Resources/symbol_panels.json
+      - path: MyTrimeKeyboard/Resources/keyboard_layouts.json
     dependencies:
       - package: MyTrimeCore
         product: MyTrimeCore

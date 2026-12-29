@@ -58,9 +58,11 @@ jobs:
           .venv-generate/bin/pip install --quiet pyyaml pillow
           .venv-generate/bin/python ios/Scripts/gen-color-schemes.py
           .venv-generate/bin/python ios/Scripts/gen-symbol-panels.py
+          .venv-generate/bin/python ios/Scripts/gen-keyboard-layouts.py
           .venv-generate/bin/python ios/Scripts/gen-app-icon.py
           git diff --exit-code -- ios/MyTrimeKeyboard/Resources/color_schemes.json \
             ios/MyTrimeKeyboard/Resources/symbol_panels.json \
+            ios/MyTrimeKeyboard/Resources/keyboard_layouts.json \
             ios/MyTrime/Assets.xcassets
 
       - name: 运行 Python 脚本单元测试
@@ -530,10 +532,10 @@ jobs:
           fi
           test -x "$app/MyTrime"
           test -d "$app/PlugIns/MyTrimeKeyboard.appex"
-          # P3/P4：配色与符号面板资源必须同时打进 App 与扩展（同一份文件，两边各自一份副本）
+          # P3/P4/P10：配色、符号面板与布局资源必须同时打进 App 与扩展（同一份文件，两边各自一份副本）
           appex="$app/PlugIns/MyTrimeKeyboard.appex"
           for bundle in "$app" "$appex"; do
-            for resource in color_schemes.json symbol_panels.json; do
+            for resource in color_schemes.json symbol_panels.json keyboard_layouts.json; do
               if [ ! -f "$bundle/$resource" ]; then
                 echo "error: $bundle 内缺少 $resource" >&2
                 ls -la "$bundle" >&2
@@ -549,6 +551,8 @@ jobs:
           for bundle in "$app" "$appex"; do
             python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); n=len(d["panels"]); items=sum(len(p["items"]) for p in d["panels"]); print(sys.argv[2], "符号面板数:", n, "条目数:", items); sys.exit(0 if n > 0 and items > 0 else 1)' \
               "$bundle/symbol_panels.json" "${bundle#*/}"
+            python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); kbs=d["keyboards"]; print(sys.argv[2], "布局:", sorted(kbs)); sys.exit(0 if set(kbs) == {"default", "number"} else 1)' \
+              "$bundle/keyboard_layouts.json" "${bundle#*/}"
           done
           echo "--- 体积"
           du -sh "$app" "$app/RimeShared" "$appex"

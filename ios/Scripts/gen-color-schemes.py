@@ -62,7 +62,43 @@ COLOR_FIELDS = (
     "key_symbol_color",
 )
 
+KEY_COLOR_REF_FIELDS = (
+    "key_back_color",
+    "key_text_color",
+    "key_symbol_color",
+    "hilited_key_back_color",
+    "hilited_key_text_color",
+)
+
+LAYOUT_KEYBOARDS = ("default", "number")
+
 SCHEMA_VERSION = 1
+
+
+def referenced_custom_color_names(data: dict) -> set[str]:
+    """提取 default / number 布局按键实际引用的自定义色名。"""
+    keyboards = data.get("preset_keyboards")
+    if not isinstance(keyboards, dict):
+        return set()
+    standard_fields = set(COLOR_FIELDS)
+    refs: set[str] = set()
+    for kb_name in LAYOUT_KEYBOARDS:
+        kb = keyboards.get(kb_name)
+        if not isinstance(kb, dict):
+            continue
+        keys = kb.get("keys")
+        if not isinstance(keys, list):
+            continue
+        for entry in keys:
+            if not isinstance(entry, dict):
+                continue
+            if entry.get("click") in (None, ""):
+                continue
+            for field in KEY_COLOR_REF_FIELDS:
+                val = entry.get(field)
+                if isinstance(val, str) and val and val not in standard_fields:
+                    refs.add(val)
+    return refs
 
 
 def load_yaml(path: Path) -> dict:
@@ -84,6 +120,8 @@ def build_document(data: dict) -> dict:
     fallback = data.get("fallback_colors") or {}
     if not isinstance(fallback, dict):
         raise SystemExit("error: fallback_colors 不是映射")
+
+    custom_refs = sorted(referenced_custom_color_names(data))
 
     entries = []
     for scheme_id in sorted(schemes):
@@ -107,6 +145,21 @@ def build_document(data: dict) -> dict:
         if not colors:
             raise SystemExit(f"error: 方案 {scheme_id} 一个颜色字段都没有")
 
+        custom_colors = {}
+        for ref in custom_refs:
+            value = raw.get(ref)
+            if value is None:
+                continue
+            if not isinstance(value, int) or isinstance(value, bool):
+                raise SystemExit(
+                    f"error: 方案 {scheme_id} 的自定义色 {ref} 不是整数：{value!r}"
+                )
+            if not 0 <= value <= 0xFFFFFFFF:
+                raise SystemExit(
+                    f"error: 方案 {scheme_id} 的自定义色 {ref} 超出 ARGB 范围：{value}"
+                )
+            custom_colors[ref] = value
+
         entry = {"id": scheme_id, "name": str(raw.get("name") or scheme_id)}
         # 深/浅配对（数据里只有 steam.light_scheme = default）。
         for key, target in (("dark_scheme", "darkScheme"), ("light_scheme", "lightScheme")):
@@ -114,6 +167,7 @@ def build_document(data: dict) -> dict:
             if isinstance(paired, str) and paired:
                 entry[target] = paired
         entry["colors"] = {field: colors[field] for field in sorted(colors)}
+        entry["custom_colors"] = {ref: custom_colors[ref] for ref in sorted(custom_colors)}
         entries.append(entry)
 
     if not any(entry["id"] == "default" for entry in entries):

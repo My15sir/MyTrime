@@ -1,0 +1,1267 @@
+{
+  "generated_from": "app/src/main/assets/shared/mytrime.trime.yaml",
+  "keyboards": {
+    "default": {
+      "rows": [
+        {
+          "items": [
+            {
+              "action": {
+                "type": "character",
+                "value": "q"
+              },
+              "colors": {
+                "back": "AAA",
+                "hilited_back": "AAH"
+              },
+              "gestures": {
+                "long_press": {
+                  "type": "character",
+                  "value": "1"
+                },
+                "swipe_up": {
+                  "type": "character",
+                  "value": "1"
+                }
+              },
+              "id": "key.q",
+              "label": "q",
+              "symbol_label": "1",
+              "width": 10
+            },
+            {
+              "action": {
+                "type": "character",
+                "value": "w"
+              },
+              "colors": {
+                "back": "BBB",
+                "hilited_back": "BBH"
+              },
+              "gestures": {
+                "long_press": {
+                  "type": "character",
+                  "value": "2"
+                },
+                "swipe_up": {
+                  "type": "character",
+                  "value": "2"
+                }
+              },
+              "id": "key.w",
+              "label": "w",
+              "symbol_label": "2",
+              "width": 10
+            },
+            {
+              "action": {
+                "type": "character",
+                "value": "e"
+              },
+              "colors": {
+                "back": "CCC",
+                "hilited_back": "CCH"
+              },
+              "gestures": {
+                "long_press": {
+                  "type": "character",
+                  "value": "3"
+                },
+                "swipe_up": {
+                  "type": "character",
+                  "value": "3"
+                }
+              },
+              "id": "key.e",
+              "label": "e",
+              "symbol_label": "3",
+              "width": 10
+            },
+            {
+              "action": {
+                "type": "character",
+                "value": "r"
+              },
+              "colors": {
+                "back": "AAA",
+                "hilited_back": "AAH"
+              },
+              "gestures": {
+                "long_press": {
+                  "type": "character",
+                  "value": "4"
+                },
+                "swipe_up": {
+                  "type": "character",
+                  "value": "4"
+                }
+              },
+              "id": "key.r",
+              "label": "r",
+              "symbol_label": "4",
+              "width": 10
+            },
+            {
+              "action": {
+                "type": "character",
+                "value": "t"
+              },
+              "colors": {
+                "back": "BBB",
+                "hilited_back": "BBH"
+              },
+              "gestures": {
+                "long_press": {
+                  "type": "character",
+                  "value": "5"
+                },
+                "swipe_up": {
+                  "type": "character",
+                  "value": "5"
+                }
+              },
+              "id": "key.t",
+              "label": "t",
+              "symbol_label": "5",
+              "width": 10
+            },
+            {
+              "action": {
+                "type": "character",
+                "value": "y"
+              },
+              "colors": {
+                "back": "CCC",
+                "hilited_back": "CCH"
+              },
+              "gestures": {
+                "long_press": {
+                  "type": "character",
+                  "value": "6"
+                },
+                "swipe_up": {
+                  "type": "character",
+                  "value": "6"
+                }
+              },
+              "id": "key.y",
+              "label": "y",
+              "symbol_label": "6",
+              "width": 10
+            },
+            {
+              "action": {
+                "type": "character",
+                "value": "u"
+              },
+              "colors": {
+                "back": "AAA",
+                "hilited_back": "AAH"
+              },
+              "gestures": {
+                "long_press": {
+                  "type": "character",
+                  "value": "7"
+                },
+                "swipe_up": {
+                  "type": "character",
+                  "value": "7"
+                }
+              },
+              "id": "key.u",
+              "label": "u",
+              "symbol_label": "7",
+              "width": 10
+            },
+            {
+              "action": {
+                "type": "character",
+                "value": "i"
+              },
+              "colors": {
+                "back": "BBB",
+                "hilited_back": "BBH"
+              },
+              "gestures": {
+                "long_press": {
+                  "type": "character",
+                  "value": "8"
+                },
+                "swipe_up": {
+                  "type": "character",
+                  "value": "8"
+                }
+              },
+              "id": "key.i",
+              "label": "i",
+              "symbol_label": "8",
+              "width": 10
+            },
+            {
+              "action": {
+                "type": "character",
+                "value": "o"
+              },
+              "colors": {
+                "back": "CCC",
+                "hilited_back": "CCH"
+              },
+              "gestures": {
+                "long_press": {
+                  "type": "character",
+                  "value": "9"
+                },
+                "swipe_up": {
+                  "type": "character",
+                  "value": "9"
+                }
+              },
+              "id": "key.o",
+              "label": "o",
+              "symbol_label": "9",
+              "width": 10
+            },
+            {
+              "action": {
+                "type": "character",
+                "value": "p"
+              },
+              "colors": {
+                "back": "AAA",
+                "hilited_back": "AAH"
+              },
+              "gestures": {
+                "long_press": {
+                  "type": "character",
+                  "value": "0"
+                },
+                "swipe_up": {
+                  "type": "character",
+                  "value": "0"
+                }
+              },
+              "id": "key.p",
+              "label": "p",
+              "symbol_label": "0",
+              "width": 10
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "spacer": 5
+            },
+            {
+              "action": {
+                "type": "character",
+                "value": "a"
+              },
+              "colors": {
+                "back": "AAA",
+                "hilited_back": "AAH"
+              },
+              "gestures": {
+                "long_press": {
+                  "type": "character",
+                  "value": "="
+                },
+                "swipe_up": {
+                  "type": "character",
+                  "value": "="
+                }
+              },
+              "id": "key.a",
+              "label": "a",
+              "symbol_label": "=",
+              "width": 10
+            },
+            {
+              "action": {
+                "type": "character",
+                "value": "s"
+              },
+              "colors": {
+                "back": "BBB",
+                "hilited_back": "BBH"
+              },
+              "gestures": {
+                "long_press": {
+                  "type": "character",
+                  "value": "@"
+                },
+                "swipe_up": {
+                  "type": "character",
+                  "value": "@"
+                }
+              },
+              "id": "key.s",
+              "label": "s",
+              "symbol_label": "@",
+              "width": 10
+            },
+            {
+              "action": {
+                "type": "character",
+                "value": "d"
+              },
+              "colors": {
+                "back": "CCC",
+                "hilited_back": "CCH"
+              },
+              "gestures": {
+                "long_press": {
+                  "type": "date",
+                  "value": " yyyy-MM-dd "
+                },
+                "swipe_up": {
+                  "type": "date",
+                  "value": "HH:mm:ss"
+                }
+              },
+              "id": "key.d",
+              "label": "d",
+              "symbol_label": "日期",
+              "width": 10
+            },
+            {
+              "action": {
+                "type": "character",
+                "value": "f"
+              },
+              "colors": {
+                "back": "AAA",
+                "hilited_back": "AAH"
+              },
+              "gestures": {
+                "long_press": {
+                  "type": "character",
+                  "value": ";"
+                },
+                "swipe_up": {
+                  "type": "character",
+                  "value": ";"
+                }
+              },
+              "id": "key.f",
+              "label": "f",
+              "symbol_label": ";",
+              "width": 10
+            },
+            {
+              "action": {
+                "type": "character",
+                "value": "g"
+              },
+              "colors": {
+                "back": "BBB",
+                "hilited_back": "BBH"
+              },
+              "gestures": {
+                "long_press": {
+                  "type": "panel",
+                  "value": "symbols"
+                },
+                "swipe_down": {
+                  "type": "dismiss"
+                },
+                "swipe_up": {
+                  "type": "panel",
+                  "value": "symbols"
+                }
+              },
+              "id": "key.g",
+              "label": "g",
+              "symbol_label": "符号",
+              "symbol_size": 11,
+              "width": 10
+            },
+            {
+              "action": {
+                "type": "character",
+                "value": "h"
+              },
+              "colors": {
+                "back": "CCC",
+                "hilited_back": "CCH"
+              },
+              "gestures": {
+                "long_press": {
+                  "type": "character",
+                  "value": "+"
+                },
+                "swipe_up": {
+                  "type": "character",
+                  "value": "+"
+                }
+              },
+              "id": "key.h",
+              "label": "h",
+              "symbol_label": "+",
+              "width": 10
+            },
+            {
+              "action": {
+                "type": "character",
+                "value": "j"
+              },
+              "colors": {
+                "back": "AAA",
+                "hilited_back": "AAH"
+              },
+              "gestures": {
+                "long_press": {
+                  "type": "character",
+                  "value": "-"
+                },
+                "swipe_up": {
+                  "type": "character",
+                  "value": "-"
+                }
+              },
+              "id": "key.j",
+              "label": "j",
+              "symbol_label": "-",
+              "width": 10
+            },
+            {
+              "action": {
+                "type": "character",
+                "value": "k"
+              },
+              "colors": {
+                "back": "BBB",
+                "hilited_back": "BBH"
+              },
+              "gestures": {
+                "long_press": {
+                  "type": "pair",
+                  "value": "\"\""
+                },
+                "swipe_left": {
+                  "type": "character",
+                  "value": "\""
+                },
+                "swipe_right": {
+                  "type": "character",
+                  "value": "\""
+                },
+                "swipe_up": {
+                  "type": "pair",
+                  "value": "\"\""
+                }
+              },
+              "id": "key.k",
+              "label": "k",
+              "symbol_label": "\"\"",
+              "width": 10
+            },
+            {
+              "action": {
+                "type": "character",
+                "value": "l"
+              },
+              "colors": {
+                "back": "CCC",
+                "hilited_back": "CCH"
+              },
+              "gestures": {
+                "long_press": {
+                  "type": "pair",
+                  "value": "''"
+                },
+                "swipe_left": {
+                  "type": "character",
+                  "value": "'"
+                },
+                "swipe_right": {
+                  "type": "character",
+                  "value": "'"
+                },
+                "swipe_up": {
+                  "type": "pair",
+                  "value": "''"
+                }
+              },
+              "id": "key.l",
+              "label": "l",
+              "symbol_label": "''",
+              "width": 10
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "action": {
+                "type": "shift"
+              },
+              "colors": {},
+              "composing_action": {
+                "type": "escape"
+              },
+              "composing_label": "取消",
+              "gestures": {},
+              "id": "key.shift",
+              "label": "Shift",
+              "text_size": 16,
+              "width": 13
+            },
+            {
+              "spacer": 2
+            },
+            {
+              "action": {
+                "type": "character",
+                "value": "z"
+              },
+              "colors": {
+                "back": "AAA",
+                "hilited_back": "AAH"
+              },
+              "gestures": {
+                "long_press": {
+                  "type": "character",
+                  "value": "`"
+                },
+                "swipe_up": {
+                  "type": "character",
+                  "value": "`"
+                }
+              },
+              "id": "key.z",
+              "label": "z",
+              "symbol_label": "`",
+              "width": 10
+            },
+            {
+              "action": {
+                "type": "character",
+                "value": "x"
+              },
+              "colors": {
+                "back": "BBB",
+                "hilited_back": "BBH"
+              },
+              "gestures": {
+                "long_press": {
+                  "type": "character",
+                  "value": "^"
+                },
+                "swipe_up": {
+                  "type": "edit",
+                  "value": "cut"
+                }
+              },
+              "id": "key.x",
+              "label": "x",
+              "symbol_label": "^",
+              "width": 10
+            },
+            {
+              "action": {
+                "type": "character",
+                "value": "c"
+              },
+              "colors": {
+                "back": "CCC",
+                "hilited_back": "CCH"
+              },
+              "gestures": {
+                "long_press": {
+                  "type": "character",
+                  "value": ":"
+                },
+                "swipe_up": {
+                  "type": "edit",
+                  "value": "copy"
+                }
+              },
+              "id": "key.c",
+              "label": "c",
+              "symbol_label": ":",
+              "width": 10
+            },
+            {
+              "action": {
+                "type": "character",
+                "value": "v"
+              },
+              "colors": {
+                "back": "AAA",
+                "hilited_back": "AAH"
+              },
+              "gestures": {
+                "long_press": {
+                  "type": "panel",
+                  "value": "clipboard"
+                },
+                "swipe_up": {
+                  "type": "edit",
+                  "value": "paste"
+                }
+              },
+              "id": "key.v",
+              "label": "v",
+              "symbol_label": "剪贴",
+              "width": 10
+            },
+            {
+              "action": {
+                "type": "character",
+                "value": "b"
+              },
+              "colors": {
+                "back": "BBB",
+                "hilited_back": "BBH"
+              },
+              "gestures": {
+                "long_press": {
+                  "type": "character",
+                  "value": "/"
+                },
+                "swipe_up": {
+                  "type": "character",
+                  "value": "/"
+                }
+              },
+              "id": "key.b",
+              "label": "b",
+              "symbol_label": "/",
+              "width": 10
+            },
+            {
+              "action": {
+                "type": "character",
+                "value": "n"
+              },
+              "colors": {
+                "back": "CCC",
+                "hilited_back": "CCH"
+              },
+              "gestures": {
+                "long_press": {
+                  "type": "pair",
+                  "value": "[]"
+                },
+                "swipe_left": {
+                  "type": "character",
+                  "value": "["
+                },
+                "swipe_right": {
+                  "type": "character",
+                  "value": "]"
+                },
+                "swipe_up": {
+                  "type": "pair",
+                  "value": "[]"
+                }
+              },
+              "id": "key.n",
+              "label": "n",
+              "symbol_label": "[]",
+              "width": 10
+            },
+            {
+              "action": {
+                "type": "character",
+                "value": "m"
+              },
+              "colors": {
+                "back": "AAA",
+                "hilited_back": "AAH"
+              },
+              "gestures": {
+                "long_press": {
+                  "type": "pair",
+                  "value": "()"
+                },
+                "swipe_left": {
+                  "type": "character",
+                  "value": "("
+                },
+                "swipe_right": {
+                  "type": "character",
+                  "value": ")"
+                },
+                "swipe_up": {
+                  "type": "pair",
+                  "value": "()"
+                }
+              },
+              "id": "key.m",
+              "label": "m",
+              "symbol_label": "()",
+              "width": 10
+            },
+            {
+              "spacer": 2
+            },
+            {
+              "action": {
+                "type": "backspace"
+              },
+              "colors": {
+                "back": "bksb",
+                "hilited_back": "bksh",
+                "symbol": "bkss",
+                "text": "bkst"
+              },
+              "gestures": {
+                "swipe_left": {
+                  "type": "clear"
+                }
+              },
+              "id": "key.backspace",
+              "label": "退格",
+              "repeatable": true,
+              "text_size": 21,
+              "width": 13
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "action": {
+                "type": "keyboard",
+                "value": "number"
+              },
+              "ascii_label": "123",
+              "colors": {
+                "back": "gnb",
+                "hilited_back": "gnh",
+                "symbol": "gns"
+              },
+              "gestures": {
+                "long_press": {
+                  "type": "panel",
+                  "value": "symbols"
+                },
+                "swipe_down": {
+                  "type": "next_schema"
+                }
+              },
+              "id": "key.layout.number",
+              "label": "?123",
+              "symbol_label": "符号",
+              "text_size": 16,
+              "width": 17
+            },
+            {
+              "action": {
+                "type": "character",
+                "value": ","
+              },
+              "ascii_label": ",",
+              "colors": {
+                "back": "bdb",
+                "hilited_back": "bdh"
+              },
+              "gestures": {
+                "long_press": {
+                  "type": "character",
+                  "value": "!"
+                },
+                "swipe_up": {
+                  "type": "character",
+                  "value": "!"
+                }
+              },
+              "id": "key.comma",
+              "label": "，",
+              "symbol_label": "!",
+              "text_size": 16,
+              "width": 14
+            },
+            {
+              "action": {
+                "type": "space"
+              },
+              "ascii_label": "_______",
+              "colors": {
+                "back": "kgb",
+                "hilited_back": "kgh",
+                "symbol": "kgs",
+                "text": "kgt"
+              },
+              "gestures": {
+                "long_press": {
+                  "type": "toggle_ascii"
+                },
+                "swipe_left": {
+                  "type": "cursor",
+                  "value": -1
+                },
+                "swipe_right": {
+                  "type": "cursor",
+                  "value": 1
+                }
+              },
+              "id": "key.space",
+              "label": "空格",
+              "slide_cursor": true,
+              "symbol_label": "中文",
+              "text_size": 18,
+              "width": 38
+            },
+            {
+              "action": {
+                "type": "character",
+                "value": "."
+              },
+              "ascii_label": ".",
+              "colors": {
+                "back": "bdb",
+                "hilited_back": "bdh"
+              },
+              "gestures": {
+                "long_press": {
+                  "type": "panel",
+                  "value": "clipboard"
+                },
+                "swipe_up": {
+                  "type": "character",
+                  "value": "?"
+                }
+              },
+              "id": "key.period",
+              "label": "。",
+              "symbol_label": "剪贴",
+              "text_size": 16,
+              "width": 14
+            },
+            {
+              "action": {
+                "type": "return"
+              },
+              "colors": {
+                "back": "hcb",
+                "hilited_back": "hch",
+                "hilited_text": "hcht",
+                "symbol": "hcs",
+                "text": "hct"
+              },
+              "gestures": {},
+              "id": "key.return",
+              "label": "换行",
+              "text_size": 16,
+              "width": 17
+            }
+          ]
+        }
+      ]
+    },
+    "number": {
+      "rows": [
+        {
+          "items": [
+            {
+              "action": {
+                "type": "pair",
+                "value": "{}"
+              },
+              "colors": {
+                "back": "bgn",
+                "text": "tgn"
+              },
+              "gestures": {
+                "long_press": {
+                  "type": "pair",
+                  "value": "【】"
+                }
+              },
+              "id": "key.pair.brace",
+              "label": "{}",
+              "symbol_label": "【】",
+              "width": 16.6
+            },
+            {
+              "action": {
+                "type": "character",
+                "value": "+"
+              },
+              "colors": {
+                "back": "bgn",
+                "text": "tgn"
+              },
+              "gestures": {
+                "long_press": {
+                  "type": "character",
+                  "value": "#"
+                }
+              },
+              "id": "key.symbol.plus",
+              "label": "+",
+              "symbol_label": "#",
+              "width": 16.6
+            },
+            {
+              "action": {
+                "type": "character",
+                "value": "1"
+              },
+              "colors": {},
+              "gestures": {},
+              "id": "key.1",
+              "label": "1",
+              "width": 16.6
+            },
+            {
+              "action": {
+                "type": "character",
+                "value": "2"
+              },
+              "colors": {},
+              "gestures": {},
+              "id": "key.2",
+              "label": "2",
+              "width": 16.6
+            },
+            {
+              "action": {
+                "type": "character",
+                "value": "3"
+              },
+              "colors": {},
+              "gestures": {},
+              "id": "key.3",
+              "label": "3",
+              "width": 16.6
+            },
+            {
+              "action": {
+                "type": "space"
+              },
+              "colors": {
+                "back": "bgn",
+                "text": "tgn"
+              },
+              "gestures": {},
+              "id": "key.space",
+              "label": "空格",
+              "width": 16.6
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "action": {
+                "type": "character",
+                "value": "_"
+              },
+              "colors": {
+                "back": "bgn",
+                "text": "tgn"
+              },
+              "gestures": {
+                "long_press": {
+                  "type": "pair",
+                  "value": "[]"
+                }
+              },
+              "id": "key.symbol.underscore",
+              "label": "_",
+              "symbol_label": "[]",
+              "width": 16.6
+            },
+            {
+              "action": {
+                "type": "character",
+                "value": "-"
+              },
+              "colors": {
+                "back": "bgn",
+                "text": "tgn"
+              },
+              "gestures": {
+                "long_press": {
+                  "type": "character",
+                  "value": "%"
+                }
+              },
+              "id": "key.symbol.hyphen",
+              "label": "-",
+              "symbol_label": "%",
+              "width": 16.6
+            },
+            {
+              "action": {
+                "type": "character",
+                "value": "4"
+              },
+              "colors": {},
+              "gestures": {},
+              "id": "key.4",
+              "label": "4",
+              "width": 16.6
+            },
+            {
+              "action": {
+                "type": "character",
+                "value": "5"
+              },
+              "colors": {},
+              "gestures": {},
+              "id": "key.5",
+              "label": "5",
+              "width": 16.6
+            },
+            {
+              "action": {
+                "type": "character",
+                "value": "6"
+              },
+              "colors": {},
+              "gestures": {},
+              "id": "key.6",
+              "label": "6",
+              "width": 16.6
+            },
+            {
+              "action": {
+                "type": "english"
+              },
+              "colors": {
+                "back": "bgn",
+                "text": "tgn"
+              },
+              "gestures": {},
+              "id": "key.layout.english",
+              "label": "EN",
+              "width": 16.6
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "action": {
+                "type": "pair",
+                "value": "()"
+              },
+              "colors": {
+                "back": "bgn",
+                "text": "tgn"
+              },
+              "gestures": {
+                "long_press": {
+                  "type": "character",
+                  "value": "@"
+                }
+              },
+              "id": "key.pair.paren",
+              "label": "()",
+              "symbol_label": "@",
+              "width": 16.6
+            },
+            {
+              "action": {
+                "type": "character",
+                "value": "*"
+              },
+              "colors": {
+                "back": "bgn",
+                "text": "tgn"
+              },
+              "gestures": {
+                "long_press": {
+                  "type": "text",
+                  "value": "±"
+                }
+              },
+              "id": "key.symbol.asterisk",
+              "label": "*",
+              "symbol_label": "±",
+              "width": 16.6
+            },
+            {
+              "action": {
+                "type": "character",
+                "value": "7"
+              },
+              "colors": {},
+              "gestures": {},
+              "id": "key.7",
+              "label": "7",
+              "width": 16.6
+            },
+            {
+              "action": {
+                "type": "character",
+                "value": "8"
+              },
+              "colors": {},
+              "gestures": {
+                "long_press": {
+                  "type": "edit",
+                  "value": "copy"
+                }
+              },
+              "id": "key.8",
+              "label": "8",
+              "symbol_label": "复制",
+              "width": 16.6
+            },
+            {
+              "action": {
+                "type": "character",
+                "value": "9"
+              },
+              "colors": {},
+              "gestures": {
+                "long_press": {
+                  "type": "edit",
+                  "value": "paste"
+                },
+                "swipe_down": {
+                  "type": "edit",
+                  "value": "paste"
+                }
+              },
+              "id": "key.9",
+              "label": "9",
+              "symbol_label": "粘贴",
+              "width": 16.6
+            },
+            {
+              "action": {
+                "type": "backspace"
+              },
+              "colors": {
+                "back": "bbs",
+                "text": "tbs"
+              },
+              "gestures": {},
+              "id": "key.backspace",
+              "label": "退格",
+              "repeatable": true,
+              "width": 16.6
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "action": {
+                "type": "keyboard",
+                "value": "default"
+              },
+              "colors": {
+                "back": "bgn",
+                "text": "tgn"
+              },
+              "gestures": {
+                "long_press": {
+                  "type": "character",
+                  "value": ":"
+                }
+              },
+              "id": "key.layout.chinese",
+              "label": "返回",
+              "symbol_label": ":",
+              "width": 16.6
+            },
+            {
+              "action": {
+                "type": "character",
+                "value": "/"
+              },
+              "colors": {
+                "back": "bgn",
+                "text": "tgn"
+              },
+              "gestures": {
+                "long_press": {
+                  "type": "character",
+                  "value": "\\"
+                }
+              },
+              "id": "key.symbol.slash",
+              "label": "/",
+              "symbol_label": "\\",
+              "width": 16.6
+            },
+            {
+              "action": {
+                "type": "character",
+                "value": "."
+              },
+              "colors": {
+                "back": "bgn",
+                "text": "tgn"
+              },
+              "gestures": {
+                "long_press": {
+                  "type": "panel",
+                  "value": "symbols"
+                }
+              },
+              "id": "key.period",
+              "label": ".",
+              "symbol_label": "⌘",
+              "width": 16.6
+            },
+            {
+              "action": {
+                "type": "character",
+                "value": "0"
+              },
+              "colors": {},
+              "gestures": {
+                "long_press": {
+                  "type": "edit",
+                  "value": "cut"
+                }
+              },
+              "id": "key.0",
+              "label": "0",
+              "symbol_label": "剪切",
+              "width": 16.6
+            },
+            {
+              "action": {
+                "type": "character",
+                "value": "="
+              },
+              "colors": {
+                "back": "bgn",
+                "text": "tgn"
+              },
+              "gestures": {
+                "long_press": {
+                  "type": "text",
+                  "value": "≠"
+                }
+              },
+              "id": "key.symbol.equal",
+              "label": "=",
+              "symbol_label": "≠",
+              "width": 16.6
+            },
+            {
+              "action": {
+                "type": "return"
+              },
+              "colors": {
+                "back": "benter",
+                "text": "tenter"
+              },
+              "gestures": {
+                "long_press": {
+                  "type": "next_schema"
+                }
+              },
+              "id": "key.return",
+              "label": "换行",
+              "symbol_label": "菜单",
+              "width": 16.6
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "schema_version": 1
+}

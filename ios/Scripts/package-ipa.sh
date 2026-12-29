@@ -136,6 +136,7 @@ fi
 for rel in "${APP_REL}" "${APPEX_REL}"; do
   require_in_ipa "${rel}/color_schemes.json"
   require_in_ipa "${rel}/symbol_panels.json"
+  require_in_ipa "${rel}/keyboard_layouts.json"
 done
 
 APP="${VERIFY_DIR}/${APP_REL}"

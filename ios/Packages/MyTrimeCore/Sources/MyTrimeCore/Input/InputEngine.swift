@@ -48,6 +48,7 @@ public struct InputSnapshot: Equatable, Sendable {
 public protocol TextOutput: AnyObject {
     func insertText(_ text: String)
     func deleteBackward()
+    func moveCursor(by offset: Int)
     var hasText: Bool { get }
 }
 
@@ -139,12 +140,16 @@ public enum RimeKeycode {
     public static let backspace: Int32 = 0xff08
     /// `XK_Return`
     public static let `return`: Int32 = 0xff0d
+    /// `XK_Left`
+    public static let left: Int32 = 0xff51
+    /// `XK_Right`
+    public static let right: Int32 = 0xff53
     /// 空格就是 ASCII 0x20。
     public static let space: Int32 = 0x20
     /// 无修饰。
     public static let noMask: Int32 = 0
 
-    /// 单字符的键码：ASCII 字符取其字节值（rime 只接受小写字母键码）。
+    /// 单字符的键码：ASCII 字符取其字节值。
     public static func ascii(_ text: String) -> Int32? {
         guard text.count == 1, let scalar = text.unicodeScalars.first, scalar.isASCII else {
             return nil

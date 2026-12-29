@@ -21,6 +21,7 @@ public final class TextOutputBuffer: TextOutput {
     public enum Effect: Equatable, Sendable {
         case insert(String)
         case deleteBackward
+        case moveCursor(Int)
     }
 
     /// 已记录但还没落盘的操作（按产生顺序）。
@@ -41,6 +42,11 @@ public final class TextOutputBuffer: TextOutput {
 
     public func deleteBackward() {
         pending.append(.deleteBackward)
+    }
+
+    public func moveCursor(by offset: Int) {
+        guard offset != 0 else { return }
+        pending.append(.moveCursor(offset))
     }
 
     /// 取出并清空所有待落盘操作。

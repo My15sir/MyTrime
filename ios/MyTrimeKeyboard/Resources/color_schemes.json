@@ -16,7 +16,8 @@
         "hilited_candidate_back_color": 4289250384,
         "hilited_candidate_text_color": 4294967295,
         "text_color": 4294967295
-      }
+      },
+      "custom_colors": {}
     },
     {
       "id": "aqua",
@@ -26,7 +27,8 @@
         "hilited_candidate_back_color": 4278860538,
         "hilited_candidate_text_color": 4294967295,
         "text_color": 4278190080
-      }
+      },
+      "custom_colors": {}
     },
     {
       "id": "azure",
@@ -38,7 +40,8 @@
         "hilited_candidate_back_color": 4278279849,
         "hilited_candidate_text_color": 4294966911,
         "text_color": 4291487999
-      }
+      },
+      "custom_colors": {}
     },
     {
       "id": "brasil",
@@ -50,7 +53,8 @@
         "hilited_candidate_back_color": 4294428438,
         "hilited_candidate_text_color": 4294967295,
         "text_color": 4294967295
-      }
+      },
+      "custom_colors": {}
     },
     {
       "id": "brisk",
@@ -61,7 +65,8 @@
         "hilited_candidate_back_color": 4294967295,
         "hilited_candidate_text_color": 4292622370,
         "text_color": 4292622370
-      }
+      },
+      "custom_colors": {}
     },
     {
       "id": "cool_breeze",
@@ -72,7 +77,8 @@
         "hilited_candidate_back_color": 4289517311,
         "hilited_candidate_text_color": 4281991279,
         "text_color": 4294901760
-      }
+      },
+      "custom_colors": {}
     },
     {
       "id": "dark_temple",
@@ -84,7 +90,8 @@
         "hilited_candidate_back_color": 4281545523,
         "hilited_candidate_text_color": 4292540050,
         "text_color": 4292540050
-      }
+      },
+      "custom_colors": {}
     },
     {
       "id": "default",
@@ -105,6 +112,38 @@
         "on_key_back_color": 4278342273,
         "on_key_text_color": 4294967295,
         "text_color": 4278233222
+      },
+      "custom_colors": {
+        "AAA": 4294967295,
+        "AAH": 4291611852,
+        "BBB": 4294967295,
+        "BBH": 4291611852,
+        "CCC": 4294967295,
+        "CCH": 4291611852,
+        "bbs": 4293277001,
+        "bdb": 4294967295,
+        "bdh": 4291611852,
+        "benter": 4278222279,
+        "bgn": 4289508034,
+        "bksb": 4293277001,
+        "bksh": 4287110172,
+        "bkss": 4294967295,
+        "bkst": 4294967295,
+        "gnb": 4289508034,
+        "gnh": 4286808963,
+        "gns": 4285496195,
+        "hcb": 4278222279,
+        "hch": 4278342273,
+        "hcht": 4294967295,
+        "hcs": 4285496195,
+        "hct": 4294967295,
+        "kgb": 4294967295,
+        "kgh": 4291414734,
+        "kgs": 4285496195,
+        "kgt": 4278190080,
+        "tbs": 4294967295,
+        "tenter": 4294967295,
+        "tgn": 4278190080
       }
     },
     {
@@ -117,7 +156,8 @@
         "hilited_candidate_back_color": 4278231016,
         "hilited_candidate_text_color": 4294967295,
         "text_color": 4293197842
-      }
+      },
+      "custom_colors": {}
     },
     {
       "id": "dota_2",
@@ -129,7 +169,8 @@
         "hilited_candidate_back_color": 4292690200,
         "hilited_candidate_text_color": 4294967295,
         "text_color": 4294967295
-      }
+      },
+      "custom_colors": {}
     },
     {
       "id": "espagna",
@@ -141,7 +182,8 @@
         "hilited_candidate_back_color": 4294423852,
         "hilited_candidate_text_color": 4294967295,
         "text_color": 4294967295
-      }
+      },
+      "custom_colors": {}
     },
     {
       "id": "feng01",
@@ -154,7 +196,8 @@
         "hilited_candidate_text_color": 4290407781,
         "off_key_text_color": 4290407781,
         "text_color": 4288971876
-      }
+      },
+      "custom_colors": {}
     },
     {
       "id": "feng02",
@@ -166,7 +209,8 @@
         "hilited_candidate_back_color": 4288059030,
         "hilited_candidate_text_color": 4294966010,
         "text_color": 4294966010
-      }
+      },
+      "custom_colors": {}
     },
     {
       "id": "feng03",
@@ -181,7 +225,8 @@
         "key_text_color": 4284061778,
         "off_key_text_color": 4294288715,
         "text_color": 4285177938
-      }
+      },
+      "custom_colors": {}
     },
     {
       "id": "feng04",
@@ -194,7 +239,8 @@
         "hilited_candidate_text_color": 4294967168,
         "key_back_color": 4283599271,
         "text_color": 4294967295
-      }
+      },
+      "custom_colors": {}
     },
     {
       "id": "feng05",
@@ -209,7 +255,8 @@
         "key_symbol_color": 4278190080,
         "key_text_color": 4278190080,
         "text_color": 4278190080
-      }
+      },
+      "custom_colors": {}
     },
     {
       "id": "feng06",
@@ -222,7 +269,8 @@
         "hilited_candidate_text_color": 4294872867,
         "key_back_color": 4281758322,
         "text_color": 4294967295
-      }
+      },
+      "custom_colors": {}
     },
     {
       "id": "feng07",
@@ -236,7 +284,8 @@
         "key_back_color": 4281210631,
         "off_key_text_color": 4292385862,
         "text_color": 4294967295
-      }
+      },
+      "custom_colors": {}
     },
     {
       "id": "flypy",
@@ -248,7 +297,8 @@
         "hilited_candidate_back_color": 4294967295,
         "hilited_candidate_text_color": 4289724416,
         "text_color": 4278190080
-      }
+      },
+      "custom_colors": {}
     },
     {
       "id": "gholabok",
@@ -260,7 +310,8 @@
         "hilited_candidate_back_color": 4293750077,
         "hilited_candidate_text_color": 4294967295,
         "text_color": 4294967295
-      }
+      },
+      "custom_colors": {}
     },
     {
       "id": "google",
@@ -271,7 +322,8 @@
         "hilited_candidate_back_color": 4281955790,
         "hilited_candidate_text_color": 4294967295,
         "text_color": 4284900966
-      }
+      },
+      "custom_colors": {}
     },
     {
       "id": "google_plus",
@@ -283,7 +335,8 @@
         "hilited_candidate_back_color": 4292692793,
         "hilited_candidate_text_color": 4294967295,
         "text_color": 4291348938
-      }
+      },
+      "custom_colors": {}
     },
     {
       "id": "hong",
@@ -296,7 +349,8 @@
         "key_back_color": 4279506455,
         "off_key_text_color": 4292335575,
         "text_color": 4291660882
-      }
+      },
+      "custom_colors": {}
     },
     {
       "id": "ink",
@@ -306,7 +360,8 @@
         "hilited_candidate_back_color": 4278190080,
         "hilited_candidate_text_color": 4294967295,
         "text_color": 4278190080
-      }
+      },
+      "custom_colors": {}
     },
     {
       "id": "kuma_shuzboz",
@@ -318,7 +373,8 @@
         "hilited_candidate_back_color": 4278190080,
         "hilited_candidate_text_color": 4294967295,
         "text_color": 4278190080
-      }
+      },
+      "custom_colors": {}
     },
     {
       "id": "kuon",
@@ -330,7 +386,8 @@
         "hilited_candidate_back_color": 4294967295,
         "hilited_candidate_text_color": 4282299248,
         "text_color": 4294967295
-      }
+      },
+      "custom_colors": {}
     },
     {
       "id": "lost_temple",
@@ -340,7 +397,8 @@
         "hilited_candidate_back_color": 4291487362,
         "hilited_candidate_text_color": 4278190080,
         "text_color": 4294374376
-      }
+      },
+      "custom_colors": {}
     },
     {
       "id": "luna",
@@ -350,7 +408,8 @@
         "hilited_candidate_back_color": 4278190080,
         "hilited_candidate_text_color": 4294967295,
         "text_color": 4278190080
-      }
+      },
+      "custom_colors": {}
     },
     {
       "id": "macau",
@@ -362,7 +421,8 @@
         "hilited_candidate_back_color": 4294967295,
         "hilited_candidate_text_color": 4294957312,
         "text_color": 4294957312
-      }
+      },
+      "custom_colors": {}
     },
     {
       "id": "modern_warfare",
@@ -374,7 +434,8 @@
         "hilited_candidate_back_color": 4284706663,
         "hilited_candidate_text_color": 4292673195,
         "text_color": 4285578260
-      }
+      },
+      "custom_colors": {}
     },
     {
       "id": "nba",
@@ -386,7 +447,8 @@
         "hilited_candidate_back_color": 4292288084,
         "hilited_candidate_text_color": 4294967295,
         "text_color": 4294967295
-      }
+      },
+      "custom_colors": {}
     },
     {
       "id": "ps4",
@@ -398,7 +460,8 @@
         "hilited_candidate_back_color": 4278231016,
         "hilited_candidate_text_color": 4294967295,
         "text_color": 4294967295
-      }
+      },
+      "custom_colors": {}
     },
     {
       "id": "skype",
@@ -410,7 +473,8 @@
         "hilited_candidate_back_color": 4294967295,
         "hilited_candidate_text_color": 4278234607,
         "text_color": 4294967295
-      }
+      },
+      "custom_colors": {}
     },
     {
       "id": "smurfs",
@@ -422,7 +486,8 @@
         "hilited_candidate_back_color": 4285381851,
         "hilited_candidate_text_color": 4294375158,
         "text_color": 4294967295
-      }
+      },
+      "custom_colors": {}
     },
     {
       "id": "so_young",
@@ -434,7 +499,8 @@
         "hilited_candidate_back_color": 4280983960,
         "hilited_candidate_text_color": 4293847253,
         "text_color": 4292032130
-      }
+      },
+      "custom_colors": {}
     },
     {
       "id": "solarized_rock",
@@ -445,7 +511,8 @@
         "hilited_candidate_back_color": 4292032130,
         "hilited_candidate_text_color": 4294967295,
         "text_color": 4286945536
-      }
+      },
+      "custom_colors": {}
     },
     {
       "id": "starcraft",
@@ -456,7 +523,8 @@
         "hilited_candidate_back_color": 4278190080,
         "hilited_candidate_text_color": 4289265504,
         "text_color": 4287146700
-      }
+      },
+      "custom_colors": {}
     },
     {
       "id": "starcraft_ii",
@@ -468,7 +536,8 @@
         "hilited_candidate_back_color": 4280200687,
         "hilited_candidate_text_color": 4294967295,
         "text_color": 4294967295
-      }
+      },
+      "custom_colors": {}
     },
     {
       "id": "steam",
@@ -481,7 +550,8 @@
         "hilited_candidate_back_color": 4281418329,
         "hilited_candidate_text_color": 4294967295,
         "text_color": 4283600077
-      }
+      },
+      "custom_colors": {}
     },
     {
       "id": "tantsing",
@@ -493,7 +563,8 @@
         "hilited_candidate_back_color": 4285729647,
         "hilited_candidate_text_color": 4293125091,
         "text_color": 4278190080
-      }
+      },
+      "custom_colors": {}
     },
     {
       "id": "tintin",
@@ -505,7 +576,8 @@
         "hilited_candidate_back_color": 4294009889,
         "hilited_candidate_text_color": 4294967295,
         "text_color": 4294967295
-      }
+      },
+      "custom_colors": {}
     },
     {
       "id": "wii",
@@ -517,7 +589,8 @@
         "hilited_candidate_back_color": 4281584895,
         "hilited_candidate_text_color": 4294967295,
         "text_color": 4284045143
-      }
+      },
+      "custom_colors": {}
     },
     {
       "id": "xbox_silver",
@@ -529,7 +602,8 @@
         "hilited_candidate_back_color": 4280847428,
         "hilited_candidate_text_color": 4294967295,
         "text_color": 4287480351
-      }
+      },
+      "custom_colors": {}
     },
     {
       "id": "youtube",
@@ -541,7 +615,8 @@
         "hilited_candidate_back_color": 4290972963,
         "hilited_candidate_text_color": 4294967295,
         "text_color": 4278190080
-      }
+      },
+      "custom_colors": {}
     },
     {
       "id": "yushe",
@@ -562,7 +637,8 @@
         "on_key_back_color": 4280521870,
         "on_key_text_color": 4281812815,
         "text_color": 4284114798
-      }
+      },
+      "custom_colors": {}
     },
     {
       "id": "yygc",
@@ -576,7 +652,8 @@
         "key_text_color": 4286545791,
         "off_key_text_color": 4286545791,
         "text_color": 4286545791
-      }
+      },
+      "custom_colors": {}
     }
   ]
 }

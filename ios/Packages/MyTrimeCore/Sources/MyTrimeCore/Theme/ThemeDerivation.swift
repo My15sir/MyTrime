@@ -38,6 +38,31 @@ public enum ThemeDerivation {
         )
     }
 
+    /// 强调色名集合（退格红、回车蓝等）：深色/其他方案未自定义时仍沿用 `default` 方案的值。
+    public static let accentColorRefs: Set<String> = [
+        "bksb", "bksh", "bkst", "bkss",
+        "hcb", "hch", "hct", "hcht", "hcs",
+        "benter", "tenter",
+        "bbs", "tbs",
+    ]
+
+    /// 解析按键自定义色名引用。
+    ///
+    /// 优先级：本方案 `customColors[ref]` → `ref` 为强调色时取 `defaultScheme.customColors[ref]` → `standard`。
+    public static func keyColor(ref: String?,
+                                scheme: KeyboardColorScheme,
+                                defaultScheme: KeyboardColorScheme,
+                                standard: UInt32) -> UInt32 {
+        guard let ref else { return standard }
+        if let value = scheme.customColors[ref] {
+            return value
+        }
+        if accentColorRefs.contains(ref), let accent = defaultScheme.customColors[ref] {
+            return accent
+        }
+        return standard
+    }
+
     /// 感知亮度（0…1）。
     public static func luminance(_ argb: UInt32) -> Double {
         let red = Double((argb >> 16) & 0xFF) / 255.0

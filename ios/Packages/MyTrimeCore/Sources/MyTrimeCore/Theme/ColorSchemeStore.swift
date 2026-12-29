@@ -160,7 +160,8 @@ public struct ColorSchemeStore {
             offKeyTextColor: value(.offKeyTextColor),
             onKeyBackColor: value(.onKeyBackColor),
             onKeyTextColor: value(.onKeyTextColor),
-            keySymbolColor: value(.keySymbolColor)
+            keySymbolColor: value(.keySymbolColor),
+            customColors: scheme.customColors ?? [:]
         )
     }
 
@@ -197,6 +198,17 @@ public struct ColorSchemeStore {
         let lightScheme: String?
         /// 只含 yaml 里真实存在的字段（键名与 yaml 一致，snake_case）。
         let colors: [String: UInt32]
+        /// 布局引用的自定义按键色（只含本方案自身定义的键）。
+        let customColors: [String: UInt32]?
+
+        private enum CodingKeys: String, CodingKey {
+            case id
+            case name
+            case darkScheme
+            case lightScheme
+            case colors
+            case customColors = "custom_colors"
+        }
     }
 }
 

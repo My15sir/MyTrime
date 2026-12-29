@@ -53,12 +53,14 @@ final class KeyboardPreviewUITests: XCTestCase {
         XCTAssertGreaterThan(light, 0.8, "浅色模式下页面背景应为浅色，亮度 \(light)")
     }
 
-    /// 深色模式：启动参数强制深色，输入 nihc 后截图，并对像素做亮度断言。
+    /// 深色模式：启动参数强制深色，先截主键盘深色图，再输入 nihc 截图并对像素做亮度断言。
     @MainActor
     func testDarkModeRendersDarkPalette() throws {
         let app = launchApp(extraArguments: ["-MyTrimeUITestDarkMode"])
         waitForEngineReady(app)
         openKeyboardPreview(app)
+        XCTAssertTrue(element(app, "key.q").waitForExistence(timeout: 15))
+        attachScreenshot(app, name: "26-main-keyboard-dark")
 
         for identifier in ["key.n", "key.i", "key.h", "key.c"] {
             tapKey(app, identifier)
@@ -83,26 +85,33 @@ final class KeyboardPreviewUITests: XCTestCase {
 
         tapKey(app, "toolbar.mode")
         tapKey(app, "key.shift")
+        attachScreenshot(app, name: "28-english-shift")
         tapKey(app, "key.h")
         tapKey(app, "key.i")
-        attachScreenshot(app, name: "05-english-shift")
 
         var value = textFieldValue(app)
         XCTAssertTrue(value.contains("Hi"), "En 模式 Shift + h + i 应输出“Hi”，实际：\(value)")
 
         tapKey(app, "toolbar.mode")
         tapKey(app, "key.layout.number")
+        XCTAssertTrue(element(app, "key.1").waitForExistence(timeout: 10))
+        attachScreenshot(app, name: "27-number-layout")
         tapKey(app, "key.1")
         tapKey(app, "key.2")
-        attachScreenshot(app, name: "06-number-layout")
-
-        value = textFieldValue(app)
-        XCTAssertTrue(value.contains("12"), "数字布局应输出“12”，实际：\(value)")
-
-        tapKey(app, "key.layout.symbols")
         tapKey(app, "key.symbol.plus")
+
         value = textFieldValue(app)
-        XCTAssertTrue(value.contains("+"), "符号布局应输出“+”，实际：\(value)")
+        XCTAssertTrue(value.contains("12+"), "数字布局应输出“12+”，实际：\(value)")
+
+        // 数字页 EN 键回到主键盘并打开 ascii_mode。
+        tapKey(app, "key.layout.english")
+        XCTAssertTrue(element(app, "key.q").waitForExistence(timeout: 10),
+                      "点 EN 键应返回主键盘")
+        let mode = element(app, "toolbar.mode")
+        let toEnglish = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label == %@", "En"), object: mode)
+        XCTAssertEqual(XCTWaiter().wait(for: [toEnglish], timeout: 5), .completed,
+                       "点 EN 键后应开启 ascii_mode，实际：\(mode.label)")
     }
 
     /// 虎码反查：切到虎码，在 z 键上滑触发 `` ` `` 进入反查，再输入 ni 出现候选。
@@ -139,7 +148,7 @@ final class KeyboardPreviewUITests: XCTestCase {
         attachScreenshot(app, name: "20-tigress-reverse-lookup")
     }
 
-    /// 第一排按键气泡：在 key.q 上长按并截图，供人工检查气泡位于按键上方。
+    /// 第一排按键短按（< 0.3s 长按阈值）：应按点击处理（进组字而非长按上屏 1），并截图。
     @MainActor
     func testTopRowPopupAboveKey() throws {
         let app = launchApp()
@@ -148,8 +157,134 @@ final class KeyboardPreviewUITests: XCTestCase {
 
         let qKey = element(app, "key.q")
         XCTAssertTrue(qKey.waitForExistence(timeout: 15), "找不到 key.q")
-        qKey.press(forDuration: 0.3)
+        qKey.press(forDuration: 0.12)
         attachScreenshot(app, name: "21-popup-top-row")
+        XCTAssertTrue(element(app, "candidate.preedit").waitForExistence(timeout: 10),
+                      "短按 key.q（< 0.3s）应按点击进入组字而非触发长按 1")
+        XCTAssertFalse(textFieldValue(app).contains("1"),
+                       "短按 key.q 不应上屏 1，实际：\(textFieldValue(app))")
+    }
+
+    /// 6.3 英寸竖屏键盘总高 260（候选栏 44 + 键盘 216）、4 行每行 54pt、按键可见高 48pt（≥ 47pt）。
+    @MainActor
+    func testKeyHeightAtLeast47() throws {
+        let app = launchApp()
+        waitForEngineReady(app)
+        openKeyboardPreview(app)
+
+        let qKey = element(app, "key.q")
+        XCTAssertTrue(qKey.waitForExistence(timeout: 15), "找不到 key.q")
+        attachScreenshot(app, name: "25-main-keyboard-light")
+        XCTAssertGreaterThanOrEqual(qKey.frame.height, 47,
+                                    "竖屏按键可见高度应 ≥ 47pt（设计值 48pt），实际：\(qKey.frame.height)")
+    }
+
+    /// 长按 key.f（> 0.3s）应直接上屏中文分号「；」。
+    @MainActor
+    func testLongPressInsertsSymbol() throws {
+        let app = launchApp()
+        waitForEngineReady(app)
+        openKeyboardPreview(app)
+
+        let fKey = element(app, "key.f")
+        XCTAssertTrue(fKey.waitForExistence(timeout: 15), "找不到 key.f")
+        fKey.press(forDuration: 0.5)
+
+        let field = app.textFields["preview.textField"]
+        let inserted = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "value CONTAINS %@", "；"),
+            object: field)
+        XCTAssertEqual(XCTWaiter().wait(for: [inserted], timeout: 10), .completed,
+                       "长按 key.f 应上屏“；”，实际：\(textFieldValue(app))")
+    }
+
+    /// 数字页成对符号 key.pair.paren 后输入 1，光标落在括号内得到 `(1)`。
+    @MainActor
+    func testPairLeavesCursorInside() throws {
+        let app = launchApp()
+        waitForEngineReady(app)
+        openKeyboardPreview(app)
+
+        tapKey(app, "key.layout.number")
+        tapKey(app, "key.pair.paren")
+        tapKey(app, "key.1")
+
+        let value = textFieldValue(app)
+        XCTAssertTrue(value.contains("(1)"),
+                      "点 key.pair.paren 后点 key.1 应得到“(1)”，实际：\(value)")
+    }
+
+    /// 组字中左滑退格键清空编码且不残留预编辑。
+    @MainActor
+    func testBackspaceSwipeLeftClearsComposition() throws {
+        let app = launchApp()
+        waitForEngineReady(app)
+        openKeyboardPreview(app)
+
+        tapKey(app, "key.n")
+        tapKey(app, "key.i")
+        let preedit = element(app, "candidate.preedit")
+        XCTAssertTrue(preedit.waitForExistence(timeout: 15), "输入 ni 后未出现预编辑")
+
+        let backspace = element(app, "key.backspace")
+        XCTAssertTrue(backspace.waitForExistence(timeout: 10), "找不到 key.backspace")
+        let start = backspace.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        let end = start.withOffset(CGVector(dx: -45, dy: 0))
+        start.press(forDuration: 0.05, thenDragTo: end)
+
+        let cleared = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "exists == false"),
+            object: preedit)
+        XCTAssertEqual(XCTWaiter().wait(for: [cleared], timeout: 10), .completed,
+                       "左滑退格应清空组字")
+        let value = textFieldValue(app)
+        XCTAssertFalse(value.contains("你"), "左滑退格清空编码不应上屏文字，实际：\(value)")
+    }
+
+    /// 空格键横滑移动光标且抬手不输出空格。
+    @MainActor
+    func testSpaceSlideMovesCursor() throws {
+        let app = launchApp()
+        waitForEngineReady(app)
+        openKeyboardPreview(app)
+
+        tapKey(app, "toolbar.mode")
+        tapKey(app, "key.a")
+        tapKey(app, "key.b")
+        tapKey(app, "key.c")
+        XCTAssertTrue(textFieldValue(app).contains("abc"))
+
+        let space = element(app, "key.space")
+        XCTAssertTrue(space.waitForExistence(timeout: 10), "找不到 key.space")
+        let start = space.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.5))
+        let end = start.withOffset(CGVector(dx: -36, dy: 0))
+        start.press(forDuration: 0.05, thenDragTo: end)
+
+        tapKey(app, "key.x")
+        let value = textFieldValue(app)
+        XCTAssertTrue(value.contains("x"), "移动光标后输入 x 应写入文本，实际：\(value)")
+        XCTAssertFalse(value.hasSuffix("x"), "光标左移后 x 不应落在末尾，实际：\(value)")
+        XCTAssertFalse(value.contains(" "), "空格横滑不应输出空格，实际：\(value)")
+    }
+
+    /// g 键下滑收起键盘。
+    @MainActor
+    func testSwipeDownOnGDismisses() throws {
+        let app = launchApp()
+        waitForEngineReady(app)
+        openKeyboardPreview(app)
+
+        let gKey = element(app, "key.g")
+        XCTAssertTrue(gKey.waitForExistence(timeout: 15), "找不到 key.g")
+        let start = gKey.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        let end = start.withOffset(CGVector(dx: 0, dy: 45))
+        start.press(forDuration: 0.05, thenDragTo: end)
+
+        let dismissed = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "exists == false"),
+            object: gKey)
+        XCTAssertEqual(XCTWaiter().wait(for: [dismissed], timeout: 10), .completed,
+                       "g 键下滑应触发收起键盘")
     }
 
     /// 工具栏 `中/En` 切换后，rime 进入 ascii_mode，字母直接上屏。

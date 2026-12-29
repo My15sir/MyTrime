@@ -10,6 +10,7 @@ final class MockTextOutput: TextOutput {
     private(set) var text = ""
     private(set) var deleteCount = 0
     private(set) var inserted: [String] = []
+    private(set) var cursorMoves: [Int] = []
 
     func insertText(_ text: String) {
         inserted.append(text)
@@ -21,6 +22,11 @@ final class MockTextOutput: TextOutput {
         if !text.isEmpty {
             text.removeLast()
         }
+    }
+
+    func moveCursor(by offset: Int) {
+        guard offset != 0 else { return }
+        cursorMoves.append(offset)
     }
 
     var hasText: Bool { !text.isEmpty }
@@ -223,7 +229,9 @@ final class InputControllerTests: XCTestCase {
     }
 
     private func switchToEnglish() {
-        controller.handle(.switchLayout(.english))
+        if !controller.state.asciiMode {
+            controller.toggleMode()
+        }
     }
 
     private func pressShift(after seconds: TimeInterval = 0) {

@@ -56,6 +56,8 @@ public struct KeyboardColorScheme: Codable, Hashable, Sendable {
     public let onKeyTextColor: UInt32
     /// `key_symbol_color`：键上的符号/图标颜色（删除、回车等）。
     public let keySymbolColor: UInt32
+    /// 布局引用的自定义按键色（只含本方案自身定义的键，不向 default 补齐）。
+    public let customColors: [String: UInt32]
 
     public init(id: String,
                 name: String,
@@ -75,7 +77,8 @@ public struct KeyboardColorScheme: Codable, Hashable, Sendable {
                 offKeyTextColor: UInt32,
                 onKeyBackColor: UInt32,
                 onKeyTextColor: UInt32,
-                keySymbolColor: UInt32) {
+                keySymbolColor: UInt32,
+                customColors: [String: UInt32] = [:]) {
         self.id = id
         self.name = name
         self.darkSchemeId = darkSchemeId
@@ -95,6 +98,7 @@ public struct KeyboardColorScheme: Codable, Hashable, Sendable {
         self.onKeyBackColor = onKeyBackColor
         self.onKeyTextColor = onKeyTextColor
         self.keySymbolColor = keySymbolColor
+        self.customColors = customColors
     }
 
     /// 仅当 `color_schemes.json` 缺失时使用的兜底方案。

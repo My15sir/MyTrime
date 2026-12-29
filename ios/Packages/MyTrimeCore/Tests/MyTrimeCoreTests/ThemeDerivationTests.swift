@@ -47,4 +47,91 @@ final class ThemeDerivationTests: XCTestCase {
                                                        minDelta: 0.35)
         XCTAssertGreaterThanOrEqual(ThemeDerivation.luminance(fromBlack), bgL + 0.35)
     }
+
+    // MARK: - Task 6 自定义按键色
+
+    private static var resourcesDir: URL {
+        URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()   // MyTrimeCoreTests
+            .deletingLastPathComponent()   // Tests
+            .deletingLastPathComponent()   // MyTrimeCore
+            .deletingLastPathComponent()   // Packages
+            .deletingLastPathComponent()   // ios
+            .appendingPathComponent("MyTrimeKeyboard/Resources")
+    }
+
+    private func loadColorStore() throws -> ColorSchemeStore {
+        let data = try Data(contentsOf: Self.resourcesDir.appendingPathComponent("color_schemes.json"))
+        return try ColorSchemeStore(jsonData: data)
+    }
+
+    private func loadLayoutStore() throws -> KeyboardLayoutStore {
+        let data = try Data(contentsOf: Self.resourcesDir.appendingPathComponent("keyboard_layouts.json"))
+        return try KeyboardLayoutStore(jsonData: data)
+    }
+
+    func testDefaultBackspaceIsRed() throws {
+        let store = try loadColorStore()
+        let defaultScheme = try XCTUnwrap(store.scheme(id: "default"))
+        let color = ThemeDerivation.keyColor(ref: "bksb",
+                                             scheme: defaultScheme,
+                                             defaultScheme: defaultScheme,
+                                             standard: defaultScheme.offKeyBackColor)
+        XCTAssertEqual(color, 0xFFE63549)
+    }
+
+    func testDefaultReturnIsBlue() throws {
+        let store = try loadColorStore()
+        let defaultScheme = try XCTUnwrap(store.scheme(id: "default"))
+        let color = ThemeDerivation.keyColor(ref: "hcb",
+                                             scheme: defaultScheme,
+                                             defaultScheme: defaultScheme,
+                                             standard: defaultScheme.offKeyBackColor)
+        XCTAssertEqual(color, 0xFF007DC7)
+    }
+
+    func testDarkSchemeMissingCustomColors() throws {
+        let store = try loadColorStore()
+        let defaultScheme = try XCTUnwrap(store.scheme(id: "default"))
+        let steam = try XCTUnwrap(store.scheme(id: "steam"))
+        let darkPalette = ThemeDerivation.darkPalette(backColor: steam.backColor)
+
+        XCTAssertTrue(steam.customColors.isEmpty)
+        let normalKey = ThemeDerivation.keyColor(ref: "AAA",
+                                                 scheme: steam,
+                                                 defaultScheme: defaultScheme,
+                                                 standard: darkPalette.keyBack)
+        XCTAssertEqual(normalKey, darkPalette.keyBack)
+
+        let backspaceKey = ThemeDerivation.keyColor(ref: "bksb",
+                                                    scheme: steam,
+                                                    defaultScheme: defaultScheme,
+                                                    standard: darkPalette.offKeyBack)
+        XCTAssertEqual(backspaceKey, 0xFFE63549)
+    }
+
+    func testEveryLayoutColorRefExistsInDefault() throws {
+        let colorStore = try loadColorStore()
+        let defaultScheme = try XCTUnwrap(colorStore.scheme(id: "default"))
+        let layoutStore = try loadLayoutStore()
+
+        var allRefs: Set<String> = []
+        for kind in LayoutKind.allCases {
+            let layout = layoutStore.layout(kind, needsInputModeSwitchKey: true)
+            for key in layout.keys {
+                for ref in [key.colors.back,
+                            key.colors.text,
+                            key.colors.symbol,
+                            key.colors.hilitedBack,
+                            key.colors.hilitedText].compactMap({ $0 }) {
+                    allRefs.insert(ref)
+                }
+            }
+        }
+
+        XCTAssertFalse(allRefs.isEmpty)
+        for ref in allRefs.sorted() {
+            XCTAssertNotNil(defaultScheme.customColors[ref], "default.customColors 缺少布局引用的色名：\(ref)")
+        }
+    }
 }

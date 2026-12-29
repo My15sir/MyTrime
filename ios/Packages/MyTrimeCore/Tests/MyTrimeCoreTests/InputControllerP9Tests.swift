@@ -42,22 +42,14 @@ final class InputControllerP9Tests: XCTestCase {
         XCTAssertEqual(controller.state.shift, .off)
     }
 
-    func testControllerLayoutFollowsAsciiMode() {
+    func testControllerLayoutAlwaysHasShift() {
         let (controller, _, _) = makeController()
-        XCTAssertNil(controller.layout.key(id: "key.shift"))
+        XCTAssertNotNil(controller.layout.key(id: "key.shift"))
+        XCTAssertEqual(controller.layout.kind, .chinese)
 
         controller.toggleMode()
         XCTAssertNotNil(controller.layout.key(id: "key.shift"))
         XCTAssertEqual(controller.layout.kind, .chinese)
-    }
-
-    func testSymbolsLayoutInsertsDirectly() {
-        let (controller, engine, output) = makeController()
-        controller.handle(.switchLayout(.symbols))
-        XCTAssertEqual(controller.state.layoutKind, .symbols)
-        controller.handle(.character("+"))
-        XCTAssertEqual(output.text, "+")
-        XCTAssertTrue(engine.processedKeycodes.isEmpty)
     }
 
     func testInsertLiteralWhileComposingCommitsFirst() {

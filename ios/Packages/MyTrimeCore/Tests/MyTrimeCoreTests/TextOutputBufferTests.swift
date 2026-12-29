@@ -15,9 +15,11 @@ final class TextOutputBufferTests: XCTestCase {
         let buffer = TextOutputBuffer()
         buffer.insertText("你")
         buffer.deleteBackward()
-        buffer.insertText("好")
+        buffer.insertText("()")
+        buffer.moveCursor(by: -1)
+        buffer.moveCursor(by: 0)
 
-        XCTAssertEqual(buffer.drain(), [.insert("你"), .deleteBackward, .insert("好")])
+        XCTAssertEqual(buffer.drain(), [.insert("你"), .deleteBackward, .insert("()"), .moveCursor(-1)])
     }
 
     func testDrainClearsPending() {

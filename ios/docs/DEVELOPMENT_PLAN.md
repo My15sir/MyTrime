@@ -186,6 +186,29 @@ ios/
    - `KeyboardUI` / 宿主：`SymbolPanelView` 接收 `category`，隔离 Tab、无障碍前缀（`symbols.*` / `emoji.*`）与各自历史写入；`ToolbarView.buttonWidth` 44→40 保证 375pt 宽时 6 键加剪贴板快捷条槽位 ≥ 48pt；`KeyboardPanel` 接入 `.emoji` 并在加载时幂等迁移旧混合历史；`AppViewModel` 的 UI 测试重置同步清除 `emojiHistory`。
    - 测试与版本：改写 `testSymbolPanelInsertsSymbol`（默认常用第 0 项为「，」、切中文截图 11、断言无「表情」Tab、保留深色截图 13），新增 `testEmojiPanelIsSeparate`（截图 12）与 `testCandidatesHaveNoEmoji`（截图 29）；版本升级至 `0.3.1 (6)` 并更新 `ios/README.md`。
 
+### P10 实现备注（安卓主题驱动键盘，0.4.0）
+
+以 `app/src/main/assets/shared/mytrime.trime.yaml` 的 `preset_keyboards` + `preset_keys` 驱动 iOS 主键盘与 4×6 数字键盘（保留 0.3.1 候选默认无表情、符号/表情两面板分离、工具栏 6 键与 260pt 竖屏高度），分 P10a（数据与逻辑）与 P10b（界面与发布）两阶段交付：
+
+1. **构建期布局生成与模型**（Task 1–2）：新增 `ios/Scripts/gen-keyboard-layouts.py` 与 `test_gen_keyboard_layouts.py`，生成确定性的 `ios/MyTrimeKeyboard/Resources/keyboard_layouts.json`（含 `default` / `number`）；`MyTrimeCore` 拆出 `KeyAction.swift`、`KeyboardLayoutStore.swift`，删除旧 `.english` / `.symbols` 布局，解析失败回退 `builtin`。
+2. **控制器动作与编辑指令**（Task 3–4）：`TextOutput` / `TextOutputBuffer` 新增保序 `.moveCursor(Int)`；`InputController` 实现 `.pair`、`.text`、`.escape`、`.clear`、`.moveCursor`、`.insertDate`、`.toggleAscii`、`.switchToEnglish` 与中文模式 Shift 大写键码；新增 `EditHost` 与 `EditCommandExecutor`（无完全访问权限绝不触碰剪贴板/文本并返回提示）；`RimeInputEngineTests` 新增 `testAndroidPairsWithRealEngine`。
+3. **手势状态机与按键配色**（Task 5–6）：新增 `KeyGestureModel`（纯逻辑、Linux 全覆盖：20pt 滑动阈值、8pt 空格光标步长、0.3s 长按/连发延迟、0.03s 连发间隔）；`gen-color-schemes.py` 导出布局引用的 `custom_colors`，`ThemeDerivation.keyColor` 按「本方案自定义 → 强调色回退 `default` → `standard`（派生深色取 P9 深色色板）」解析，实现红色退格与蓝色回车且深色普通键不泛白。
+4. **绘制、宿主装配、CI 与测试**（Task 7–8）：拆出 `KeyView.swift`（无阴影、圆角 12、横隙 4 / 纵隙 6、竖屏 54pt 行高与 48pt 可见键高、居中主标签与贴顶居中副标签、视图移除/取消/重建时停定时器），`KeyboardView` 改用 `update(layout:shiftState:isAsciiMode:isComposing:)` 并在末键距右边 < 1% 时补齐边缘；`KeyboardPanel` 接入 `onEditCommand` 与候选栏 2 秒临时提示；扩展与预览页接入 `KeyboardLayoutStore.load(bundle: .main)`、`adjustTextPosition(byCharacterOffset:)` / `selectedTextRange`、`EditHost` 与 `InputFieldMode`；`project.yml` / `ios-ci.yml` / `package-ipa.sh` 纳入 `keyboard_layouts.json`；改写并新增 UI 测试与截图 25–28；版本升级至 `0.4.0 (7)`。
+
+**与安卓的有意差异**：
+
+| 安卓 | iOS P10 | 原因 |
+|---|---|---|
+| 键盘高 262、纵向间隙 10 | 键盘高 216、纵向间隙 6 | 用户要求：小屏不加高，按键放大（竖屏每行 54pt、按键可见高 48pt） |
+| 无地球键 | 系统要求时在主键盘空格左侧插入，宽 10，空格 38 → 28 | iOS 要求可切换键盘；数字页不放，点「返回」即可 |
+| `a` 上滑全选、`7` 长按全选 | `a` 上滑改为 `=`（同长按）；`7` 去掉长按 | iOS 无全选接口 |
+| `letter` 键盘 | 不单独生成；`EN` 键 = 回主键盘并打开 `ascii_mode` | 与 `default` 只差逗号长按 |
+| `.` 长按进入 `bqfh1` 子键盘 | 打开现有符号面板 | 表情子键盘与符号面板内容重复 |
+| `Menu` 弹出方案选择 | 循环切换小鹤 / 虎码 | 只有两个方案；选择面板归 P11 |
+| `Clear`（退格左滑） | 组字中清空编码；空闲时等同一次退格 | 避免误滑清掉整段文字 |
+| 按键气泡、震动默认关 | 保持现有开启 | P11 提供开关 |
+| 工具栏为设置/收起/计算/符号/剪贴板 | 保持 0.3.1 的 6 键（符号与表情分开） | 计算器与设置面板归 P11 |
+
 ## 6. 风险
 1. **librime iOS 交叉编译**（最高风险）：具体风险点见 3.2 的 iOS 专项选项；备选为 `ghostflyby/librime-xcframework`。插件 commit 与 librime 1.18.0 的兼容性需在 P1 CI 中验证。
 2. **扩展内存**：PY_c 词库最大，需在真机测量；超限时 PY_c 改为可选下载方案。

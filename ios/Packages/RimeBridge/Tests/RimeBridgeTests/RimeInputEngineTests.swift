@@ -19,6 +19,7 @@ import MyTrimeCore
 private final class RecordingTextOutput: TextOutput {
     private(set) var text = ""
     private(set) var deleteCount = 0
+    private(set) var cursorMoves: [Int] = []
 
     func insertText(_ text: String) {
         self.text += text
@@ -27,6 +28,11 @@ private final class RecordingTextOutput: TextOutput {
     func deleteBackward() {
         deleteCount += 1
         if !text.isEmpty { text.removeLast() }
+    }
+
+    func moveCursor(by offset: Int) {
+        guard offset != 0 else { return }
+        cursorMoves.append(offset)
     }
 
     var hasText: Bool { !text.isEmpty }
@@ -161,6 +167,27 @@ final class RimeInputEngineTests: XCTestCase {
     func testSelectedSchemaIsDoublePinyinFlypy() throws {
         let system = try makeSystem()
         XCTAssertEqual(system.engine.currentSchemaId(), "double_pinyin_flypy")
+    }
+
+    /// 小鹤双拼中文模式下依次执行成对符号：每次上屏两个字符、光标 -1 且不残留组字。
+    func testAndroidPairsWithRealEngine() throws {
+        let system = try makeSystem(schemaId: "double_pinyin_flypy")
+        XCTAssertFalse(system.controller.state.asciiMode)
+
+        for pair in ["\"\"", "''", "[]", "()"] {
+            let beforeCount = system.output.text.count
+            let beforeMoves = system.output.cursorMoves.count
+
+            system.controller.handle(.pair(pair))
+
+            let insertedCount = system.output.text.count - beforeCount
+            XCTAssertEqual(insertedCount, 2,
+                           "pair \(pair) 应上屏 2 个字符，实际新增 \(insertedCount)（累计：\(system.output.text)）")
+            XCTAssertEqual(Array(system.output.cursorMoves.dropFirst(beforeMoves)), [-1],
+                           "pair \(pair) 应左移光标 1 格")
+            XCTAssertFalse(system.controller.state.snapshot.isComposing,
+                           "pair \(pair) 执行后不应残留组字")
+        }
     }
 
     // MARK: - 扩展引导（预编译模式：本进程的 setup 已绑定 TestEnvironment 目录）

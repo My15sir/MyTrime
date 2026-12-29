@@ -30,18 +30,24 @@ public struct KeyboardTheme {
 
     /// 原始方案（补齐后的值）。
     public let scheme: KeyboardColorScheme
+    /// 兜底方案（用于深色/其他方案未自定义强调色时取 `default` 的值）。
+    public let defaultScheme: KeyboardColorScheme
     /// 是否深色外观。
     public let isDark: Bool
 
-    public init(scheme: KeyboardColorScheme, isDark: Bool) {
+    public init(scheme: KeyboardColorScheme,
+                defaultScheme: KeyboardColorScheme? = nil,
+                isDark: Bool) {
         self.scheme = scheme
+        self.defaultScheme = defaultScheme ?? scheme
         self.isDark = isDark
     }
 
     /// 从配色库取方案：深色用 ``ColorSchemeStore/darkScheme(for:)``。
     public init?(store: ColorSchemeStore, schemeId: String, isDark: Bool) {
         guard let scheme = store.scheme(for: schemeId, isDark: isDark) else { return nil }
-        self.init(scheme: scheme, isDark: isDark)
+        let fallbackDefault = store.scheme(id: ColorSchemeStore.defaultSchemeId) ?? scheme
+        self.init(scheme: scheme, defaultScheme: fallbackDefault, isDark: isDark)
     }
 
     /// 深色外观下，方案没有自带深色键盘色时，用方案主色派生一组深色键盘色。
@@ -148,6 +154,85 @@ public struct KeyboardTheme {
     /// 键上的符号（删除、回车、地球等）。
     public var keySymbol: UIColor {
         derivesDarkKeyboardPalette ? commentText : KeyboardColor.color(argb: scheme.keySymbolColor)
+    }
+
+    // MARK: - 单键自定义色解析
+
+    private var commentTextARGB: UInt32 {
+        ThemeDerivation.ensureContrast(text: scheme.commentTextColor,
+                                       on: scheme.backColor,
+                                       minDelta: 0.35)
+    }
+
+    private func isStandardKey(_ key: Key) -> Bool {
+        switch key.action {
+        case .character, .text, .pair, .space:
+            return true
+        default:
+            return false
+        }
+    }
+
+    /// 按键背景色（遵循 `ThemeDerivation.keyColor` 优先级，Shift 激活用 `on_key_back`）。
+    public func backgroundColor(for key: Key,
+                                isHighlighted: Bool,
+                                isToggleActive: Bool) -> UIColor {
+        if isToggleActive {
+            return onKeyBackground
+        }
+        if isHighlighted {
+            let standard = derivesDarkKeyboardPalette ? darkPalette.hilitedKeyBack : scheme.hilitedKeyBackColor
+            let argb = ThemeDerivation.keyColor(ref: key.colors.hilitedBack,
+                                                scheme: scheme,
+                                                defaultScheme: defaultScheme,
+                                                standard: standard)
+            return KeyboardColor.color(argb: argb)
+        }
+        let standard: UInt32
+        if isStandardKey(key) {
+            standard = derivesDarkKeyboardPalette ? darkPalette.keyBack : scheme.keyBackColor
+        } else {
+            standard = derivesDarkKeyboardPalette ? darkPalette.offKeyBack : scheme.offKeyBackColor
+        }
+        let argb = ThemeDerivation.keyColor(ref: key.colors.back,
+                                            scheme: scheme,
+                                            defaultScheme: defaultScheme,
+                                            standard: standard)
+        return KeyboardColor.color(argb: argb)
+    }
+
+    /// 按键主文字/主图标颜色（Shift 激活用 `on_key_text`）。
+    public func textColor(for key: Key,
+                          isHighlighted: Bool,
+                          isToggleActive: Bool) -> UIColor {
+        if isToggleActive {
+            return onKeyText
+        }
+        let standard: UInt32
+        if isStandardKey(key) {
+            standard = derivesDarkKeyboardPalette ? scheme.candidateTextColor : scheme.keyTextColor
+        } else {
+            standard = derivesDarkKeyboardPalette ? scheme.candidateTextColor : scheme.offKeyTextColor
+        }
+        let ref = (isHighlighted ? key.colors.hilitedText : nil) ?? key.colors.text
+        let argb = ThemeDerivation.keyColor(ref: ref,
+                                            scheme: scheme,
+                                            defaultScheme: defaultScheme,
+                                            standard: standard)
+        return KeyboardColor.color(argb: argb)
+    }
+
+    /// 按键顶部副标签颜色。
+    public func symbolColor(for key: Key, isToggleActive: Bool) -> UIColor {
+        if isToggleActive {
+            return onKeyText
+        }
+        let standard = derivesDarkKeyboardPalette ? commentTextARGB : scheme.keySymbolColor
+        let argb = ThemeDerivation.keyColor(ref: key.colors.symbol,
+                                            scheme: scheme,
+                                            defaultScheme: defaultScheme,
+                                            standard: standard)
+        return KeyboardColor.color(argb: argb)
     }
 }
 

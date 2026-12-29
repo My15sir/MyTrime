@@ -14,6 +14,16 @@ public enum ShiftState: String, Hashable, Sendable {
     public var isActive: Bool { self != .off }
 }
 
+/// 宿主输入框类型抽象（不依赖 UIKit 的 `UIKeyboardType`，可在 Linux 单测）。
+public enum InputFieldMode: String, Hashable, Sendable {
+    /// 普通文本输入框。
+    case normal
+    /// 邮箱、URL、ASCII 专用输入框。
+    case ascii
+    /// 数字 / 电话 / 小数键盘输入框。
+    case number
+}
+
 /// `InputController` 对外暴露的完整状态（值类型，便于 UI 直接对比刷新）。
 public struct InputControllerState: Equatable, Sendable {
     /// 当前布局种类。
@@ -43,9 +53,9 @@ public struct InputControllerState: Equatable, Sendable {
         self.asciiMode = asciiMode
     }
 
-    /// 渲染时是否按大写显示字母键。
+    /// 渲染时是否按大写显示字母键（中英文模式均支持 Shift）。
     public var rendersUppercase: Bool {
-        (layoutKind == .english || (layoutKind == .chinese && asciiMode)) && shift.isActive
+        layoutKind == .chinese && shift.isActive
     }
 }
 
@@ -70,7 +80,9 @@ public final class InputController {
 
     private var engine: InputEngine?
     private let output: TextOutput
+    private let layouts: KeyboardLayoutStore
     private let now: () -> Date
+    private let timeZone: TimeZone
 
     /// 系统是否提供多个输入模式（决定字母布局是否插入地球键）。
     public var needsInputModeSwitchKey: Bool {
@@ -100,26 +112,33 @@ public final class InputController {
     /// 用户点选方案后的回调（宿主用它把 `selectedSchemaId` 写到 App Group）。
     public var onSchemaSelected: ((String) -> Void)?
 
-    /// 当前布局（含地球键与否、以及 asciiMode 对应的形状）。
+    /// 当前布局（含地球键与否）。
     public var layout: KeyboardLayout {
-        KeyboardLayout.layout(state.layoutKind,
-                              needsInputModeSwitchKey: needsInputModeSwitchKey,
-                              asciiMode: state.asciiMode)
+        layouts.layout(state.layoutKind,
+                       needsInputModeSwitchKey: needsInputModeSwitchKey)
     }
 
     /// 上一次按 Shift 的时间（双击判定）。
     private var lastShiftTap: Date?
+    /// 当前宿主输入框模式（仅在变化时应用，避免覆盖用户在同框内的手动切换）。
+    private var currentFieldMode: InputFieldMode = .normal
+    /// 进入 `.ascii` / `.number` 覆盖前保存的 `ascii_mode`，回到 `.normal` 时恢复。
+    private var savedAsciiModeBeforeFieldOverride: Bool?
 
     // MARK: - 初始化
 
     public init(engine: InputEngine?,
                 output: TextOutput,
+                layouts: KeyboardLayoutStore = .builtin,
                 needsInputModeSwitchKey: Bool = true,
                 statusMessage: String? = nil,
-                now: @escaping () -> Date = Date.init) {
+                now: @escaping () -> Date = Date.init,
+                timeZone: TimeZone = .current) {
         self.engine = engine
         self.output = output
+        self.layouts = layouts
         self.now = now
+        self.timeZone = timeZone
         self.needsInputModeSwitchKey = needsInputModeSwitchKey
         let available = engine?.isAvailable ?? false
         self.state = InputControllerState(
@@ -143,7 +162,66 @@ public final class InputController {
         } else if state.statusMessage == nil {
             state.statusMessage = InputController.notDeployedMessage
         }
+        if currentFieldMode == .ascii, let engine, engine.isAvailable {
+            engine.setOption("ascii_mode", value: true)
+        }
         state.asciiMode = engine?.option("ascii_mode") ?? false
+        reloadSnapshot()
+    }
+
+    /// 按宿主输入框类型切换默认布局 / `ascii_mode`。
+    ///
+    /// 仅在模式真正变化时生效；回到 `.normal` 时恢复进入前的 `ascii_mode` 与主键盘。
+    public func applyFieldMode(_ mode: InputFieldMode) {
+        guard mode != currentFieldMode else { return }
+        if currentFieldMode == .normal, savedAsciiModeBeforeFieldOverride == nil {
+            savedAsciiModeBeforeFieldOverride = state.asciiMode
+        }
+        currentFieldMode = mode
+        discardComposition()
+
+        switch mode {
+        case .number:
+            state.layoutKind = .number
+            state.shift = .off
+            lastShiftTap = nil
+
+        case .ascii:
+            state.layoutKind = .chinese
+            state.shift = .off
+            lastShiftTap = nil
+            setAsciiMode(true)
+
+        case .normal:
+            let restoredAscii = savedAsciiModeBeforeFieldOverride
+            savedAsciiModeBeforeFieldOverride = nil
+            state.layoutKind = .chinese
+            state.shift = .off
+            lastShiftTap = nil
+            if let restoredAscii {
+                setAsciiMode(restoredAscii)
+            }
+        }
+    }
+
+    /// 丢弃未上屏的组字。输入框已经换了，旧框的编码不能写进新框。
+    private func discardComposition() {
+        guard let engine, engine.isAvailable, state.snapshot.isComposing else { return }
+        engine.clearComposition()
+        _ = engine.commitText()
+        reloadSnapshot()
+    }
+
+    private func setAsciiMode(_ enabled: Bool) {
+        guard let engine, engine.isAvailable else {
+            state.asciiMode = enabled
+            return
+        }
+        if state.snapshot.isComposing {
+            commitRawComposition(using: engine)
+        }
+        engine.setOption("ascii_mode", value: enabled)
+        state.asciiMode = engine.option("ascii_mode")
         reloadSnapshot()
     }
 
@@ -171,23 +249,24 @@ public final class InputController {
 
     // MARK: - 工具栏 / 选项 / 面板输入
 
-    /// 切换 rime `ascii_mode`（工具栏 `中/En`）。
+    /// 切换 rime `ascii_mode`（工具栏 `中/En` 与空格长按共用同一实现）。
+    ///
+    /// 组字中先上屏原始编码再切换，避免半截编码留在组字区。
     public func toggleMode() {
         guard let engine, engine.isAvailable else {
             state.asciiMode.toggle()
-            if !state.asciiMode {
-                state.shift = .off
-                lastShiftTap = nil
-            }
+            state.shift = .off
+            lastShiftTap = nil
             return
+        }
+        if state.snapshot.isComposing {
+            commitRawComposition(using: engine)
         }
         let next = !engine.option("ascii_mode")
         engine.setOption("ascii_mode", value: next)
         state.asciiMode = engine.option("ascii_mode")
-        if !state.asciiMode {
-            state.shift = .off
-            lastShiftTap = nil
-        }
+        state.shift = .off
+        lastShiftTap = nil
         reloadSnapshot()
     }
 
@@ -312,6 +391,10 @@ public final class InputController {
         switch action {
         case let .character(text):
             handleCharacter(text)
+        case let .text(text):
+            insertLiteral(text)
+        case let .pair(text):
+            handlePair(text)
         case .space:
             handleSpace()
         case .return:
@@ -320,11 +403,22 @@ public final class InputController {
             handleBackspace()
         case .shift:
             handleShift()
+        case .escape:
+            handleEscape()
+        case .clear:
+            handleClear()
+        case let .moveCursor(offset):
+            handleMoveCursor(offset)
+        case let .insertDate(format):
+            handleInsertDate(format: format)
+        case .toggleAscii:
+            toggleMode()
         case let .switchLayout(kind):
             switchLayout(kind)
-        case .nextKeyboard:
-            // 地球键由 UIInputViewController.handleInputModeList 处理，
-            // 状态机不参与。
+        case .switchToEnglish:
+            handleSwitchToEnglish()
+        case .showPanel, .nextSchema, .dismiss, .edit, .nextKeyboard:
+            // 面板、切方案、收起、编辑、地球键由面板或宿主处理，状态机忽略。
             break
         }
     }
@@ -343,40 +437,143 @@ public final class InputController {
     private func handleCharacter(_ text: String) {
         switch state.layoutKind {
         case .chinese:
-            if state.asciiMode, state.shift.isActive {
-                output.insertText(text.uppercased())
+            let shiftActive = state.shift.isActive
+            let effectiveText = shiftActive ? text.uppercased() : text
+            let consumeOneShotShift = { [self] in
                 if state.shift == .once {
                     state.shift = .off
                 }
+            }
+            if state.asciiMode, shiftActive {
+                output.insertText(effectiveText)
+                consumeOneShotShift()
                 return
             }
             guard let engine, engine.isAvailable else {
                 // 未部署：降级为直接上屏，键盘仍然可用。
-                output.insertText(text)
+                output.insertText(effectiveText)
+                consumeOneShotShift()
                 notifyUnavailableIfNeeded()
                 return
             }
-            guard let keycode = RimeKeycode.ascii(text) else {
-                output.insertText(text)
+            guard let keycode = RimeKeycode.ascii(effectiveText) else {
+                output.insertText(effectiveText)
+                consumeOneShotShift()
                 return
             }
             let accepted = engine.processKey(keycode: keycode, mask: RimeKeycode.noMask)
             if !accepted, !state.snapshot.isComposing {
                 // rime 不认这个键（例如组字中途的非法字母）：直接上屏，避免吞键。
-                output.insertText(text)
+                output.insertText(effectiveText)
             }
+            consumeOneShotShift()
             flushCommit()
             reloadSnapshot()
 
-        case .english:
-            output.insertText(state.shift.isActive ? text.uppercased() : text.lowercased())
-            if state.shift == .once {
-                state.shift = .off
-            }
-
-        case .number, .symbols:
+        case .number:
             output.insertText(text)
         }
+    }
+
+    private func handlePair(_ text: String) {
+        guard !text.isEmpty else { return }
+        switch state.layoutKind {
+        case .number:
+            output.insertText(text)
+            output.moveCursor(by: -1)
+
+        case .chinese:
+            if state.snapshot.isComposing {
+                commitCompositionPreferringFirstCandidate()
+            }
+            guard let engine, engine.isAvailable else {
+                output.insertText(text)
+                output.moveCursor(by: -1)
+                notifyUnavailableIfNeeded()
+                return
+            }
+            for character in text {
+                let piece = String(character)
+                if let keycode = RimeKeycode.ascii(piece) {
+                    let accepted = engine.processKey(keycode: keycode, mask: RimeKeycode.noMask)
+                    flushCommit()
+                    reloadSnapshot()
+                    if !accepted, !state.snapshot.isComposing {
+                        output.insertText(piece)
+                    } else if state.snapshot.isComposing {
+                        commitCompositionPreferringFirstCandidate()
+                    }
+                } else {
+                    output.insertText(piece)
+                }
+            }
+            output.moveCursor(by: -1)
+            reloadSnapshot()
+        }
+    }
+
+    private func handleEscape() {
+        guard let engine, engine.isAvailable, state.snapshot.isComposing else { return }
+        engine.clearComposition()
+        flushCommit()
+        reloadSnapshot()
+    }
+
+    private func handleClear() {
+        if state.layoutKind == .chinese,
+           let engine, engine.isAvailable,
+           state.snapshot.isComposing {
+            engine.clearComposition()
+            flushCommit()
+            reloadSnapshot()
+        } else {
+            output.deleteBackward()
+        }
+    }
+
+    private func handleMoveCursor(_ offset: Int) {
+        guard offset != 0 else { return }
+        if state.layoutKind == .chinese,
+           let engine, engine.isAvailable,
+           state.snapshot.isComposing {
+            let keycode = offset < 0 ? RimeKeycode.left : RimeKeycode.right
+            for _ in 0..<abs(offset) {
+                _ = engine.processKey(keycode: keycode, mask: RimeKeycode.noMask)
+            }
+            flushCommit()
+            reloadSnapshot()
+        } else {
+            output.moveCursor(by: offset)
+        }
+    }
+
+    private func handleInsertDate(format: String) {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = timeZone
+        formatter.dateFormat = format
+        let formatted = formatter.string(from: now())
+        insertLiteral(formatted)
+    }
+
+    private func handleSwitchToEnglish() {
+        if state.layoutKind != .chinese {
+            state.layoutKind = .chinese
+        }
+        state.shift = .off
+        lastShiftTap = nil
+        if let engine, engine.isAvailable {
+            if !engine.option("ascii_mode") {
+                if state.snapshot.isComposing {
+                    commitRawComposition(using: engine)
+                }
+                engine.setOption("ascii_mode", value: true)
+            }
+            state.asciiMode = engine.option("ascii_mode")
+        } else {
+            state.asciiMode = true
+        }
+        reloadSnapshot()
     }
 
     private func handleSpace() {
@@ -441,7 +638,7 @@ public final class InputController {
     }
 
     private func handleShift() {
-        guard state.layoutKind == .english || (state.layoutKind == .chinese && state.asciiMode) else {
+        guard state.layoutKind == .chinese else {
             return
         }
         let timestamp = now()
@@ -457,6 +654,9 @@ public final class InputController {
 
     private func switchLayout(_ kind: LayoutKind) {
         guard state.layoutKind != kind else { return }
+        if kind == .number, state.layoutKind == .chinese, state.snapshot.isComposing {
+            commitCompositionPreferringFirstCandidate()
+        }
         state.layoutKind = kind
         state.shift = .off
         lastShiftTap = nil
@@ -464,6 +664,19 @@ public final class InputController {
     }
 
     // MARK: - 内部工具
+
+    /// 上屏当前组字的原始编码（与 `handleReturn` 一致：优先交给 rime Return，兜底用 preedit 还原）。
+    private func commitRawComposition(using engine: InputEngine) {
+        let accepted = engine.processKey(keycode: RimeKeycode.return, mask: RimeKeycode.noMask)
+        if !accepted {
+            let rawCode = InputController.rawCode(from: state.snapshot.preedit)
+            if !rawCode.isEmpty {
+                output.insertText(rawCode)
+            }
+            engine.clearComposition()
+        }
+        flushCommit()
+    }
 
     /// 取出并上屏引擎的提交串。必须每次操作后都调用：`get_commit` 是
     /// “取出即清空”的语义，不调用会让下次提交串叠加。

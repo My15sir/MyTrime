@@ -67,14 +67,18 @@ final class KeyboardPreviewController: UIViewController {
     private let output = TextOutputBuffer()
     /// 预览文本框的内容（与 `textField.text` 同步，见 ``flushTextOutput``）。
     private var composedText = ""
+    /// 预览文本框当前光标位置（按 Character 计，0…composedText.count）。
+    private var cursorOffset = 0
 
     private var engine: RimeInputEngine?
     private var appliedStyle: UIUserInterfaceStyle?
 
     init(engine: RimeInputEngine?, statusMessage: String?) {
         self.engine = engine
+        let layouts = KeyboardLayoutStore.load(bundle: .main)
         let controller = InputController(engine: engine,
                                          output: output,
+                                         layouts: layouts,
                                          statusMessage: statusMessage)
         // 方案选择优先写 App Group；不可用时退回主 App 自己的 UserDefaults.standard。
         let defaults = AppGroupContainerResolver.resolve().makeUserDefaults() ?? .standard
@@ -114,6 +118,15 @@ final class KeyboardPreviewController: UIViewController {
         panel.onRequestDismissKeyboard = { [weak self] in
             self?.textField.resignFirstResponder()
             self?.view.endEditing(true)
+            self?.panel.isHidden = true
+            self?.hintLabel.text = "键盘已收起"
+        }
+        panel.onEditCommand = { [weak self] command in
+            guard let self else { return nil }
+            let host = PreviewEditHost(controller: self)
+            return EditCommandExecutor.run(command,
+                                           host: host,
+                                           hasFullAccess: self.panel.hasFullAccess)
         }
     }
 
@@ -211,14 +224,59 @@ final class KeyboardPreviewController: UIViewController {
         for effect in effects {
             switch effect {
             case let .insert(text):
-                composedText += text
+                let safeOffset = min(max(cursorOffset, 0), composedText.count)
+                let index = composedText.index(composedText.startIndex, offsetBy: safeOffset)
+                composedText.insert(contentsOf: text, at: index)
+                cursorOffset = safeOffset + text.count
             case .deleteBackward:
-                if !composedText.isEmpty {
-                    composedText.removeLast()
+                let safeOffset = min(max(cursorOffset, 0), composedText.count)
+                if safeOffset > 0 {
+                    let index = composedText.index(composedText.startIndex, offsetBy: safeOffset - 1)
+                    composedText.remove(at: index)
+                    cursorOffset = safeOffset - 1
                 }
+            case let .moveCursor(offset):
+                cursorOffset = min(max(cursorOffset + offset, 0), composedText.count)
             }
         }
         textField.text = composedText
+        syncTextFieldCursor()
+        output.hasText = !composedText.isEmpty
+    }
+
+    private func syncTextFieldCursor() {
+        let safeOffset = min(max(cursorOffset, 0), composedText.count)
+        let index = composedText.index(composedText.startIndex, offsetBy: safeOffset)
+        let utf16Offset = composedText[..<index].utf16.count
+        if let position = textField.position(from: textField.beginningOfDocument, offset: utf16Offset) {
+            textField.selectedTextRange = textField.textRange(from: position, to: position)
+        }
+    }
+
+    fileprivate var currentSelectedText: String? {
+        guard let range = textField.selectedTextRange, !range.isEmpty else { return nil }
+        return textField.text(in: range)
+    }
+
+    fileprivate func insertTextFromEditCommand(_ text: String) {
+        let safeOffset = min(max(cursorOffset, 0), composedText.count)
+        let index = composedText.index(composedText.startIndex, offsetBy: safeOffset)
+        composedText.insert(contentsOf: text, at: index)
+        cursorOffset = safeOffset + text.count
+        textField.text = composedText
+        syncTextFieldCursor()
+        output.hasText = !composedText.isEmpty
+    }
+
+    fileprivate func deleteBackwardFromEditCommand() {
+        let safeOffset = min(max(cursorOffset, 0), composedText.count)
+        if safeOffset > 0 {
+            let index = composedText.index(composedText.startIndex, offsetBy: safeOffset - 1)
+            composedText.remove(at: index)
+            cursorOffset = safeOffset - 1
+            textField.text = composedText
+            syncTextFieldCursor()
+        }
         output.hasText = !composedText.isEmpty
     }
 
@@ -249,5 +307,32 @@ final class KeyboardPreviewController: UIViewController {
         appliedStyle = traitCollection.userInterfaceStyle
         panel.theme = Self.makeTheme(isDark: traitCollection.userInterfaceStyle == .dark)
         view.backgroundColor = .systemBackground
+    }
+}
+
+/// 预览页的 `EditHost` 适配：仅在主线程回调（`panel.onEditCommand`）中调用。
+private final class PreviewEditHost: EditHost {
+
+    private unowned let controller: KeyboardPreviewController
+
+    init(controller: KeyboardPreviewController) {
+        self.controller = controller
+    }
+
+    var selectedText: String? {
+        MainActor.assumeIsolated { controller.currentSelectedText }
+    }
+
+    var pasteboardString: String? {
+        get { UIPasteboard.general.string }
+        set { UIPasteboard.general.string = newValue }
+    }
+
+    func insertText(_ text: String) {
+        MainActor.assumeIsolated { controller.insertTextFromEditCommand(text) }
+    }
+
+    func deleteBackward() {
+        MainActor.assumeIsolated { controller.deleteBackwardFromEditCommand() }
     }
 }

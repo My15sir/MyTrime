@@ -57,6 +57,7 @@ final class KeyboardViewController: UIInputViewController {
         panel?.hasFullAccess = hasFullAccess
         attachGlobeAction()
         updateReturnKeyType()
+        updateFieldMode()
         pollClipboard()
         startEngineBootstrapIfNeeded()
     }
@@ -85,6 +86,7 @@ final class KeyboardViewController: UIInputViewController {
     override func textDidChange(_ textInput: UITextInput?) {
         super.textDidChange(textInput)
         updateReturnKeyType()
+        updateFieldMode()
         pollClipboard()
     }
 
@@ -101,7 +103,8 @@ final class KeyboardViewController: UIInputViewController {
 
     private func installPanel() {
         let theme = makeTheme()
-        let controller = InputController(engine: nil, output: textOutput)
+        let layouts = KeyboardLayoutStore.load(bundle: .main)
+        let controller = InputController(engine: nil, output: textOutput, layouts: layouts)
         let resolvedGroup = AppGroupContainerResolver.resolve()
         resolvedAppGroup = resolvedGroup
         // 符号使用历史与方案选择优先写 App Group；不可用时退到扩展本地。
@@ -135,6 +138,15 @@ final class KeyboardViewController: UIInputViewController {
         }
         panel.onRequestDismissKeyboard = { [weak self] in
             self?.dismissKeyboard()
+        }
+        panel.onEditCommand = { [weak self] command in
+            guard let self else { return nil }
+            let host = TextDocumentEditHost(proxy: self.textDocumentProxy)
+            let message = EditCommandExecutor.run(command,
+                                                  host: host,
+                                                  hasFullAccess: self.hasFullAccess)
+            self.textOutput.hasText = self.textDocumentProxy.hasText
+            return message
         }
         view.addSubview(panel)
         self.panel = panel
@@ -182,6 +194,22 @@ final class KeyboardViewController: UIInputViewController {
 
     private func updateReturnKeyType() {
         panel?.updateReturnKeyType(textDocumentProxy.returnKeyType ?? .default)
+    }
+
+    private func updateFieldMode() {
+        panel?.controller.applyFieldMode(Self.fieldMode(for: textDocumentProxy.keyboardType))
+        panel?.refresh()
+    }
+
+    private static func fieldMode(for keyboardType: UIKeyboardType?) -> InputFieldMode {
+        switch keyboardType {
+        case .numberPad, .decimalPad, .phonePad, .numbersAndPunctuation:
+            return .number
+        case .emailAddress, .URL, .asciiCapable:
+            return .ascii
+        default:
+            return .normal
+        }
     }
 
     private func pollClipboard() {
@@ -288,8 +316,38 @@ extension KeyboardViewController {
                 textDocumentProxy.insertText(text)
             case .deleteBackward:
                 textDocumentProxy.deleteBackward()
+            case let .moveCursor(offset):
+                textDocumentProxy.adjustTextPosition(byCharacterOffset: offset)
             }
         }
         textOutput.hasText = textDocumentProxy.hasText
+    }
+}
+
+/// 把 `UITextDocumentProxy` 与 `UIPasteboard.general` 适配成 `EditHost`。
+/// 仅在主线程回调（`panel.onEditCommand`）中调用。
+private final class TextDocumentEditHost: EditHost {
+
+    private let proxy: UITextDocumentProxy
+
+    init(proxy: UITextDocumentProxy) {
+        self.proxy = proxy
+    }
+
+    var selectedText: String? {
+        MainActor.assumeIsolated { proxy.selectedText }
+    }
+
+    var pasteboardString: String? {
+        get { UIPasteboard.general.string }
+        set { UIPasteboard.general.string = newValue }
+    }
+
+    func insertText(_ text: String) {
+        MainActor.assumeIsolated { proxy.insertText(text) }
+    }
+
+    func deleteBackward() {
+        MainActor.assumeIsolated { proxy.deleteBackward() }
     }
 }

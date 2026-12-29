@@ -43,6 +43,11 @@ public final class KeyboardPanel: UIView {
     /// 工具栏“收起”按钮：扩展调用 `dismissKeyboard()`；预览页让文本框失焦。
     public var onRequestDismissKeyboard: (@MainActor () -> Void)?
 
+    /// 剪切 / 复制 / 粘贴：由宿主执行（调用 `EditCommandExecutor`），返回要提示用户的文案（成功返回 nil）。
+    public var onEditCommand: (@MainActor (EditCommand) -> String?)?
+
+    private static let transientNoticeDuration: TimeInterval = 2.0
+
     private let symbolStore: SymbolPanelStore?
     private let symbolHistoryDefaults: UserDefaults?
     private var symbolHistory: SymbolHistory
@@ -62,6 +67,8 @@ public final class KeyboardPanel: UIView {
     private var activePanelThemeUpdater: ((KeyboardTheme) -> Void)?
     private var activeSymbolView: SymbolPanelView?
     private var activeClipboardView: ClipboardPanelView?
+    private var transientNotice: String?
+    private var noticeTimer: Timer?
     private var cachedSchemaId: String?
     private var cachedSchemaShortName = SchemaCycle.fallbackShortName
 
@@ -113,8 +120,31 @@ public final class KeyboardPanel: UIView {
         }
         keyboardView.onKey = { [weak self] action in
             guard let self else { return }
-            self.controller.handle(action)
-            self.apply(self.controller.state)
+            switch action {
+            case .showPanel(.symbols):
+                self.clearTransientNotice()
+                self.showSymbolPanel(category: .symbols)
+            case .showPanel(.clipboard):
+                self.clearTransientNotice()
+                self.showClipboardPanel()
+            case .nextSchema:
+                self.clearTransientNotice()
+                self.switchToNextSchema()
+            case .dismiss:
+                self.clearTransientNotice()
+                self.onRequestDismissKeyboard?()
+            case let .edit(command):
+                if let message = self.onEditCommand?(command) {
+                    self.showTransientNotice(message)
+                } else {
+                    self.clearTransientNotice()
+                    self.apply(self.controller.state)
+                }
+            default:
+                self.clearTransientNotice()
+                self.controller.handle(action)
+                self.apply(self.controller.state)
+            }
             self.onKey?(action)
             self.onAfterAction?()
         }
@@ -186,6 +216,13 @@ public final class KeyboardPanel: UIView {
         activePanel?.frame = bounds
     }
 
+    public override func willMove(toSuperview newSuperview: UIView?) {
+        super.willMove(toSuperview: newSuperview)
+        if newSuperview == nil {
+            clearTransientNotice()
+        }
+    }
+
     // MARK: - 内部
 
     private static func loadBundledSymbolStore() -> SymbolPanelStore? {
@@ -218,13 +255,38 @@ public final class KeyboardPanel: UIView {
 
     private func apply(_ state: InputControllerState) {
         keyboardView.update(layout: controller.layout,
-                            shiftState: state.rendersUppercase ? state.shift : .off)
-        candidateBar.update(snapshot: state.snapshot, statusMessage: state.statusMessage)
+                            shiftState: state.rendersUppercase ? state.shift : .off,
+                            isAsciiMode: state.asciiMode,
+                            isComposing: state.snapshot.isComposing)
+        let effectiveStatus = transientNotice ?? state.statusMessage
+        candidateBar.update(snapshot: state.snapshot, statusMessage: effectiveStatus)
         toolbar.update(model: ToolbarModel(isAsciiMode: state.asciiMode,
                                            schemaShortName: currentSchemaShortName()))
         refreshClipboardSuggestion()
-        updateTopVisibility(for: state)
+        updateTopVisibility(for: state, effectiveStatus: effectiveStatus)
         onStateChange?(state)
+    }
+
+    private func showTransientNotice(_ message: String) {
+        noticeTimer?.invalidate()
+        transientNotice = message
+        apply(controller.state)
+        noticeTimer = Timer.scheduledTimer(timeInterval: Self.transientNoticeDuration,
+                                           target: self,
+                                           selector: #selector(handleNoticeTimerExpired),
+                                           userInfo: nil,
+                                           repeats: false)
+    }
+
+    private func clearTransientNotice() {
+        noticeTimer?.invalidate()
+        noticeTimer = nil
+        transientNotice = nil
+    }
+
+    @objc private func handleNoticeTimerExpired() {
+        clearTransientNotice()
+        apply(controller.state)
     }
 
     /// 当前方案短名（小鹤双拼→“鹤”、虎码→“虎”）。
@@ -240,7 +302,7 @@ public final class KeyboardPanel: UIView {
         return cachedSchemaShortName
     }
 
-    private func updateTopVisibility(for state: InputControllerState) {
+    private func updateTopVisibility(for state: InputControllerState, effectiveStatus: String?) {
         if activePanel != nil {
             toolbar.isHidden = true
             candidateBar.isHidden = true
@@ -249,7 +311,7 @@ public final class KeyboardPanel: UIView {
         }
         keyboardView.isHidden = false
         let hasComposition = state.snapshot.isComposing || !state.snapshot.candidates.isEmpty
-        let showCandidateBar = hasComposition || state.statusMessage != nil
+        let showCandidateBar = hasComposition || effectiveStatus != nil
         candidateBar.isHidden = !showCandidateBar
         toolbar.isHidden = showCandidateBar
     }
