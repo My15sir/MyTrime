@@ -9,7 +9,9 @@
 #    - reverse_lookup.tips 改为 "〔双拼〕"（原为 "〔拼音〕"）；
 #    - 删除 reverse_lookup.preedit_format：反查编码是双拼，不需要全拼的
 #      ü/üe 显示改写。
-# 2. 其余（含 ` 前缀、recognizer pattern、speller/translator/filters 等）不变。
+# 2. switches 中 `emoji` 改为 `reset: 0`（原为 `reset: 1`）：候选默认不夹杂表情，
+#    保留 emoji 开关与 simplifier@emoji 滤镜，供后续设置项按需开启。
+# 3. 其余（含 ` 前缀、recognizer pattern、speller/translator/filters 等）不变。
 # 由 ios/Scripts/assemble-rime-data.sh 覆盖进 RimeShared。
 
 schema:
@@ -24,7 +26,7 @@ switches:
     reset: 0
     states: [中文, 西文]
   - name: emoji
-    reset: 1
+    reset: 0
     states: [Emoji 关, Emoji 开]
   - name: full_shape
     reset: 0

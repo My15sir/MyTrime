@@ -24,15 +24,15 @@ P0–P9 已实现并使用原生代码交付（P6 为个人自用精简 + 扩展
   - 主 App 内提供“键盘预览”页，用同一套 `KeyboardView` / `InputController` 验证输入链路。
 - **数据与预编译词库**（P2 / P6 / P8）
   - 词库在**构建期**用 librime 预编译：CI 运行 `ios/Scripts/prebuild-rime-data.sh`，产出 `build/`（schema、`.prism.bin`、`.table.bin` 等），随 IPA 放进主 App 的 `RimeShared/build/`。主 App 与键盘都**不再部署**，直接加载预编译产物（librime `prebuilt_data_dir`），也不依赖 App Group。
-  - iOS 专用精简数据集：构建期由 `ios/Scripts/assemble-rime-data.sh` 按**白名单**从 `app/src/main/assets/shared/` 取子集（小鹤双拼 + 虎码两套方案、`pinyin_simp.dict.yaml`、`tigress*.dict.yaml`、`symbols.yaml`、`rime.lua`、`opencc/`），再用 `ios/RimeData/` 的同名文件覆盖（`default.yaml`、`tigress.schema.yaml`）；若 `ios/build/rime-prebuilt/` 存在则复制为 `RimeShared/build/`。产物为 App bundle 内的只读 `RimeShared/`。**不再包含** `PY_c.*` 与 `mytrime.trime.yaml`。
+  - iOS 专用精简数据集：构建期由 `ios/Scripts/assemble-rime-data.sh` 按**白名单**从 `app/src/main/assets/shared/` 取子集（小鹤双拼 + 虎码两套方案、`pinyin_simp.dict.yaml`、`tigress*.dict.yaml`、`symbols.yaml`、`rime.lua`、`opencc/`），再用 `ios/RimeData/` 的同名文件覆盖（`default.yaml`、`double_pinyin_flypy.schema.yaml`、`tigress.schema.yaml`；两套方案默认将 `emoji` 开关设为 `reset: 0`，候选默认不含表情但保留滤镜）；若 `ios/build/rime-prebuilt/` 存在则复制为 `RimeShared/build/`。产物为 App bundle 内的只读 `RimeShared/`。**不再包含** `PY_c.*` 与 `mytrime.trime.yaml`。
   - 内置方案：小鹤双拼（`double_pinyin_flypy`，默认）与虎码（`tigress`，反查走小鹤双拼，`` ` `` 前缀）；方案切换保存在 App Group，不可用时回退扩展自身 `UserDefaults`。
-- **工具栏、剪贴板/常用语与符号面板**（P4 / P6 / P9）
-  - 紧凑 5 键工具栏：`中/En`（中英切换）、方案键（小鹤双拼→“鹤”、虎码→“虎”循环切换）、剪贴板/常用语、`符`（符号/表情面板）、`收起`；中间空位在刚复制文本的 20 秒内展示剪贴板快捷条，一键上屏或关闭。
+- **工具栏、剪贴板/常用语与符号/表情面板**（P4 / P6 / P9）
+  - 紧凑 6 键工具栏：`中/En`（中英切换）、方案键（小鹤双拼→“鹤”、虎码→“虎”循环切换）、剪贴板/常用语、`符`（符号面板）、`表情`（表情面板）、`收起`；中间空位在刚复制文本的 20 秒内展示剪贴板快捷条，一键上屏或关闭。
   - 剪贴板 / 常用语双标签面板：
     - **剪贴板历史**：需开启「允许完全访问」才能读取系统剪贴板（未开启时显示引导提示，绝不触碰 `UIPasteboard`）；自动过滤密码管理器/临时/自动生成内容，单条超 5000 字符截断，非置顶上限 50 条；支持点击上屏、左滑置顶/收藏/删除与二次确认清空非置顶。
     - **常用语**：不依赖「允许完全访问」，始终可用，上限 500 条；支持从剪贴板按行导入（`+`）、在剪贴板页左滑收藏、置顶、拖动排序与左滑删除。
     - **沙盒隔离**：由于免费签名无 App Group，剪贴板历史与常用语 JSON 仅保存在键盘扩展自身沙盒（`Application Support/MyTrime/`），**主 App 看不到键盘内的数据**（主 App 预览页使用主 App 自己的同名目录）。
-  - 符号/表情面板：多 Tab 网格、最近使用去重、点击上屏（中文组字中按约定先提交首选或先清组字）。
+  - 符号面板与表情面板分开：符号面板默认打开「常用」（历史为空时自动补齐 30 个默认常用符号），后接中文、英文、数学、特殊、列表、单位、符号表等 Tab；表情面板独立入口，包含「表情」「全部」「颜文字」「最近」四个 Tab；两类面板的历史分别持久化并自动迁移旧混合历史。
 - **主 App 与诊断**（P5 / P6 / P8）
   - 主页：词库区（内置预编译词库文件数与总大小、librime 版本、引擎是否就绪/失败原因）、启用键盘步骤、键盘预览、诊断区、关于。已移除部署流程与“输入方案”选择区（键盘上已有鹤/虎键）。
   - 诊断区逐行显示：键盘扩展是否随 App 打包（`.appex` 的 Bundle ID / 扩展点）、扩展 Bundle ID 与主 App 前缀校验、预编译词库文件数/是否存在（`diagnostics.prebuilt`）、实际 App Group 与容器可写性、侧载工具写入的 `ALTAppGroups`、签名中的 App Group（P7，从可执行文件 entitlements / `embedded.mobileprovision` 读到的真实分组）与按序尝试过的候选，并支持一键“复制诊断信息”。
@@ -94,9 +94,9 @@ P0–P9 已实现并使用原生代码交付（P6 为个人自用精简 + 扩展
 - 主 App 首页不再提供“输入方案”选择区（键盘上已有鹤/虎键）。
 - 虎码方案支持反查：`` ` `` 前缀 + 小鹤双拼编码（例如 `` `nihc `` 查“你好”），候选带“〔双拼〕”提示。
 
-### 符号面板
+### 符号与表情面板
 
-- 工具栏的 `符` 按钮打开；底部有“返回键盘”和删除键。符号点击按 Rime 方案规则上屏，中文组字中会先提交首选或按符号类型清组字。
+- 工具栏的 `符` 按钮打开符号面板（默认展示「常用」，含 30 个默认常用符号补齐），`表情` 按钮打开独立的表情面板（默认展示「表情」，另含「全部」「颜文字」「最近」）；两者互不混入对方的 Tab，底部均有“返回键盘”和删除键。符号点击按 Rime 方案规则上屏，中文组字中会先提交首选或按符号类型清组字。
 
 ## 已知限制
 
@@ -169,7 +169,7 @@ ios/
 │   ├── MyTrimeCore/            # 纯 Swift 核心：布局/配色/方案循环/诊断格式化/App Group 解析
 │   ├── RimeBridge/             # ObjC++ 封装 librime C API → Swift RimeEngine/RimeSession
 │   └── KeyboardUI/             # UIKit 键盘视图、候选栏、面板
-├── RimeData/                   # iOS 专用覆盖文件（default.yaml、tigress.schema.yaml）
+├── RimeData/                   # iOS 专用覆盖文件（default.yaml、double_pinyin_flypy.schema.yaml、tigress.schema.yaml）
 ├── Scripts/                    # build-librime.sh、assemble-rime-data.sh、prebuild-rime-data.sh、package-ipa.sh、生成器脚本
 ├── rime/                       # iOS CMake 超级工程
 ├── third_party/                # 子模块：librime 1.18.0 与 lua/octagram/predict 插件

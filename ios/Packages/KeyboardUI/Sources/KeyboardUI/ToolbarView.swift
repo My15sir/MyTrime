@@ -8,12 +8,12 @@ import UIKit
 /// 工具栏：无组字时占据 44pt 候选栏位置。
 ///
 /// 按钮顺序、标题与 `中/En` 状态完全来自 `ToolbarModel`（MyTrimeCore，Linux 可测）。
-/// 左侧两键（中/En、鹤/虎）左对齐，右侧三键（剪贴板、符、收起）右对齐，每键固定 44×32pt，
-/// 中间留空供剪贴板快捷条使用。
+/// 左侧两键（中/En、鹤/虎）左对齐，右侧四键（剪贴板、符、表情、收起）右对齐，每键固定 40×32pt，
+/// 中间留空供剪贴板快捷条使用（375pt 宽时槽位 87pt ≥ 48pt）。
 @MainActor
 public final class ToolbarView: UIView {
 
-    public static let buttonWidth: CGFloat = 44
+    public static let buttonWidth: CGFloat = 40
     public static let buttonHeight: CGFloat = 32
     private static let horizontalInset: CGFloat = 6
     private static let buttonSpacing: CGFloat = 6
@@ -164,7 +164,7 @@ public final class ToolbarView: UIView {
                 switch item.action {
                 case .toggleMode: return model.isAsciiMode ? "En" : "中"
                 case .switchSchema: return item.title
-                case .clipboard, .symbols, .dismiss: return nil
+                case .clipboard, .symbols, .emoji, .dismiss: return nil
                 }
             }()
         }

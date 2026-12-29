@@ -46,6 +46,7 @@ final class AppViewModel: ObservableObject {
         if ProcessInfo.processInfo.arguments.contains(Self.uiTestResetStateArgument) {
             defaults.removeObject(forKey: AppGroup.selectedSchemaIdKey)
             UserDefaults.standard.removeObject(forKey: SymbolHistory.defaultsKey)
+            UserDefaults.standard.removeObject(forKey: SymbolHistory.emojiDefaultsKey)
             let appSupport = environment.paths.appSupportDirectory
             try? FileManager.default.removeItem(at: ClipboardStorage.clipboardURL(appSupport: appSupport))
             try? FileManager.default.removeItem(at: ClipboardStorage.phrasesURL(appSupport: appSupport))

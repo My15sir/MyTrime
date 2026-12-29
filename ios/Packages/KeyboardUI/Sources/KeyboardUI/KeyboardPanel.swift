@@ -46,6 +46,7 @@ public final class KeyboardPanel: UIView {
     private let symbolStore: SymbolPanelStore?
     private let symbolHistoryDefaults: UserDefaults?
     private var symbolHistory: SymbolHistory
+    private var emojiHistory: SymbolHistory
     private let clipboardHistory: ClipboardHistory
     private let phraseStore: PhraseStore
     private let clipboardMonitor: ClipboardMonitor?
@@ -81,8 +82,11 @@ public final class KeyboardPanel: UIView {
         self.keyboardView = KeyboardView(layout: controller.layout, theme: theme)
         self.toolbar = ToolbarView(theme: theme)
         self.symbolHistoryDefaults = symbolHistoryDefaults
-        self.symbolHistory = SymbolHistory.load(from: symbolHistoryDefaults)
-        self.symbolStore = Self.loadBundledSymbolStore()
+        let loadedStore = Self.loadBundledSymbolStore()
+        self.symbolStore = loadedStore
+        let histories = Self.loadAndMigrateHistories(from: symbolHistoryDefaults, store: loadedStore)
+        self.symbolHistory = histories.symbols
+        self.emojiHistory = histories.emoji
         self.clipboardHistory = clipboard ?? ClipboardHistory()
         self.phraseStore = phrases ?? PhraseStore()
         self.clipboardMonitor = clipboardMonitor
@@ -191,6 +195,27 @@ public final class KeyboardPanel: UIView {
         return try? SymbolPanelStore(contentsOf: url)
     }
 
+    private static func loadAndMigrateHistories(
+        from defaults: UserDefaults?,
+        store: SymbolPanelStore?
+    ) -> (symbols: SymbolHistory, emoji: SymbolHistory) {
+        let rawSymbols = SymbolHistory.load(from: defaults, key: SymbolHistory.defaultsKey)
+        let rawEmoji = SymbolHistory.load(from: defaults, key: SymbolHistory.emojiDefaultsKey)
+        guard let store else {
+            return (rawSymbols, rawEmoji)
+        }
+        let migrated = SymbolHistory.migrate(symbols: rawSymbols,
+                                             emoji: rawEmoji,
+                                             emojiTexts: store.emojiItemTexts())
+        if migrated.symbols != rawSymbols {
+            migrated.symbols.save(to: defaults, key: SymbolHistory.defaultsKey)
+        }
+        if migrated.emoji != rawEmoji {
+            migrated.emoji.save(to: defaults, key: SymbolHistory.emojiDefaultsKey)
+        }
+        return migrated
+    }
+
     private func apply(_ state: InputControllerState) {
         keyboardView.update(layout: controller.layout,
                             shiftState: state.rendersUppercase ? state.shift : .off)
@@ -240,7 +265,9 @@ public final class KeyboardPanel: UIView {
         case .clipboard:
             showClipboardPanel()
         case .symbols:
-            showSymbolPanel()
+            showSymbolPanel(category: .symbols)
+        case .emoji:
+            showSymbolPanel(category: .emoji)
         case .dismiss:
             onRequestDismissKeyboard?()
         }
@@ -301,17 +328,26 @@ public final class KeyboardPanel: UIView {
         activeClipboardView = clipboardPanel
     }
 
-    private func showSymbolPanel() {
-        symbolHistory = SymbolHistory.load(from: symbolHistoryDefaults)
+    private func showSymbolPanel(category: SymbolPanelCategory) {
+        let histories = Self.loadAndMigrateHistories(from: symbolHistoryDefaults, store: symbolStore)
+        symbolHistory = histories.symbols
+        emojiHistory = histories.emoji
+        let activeHistory = category == .emoji ? emojiHistory : symbolHistory
         let symbols = SymbolPanelView(store: symbolStore,
-                                      history: symbolHistory,
+                                      category: category,
+                                      history: activeHistory,
                                       historyDefaults: symbolHistoryDefaults,
                                       theme: theme)
         symbols.onBack = { [weak self] in
             self?.closePanel()
         }
         symbols.onHistoryChanged = { [weak self] history in
-            self?.symbolHistory = history
+            switch category {
+            case .symbols:
+                self?.symbolHistory = history
+            case .emoji:
+                self?.emojiHistory = history
+            }
         }
         symbols.onDelete = { [weak self] in
             guard let self else { return }

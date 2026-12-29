@@ -9,11 +9,52 @@ public struct SymbolHistory: Equatable, Sendable {
 
     public static let maximumCount = 30
     public static let defaultsKey = "symbolHistory"
+    public static let emojiDefaultsKey = "emojiHistory"
+
+    /// 「常用」面板的默认常用符号（共 30 个），历史为空或不足 30 个时按顺序补齐。
+    public static let defaultSymbols: [String] = [
+        "，", "。", "？", "！", "、", "：", "；", "“", "”", "‘",
+        "’", "（", "）", "《", "》", "【", "】", "……", "——", "～",
+        "@", "#", "￥", "%", "&", "*", "+", "-", "=", "/",
+    ]
 
     public private(set) var items: [String]
 
     public init(items: [String] = []) {
         self.items = Self.normalized(items)
+    }
+
+    /// 符号「常用」展示条目：历史在前，再补默认常用符号中未出现的，合计上限 30。
+    public var displayItems: [String] {
+        var result = items
+        for symbol in Self.defaultSymbols where !result.contains(symbol) {
+            if result.count >= Self.maximumCount { break }
+            result.append(symbol)
+        }
+        return result
+    }
+
+    /// 纯函数迁移：将旧符号历史中属于表情面板的条目移至表情历史（保序、去重、幂等）。
+    ///
+    /// 已有表情历史保留在前（较新），迁移出的旧表情按原顺序追加在后并去重截断。
+    public static func migrate(
+        symbols: SymbolHistory,
+        emoji: SymbolHistory,
+        emojiTexts: Set<String>
+    ) -> (symbols: SymbolHistory, emoji: SymbolHistory) {
+        var remainingSymbols: [String] = []
+        var movedEmoji: [String] = []
+        for item in symbols.items {
+            if emojiTexts.contains(item) {
+                movedEmoji.append(item)
+            } else {
+                remainingSymbols.append(item)
+            }
+        }
+        return (
+            symbols: SymbolHistory(items: remainingSymbols),
+            emoji: SymbolHistory(items: emoji.items + movedEmoji)
+        )
     }
 
     /// 记录一次使用：已存在则移到最前，超出上限淘汰最旧的。

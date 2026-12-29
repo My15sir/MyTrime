@@ -17,13 +17,15 @@ final class ToolbarModelTests: XCTestCase {
             "toolbar.schema",
             "toolbar.clipboard",
             "toolbar.symbols",
+            "toolbar.emoji",
             "toolbar.dismiss",
         ])
         XCTAssertEqual(model.items.map(\.action), [
-            .toggleMode, .switchSchema, .clipboard, .symbols, .dismiss,
+            .toggleMode, .switchSchema, .clipboard, .symbols, .emoji, .dismiss,
         ])
-        XCTAssertEqual(model.items.map(\.title), ["中", "鹤", "剪贴板", "符", "收起"])
+        XCTAssertEqual(model.items.map(\.title), ["中", "鹤", "剪贴板", "符", "表情", "收起"])
         XCTAssertEqual(ToolbarModel.clipboardIdentifier, "toolbar.clipboard")
+        XCTAssertEqual(ToolbarModel.emojiIdentifier, "toolbar.emoji")
     }
 
     func testAsciiModeChangesOnlyModeButtonTitle() {
@@ -33,13 +35,14 @@ final class ToolbarModelTests: XCTestCase {
         XCTAssertEqual(model.items.first?.action, .toggleMode)
         XCTAssertEqual(model.items.map(\.identifier),
                        ToolbarModel(isAsciiMode: false, schemaShortName: "鹤").items.map(\.identifier))
-        XCTAssertEqual(model.items.map(\.title), ["En", "虎", "剪贴板", "符", "收起"])
+        XCTAssertEqual(model.items.map(\.title), ["En", "虎", "剪贴板", "符", "表情", "收起"])
     }
 
     func testRemovedActionsAreGone() {
         XCTAssertNil(ToolbarAction(rawValue: "calculator"))
         XCTAssertNil(ToolbarAction(rawValue: "settings"))
         XCTAssertEqual(ToolbarAction(rawValue: "clipboard"), .clipboard)
+        XCTAssertEqual(ToolbarAction(rawValue: "emoji"), .emoji)
     }
 
     func testIconItemsHaveSystemImage() {
@@ -48,6 +51,7 @@ final class ToolbarModelTests: XCTestCase {
             nil,
             nil,
             "doc.on.clipboard",
+            nil,
             "face.smiling",
             "keyboard.chevron.compact.down",
         ])

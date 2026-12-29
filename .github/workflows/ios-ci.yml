@@ -63,6 +63,9 @@ jobs:
             ios/MyTrimeKeyboard/Resources/symbol_panels.json \
             ios/MyTrime/Assets.xcassets
 
+      - name: 运行 Python 脚本单元测试
+        run: .venv-generate/bin/python -m unittest discover -s ios/Scripts/tests -v
+
   librime:
     name: 交叉编译 librime (CRime.xcframework)
     runs-on: macos-latest

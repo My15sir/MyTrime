@@ -205,4 +205,39 @@ final class RimeEngineTests: XCTestCase {
                       "/fh 符号候选应含 ©：\(texts)")
     }
 
+    // MARK: - P9c 候选默认不含表情
+
+    func testEmojiCandidatesOffByDefault() throws {
+        for schemaId in ["double_pinyin_flypy", "tigress"] {
+            let (engine, session) = try makeSession(schemaId: schemaId)
+            XCTAssertFalse(engine.option("emoji", session: session),
+                           "\(schemaId) 新会话的 emoji 开关应默认关闭")
+        }
+
+        let (engine, session) = try makeSession(schemaId: "double_pinyin_flypy")
+        XCTAssertTrue(engine.inputString("hc", session: session))
+        let defaultSnapshot = try candidates(engine, session: session, maxCandidates: 20)
+        let defaultTexts = defaultSnapshot.candidates.prefix(20).map(\.text)
+        XCTAssertEqual(defaultTexts.first, "好",
+                       "小鹤双拼输入 hc 首选应为「好」，实际：\(defaultTexts)")
+        let forbiddenEmoji = ["👌", "👍", "🆗", "🙆"]
+        for text in defaultTexts {
+            for emoji in forbiddenEmoji {
+                XCTAssertFalse(text.contains(emoji),
+                               "默认候选不应包含表情 \(emoji)：\(defaultTexts)")
+            }
+            XCTAssertFalse(text.unicodeScalars.contains { $0.properties.isEmojiPresentation },
+                           "默认候选不应包含 emoji 展示字符：\(text)（全部：\(defaultTexts)）")
+        }
+
+        engine.clearComposition(session: session)
+        engine.setOption("emoji", value: true, session: session)
+        XCTAssertTrue(engine.option("emoji", session: session))
+        XCTAssertTrue(engine.inputString("hc", session: session))
+        let emojiSnapshot = try candidates(engine, session: session, maxCandidates: 50)
+        let emojiTexts = emojiSnapshot.candidates.map(\.text)
+        XCTAssertTrue(emojiTexts.contains("👌"),
+                      "开启 emoji 开关后输入 hc 候选应包含 👌（滤镜仍可用）：\(emojiTexts.prefix(20))")
+    }
+
 }

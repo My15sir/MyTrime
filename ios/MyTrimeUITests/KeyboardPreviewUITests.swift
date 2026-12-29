@@ -173,7 +173,7 @@ final class KeyboardPreviewUITests: XCTestCase {
         attachScreenshot(app, name: "08-toolbar-ascii-a")
     }
 
-    /// 符号面板：中文 Tab 点“，”上屏；切 emoji Tab 截图；深色模式亮度断言。
+    /// 符号面板：打开即显示常用且第 0 项为「，」并上屏；切中文 Tab 截图；不含「表情」Tab；深色模式亮度断言。
     @MainActor
     func testSymbolPanelInsertsSymbol() throws {
         let app = launchApp()
@@ -181,16 +181,22 @@ final class KeyboardPreviewUITests: XCTestCase {
         openKeyboardPreview(app)
 
         tapKey(app, "toolbar.symbols")
-        tapKey(app, "symbols.tab.3")
-        tapKey(app, "symbols.item.3.0")
+        let firstCommon = element(app, "symbols.item.0.0")
+        XCTAssertTrue(firstCommon.waitForExistence(timeout: 10),
+                      "打开符号面板应默认显示常用且存在 symbols.item.0.0")
+        XCTAssertEqual(firstCommon.label, "，",
+                       "常用面板第 0 项应为「，」，实际：\(firstCommon.label)")
+        firstCommon.tap()
         let value = textFieldValue(app)
-        XCTAssertTrue(value.contains("，"), "点击中文符号“，”后文本框应含“，”，实际：\(value)")
+        XCTAssertTrue(value.contains("，"), "点击常用符号“，”后文本框应含“，”，实际：\(value)")
+
+        tapKey(app, "symbols.tab.1")
+        XCTAssertTrue(element(app, "symbols.item.1.0").waitForExistence(timeout: 10),
+                      "切到中文 Tab 后应出现符号网格")
         attachScreenshot(app, name: "11-symbols-cn")
 
-        tapKey(app, "symbols.tab.0")
-        XCTAssertTrue(element(app, "symbols.item.0.0").waitForExistence(timeout: 10),
-                      "切到 emoji Tab 后应出现符号网格")
-        attachScreenshot(app, name: "12-symbols-emoji")
+        XCTAssertFalse(app.buttons["表情"].exists,
+                       "符号面板不应存在标题为「表情」的 Tab")
 
         app.terminate()
         let darkApp = launchApp(extraArguments: ["-MyTrimeUITestDarkMode"])
@@ -208,6 +214,59 @@ final class KeyboardPreviewUITests: XCTestCase {
         // 取网格右侧留白（面板背景）而非文字，避免采到高亮字形。
         let panel = try XCTUnwrap(luminance(of: darkShot, x: 0.99, y: 0.80))
         XCTAssertLessThan(panel, 0.2, "深色模式下符号面板背景应为深色，亮度 \(panel)")
+    }
+
+    /// 表情面板独立入口：点工具栏「表情」打开，首项为 🙂 并可点击上屏，且不含符号 Tab。
+    @MainActor
+    func testEmojiPanelIsSeparate() throws {
+        let app = launchApp()
+        waitForEngineReady(app)
+        openKeyboardPreview(app)
+
+        tapKey(app, "toolbar.emoji")
+        let firstEmoji = element(app, "emoji.item.0.0")
+        XCTAssertTrue(firstEmoji.waitForExistence(timeout: 10),
+                      "打开表情面板后未找到 emoji.item.0.0：\n\(app.debugDescription)")
+        XCTAssertFalse(app.buttons["中文"].exists,
+                       "表情面板不应出现符号面板的「中文」Tab")
+        firstEmoji.tap()
+
+        let value = textFieldValue(app)
+        XCTAssertTrue(value.contains("🙂"),
+                      "点击 emoji.item.0.0 后文本框应含「🙂」，实际：\(value)")
+        attachScreenshot(app, name: "12-emoji-panel")
+    }
+
+    /// 候选默认不含表情：小鹤双拼输入 hc，首选含「好」，第 2–6 个候选不含表情。
+    @MainActor
+    func testCandidatesHaveNoEmoji() throws {
+        let app = launchApp()
+        waitForEngineReady(app)
+        openKeyboardPreview(app)
+
+        tapKey(app, "key.h")
+        tapKey(app, "key.c")
+
+        let firstCandidate = element(app, "candidate.0")
+        XCTAssertTrue(firstCandidate.waitForExistence(timeout: 15),
+                      "输入 hc 后没有出现候选：\n\(app.debugDescription)")
+        XCTAssertTrue(firstCandidate.label.contains("好"),
+                      "小鹤双拼输入 hc 首选应含「好」，实际：\(firstCandidate.label)")
+
+        let forbiddenEmoji = ["👌", "👍", "🆗", "🙆"]
+        for index in 1...5 {
+            let candidate = element(app, "candidate.\(index)")
+            XCTAssertTrue(candidate.waitForExistence(timeout: 10),
+                          "缺少候选 candidate.\(index)")
+            let label = candidate.label
+            for emoji in forbiddenEmoji {
+                XCTAssertFalse(label.contains(emoji),
+                               "candidate.\(index) 不应含表情 \(emoji)，实际：\(label)")
+            }
+            XCTAssertFalse(label.unicodeScalars.contains { $0.properties.isEmojiPresentation },
+                           "candidate.\(index) 不应含 emoji 展示字符，实际：\(label)")
+        }
+        attachScreenshot(app, name: "29-candidates-no-emoji")
     }
 
     /// 方案键：默认小鹤双拼显示“鹤”，点击循环切到虎码（显示“虎”），

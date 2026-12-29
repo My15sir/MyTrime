@@ -5,12 +5,15 @@
 import MyTrimeCore
 import UIKit
 
-/// 符号/表情合并面板：顶部横向 Tab，中间自适应网格，底部返回与删除。
+/// 符号或表情面板：顶部横向 Tab，中间自适应网格，底部返回与删除。
 ///
-/// 数据来自 `gen-symbol-panels.py` 生成的 `symbol_panels.json`，历史 Tab 使用
-/// 运行时 `SymbolHistory`（最近 30 个）。
+/// 按 `category` 仅展示符号或表情两类之一，互不混入对方的 Tab；
+/// 数据来自 `gen-symbol-panels.py` 生成的 `symbol_panels.json`，
+/// 历史 Tab 使用各自独立的运行时 `SymbolHistory`（符号「常用」空历史时补默认常用符号）。
 @MainActor
 public final class SymbolPanelView: UIView {
+
+    public let category: SymbolPanelCategory
 
     public var onBack: (@MainActor () -> Void)?
     public var onDelete: (@MainActor () -> Void)?
@@ -39,12 +42,22 @@ public final class SymbolPanelView: UIView {
     private static let tabHeight: CGFloat = 36
     private static let bottomHeight: CGFloat = 38
 
+    private var identifierPrefix: String {
+        category == .emoji ? "emoji" : "symbols"
+    }
+
+    private var historyDefaultsKey: String {
+        category == .emoji ? SymbolHistory.emojiDefaultsKey : SymbolHistory.defaultsKey
+    }
+
     public init(store: SymbolPanelStore?,
+                category: SymbolPanelCategory = .symbols,
                 history: SymbolHistory,
                 historyDefaults: UserDefaults?,
                 theme: KeyboardTheme,
                 initialTab: Int = 0) {
         self.store = store
+        self.category = category
         self.history = history
         self.historyDefaults = historyDefaults
         self.theme = theme
@@ -85,7 +98,7 @@ public final class SymbolPanelView: UIView {
 
         addSubview(bottomBar)
         backButton.setTitle("返回键盘", for: .normal)
-        backButton.accessibilityIdentifier = "symbols.back"
+        backButton.accessibilityIdentifier = "\(identifierPrefix).back"
         backButton.accessibilityLabel = "返回键盘"
         backButton.titleLabel?.font = .systemFont(ofSize: 14, weight: .medium)
         backButton.layer.cornerRadius = 5
@@ -93,14 +106,14 @@ public final class SymbolPanelView: UIView {
         bottomBar.addSubview(backButton)
 
         deleteButton.setTitle("⌫", for: .normal)
-        deleteButton.accessibilityIdentifier = "symbols.backspace"
+        deleteButton.accessibilityIdentifier = "\(identifierPrefix).backspace"
         deleteButton.accessibilityLabel = "删除"
         deleteButton.titleLabel?.font = .systemFont(ofSize: 18, weight: .regular)
         deleteButton.layer.cornerRadius = 5
         deleteButton.addTarget(self, action: #selector(deleteTapped), for: .touchUpInside)
         bottomBar.addSubview(deleteButton)
 
-        emptyLabel.text = "符号数据缺失"
+        emptyLabel.text = category == .emoji ? "表情数据缺失" : "符号数据缺失"
         emptyLabel.textAlignment = .center
         emptyLabel.font = .systemFont(ofSize: 13)
         emptyLabel.isHidden = true
@@ -108,8 +121,10 @@ public final class SymbolPanelView: UIView {
 
         rebuildTabs()
         applyTheme()
-        if let panels = store?.panels, !panels.isEmpty {
+        if !panels.isEmpty {
             selectTab(index: initialTab, reload: true)
+        } else {
+            updateEmptyState()
         }
     }
 
@@ -121,7 +136,7 @@ public final class SymbolPanelView: UIView {
     // MARK: - 数据
 
     private var panels: [SymbolPanel] {
-        store?.panels ?? []
+        store?.panels(in: category) ?? []
     }
 
     private var currentPanel: SymbolPanel? {
@@ -133,7 +148,8 @@ public final class SymbolPanelView: UIView {
         guard let panel = currentPanel else { return [] }
         switch panel.type {
         case .history:
-            return history.items.map { SymbolItem(label: $0, text: $0) }
+            let entries = category == .symbols ? history.displayItems : history.items
+            return entries.map { SymbolItem(label: $0, text: $0) }
         default:
             return panel.items
         }
@@ -156,7 +172,7 @@ public final class SymbolPanelView: UIView {
             button.titleLabel?.font = .systemFont(ofSize: 13, weight: .medium)
             button.titleLabel?.adjustsFontSizeToFitWidth = true
             button.titleLabel?.minimumScaleFactor = 0.7
-            button.accessibilityIdentifier = "symbols.tab.\(index)"
+            button.accessibilityIdentifier = "\(identifierPrefix).tab.\(index)"
             button.accessibilityLabel = panel.name
             button.layer.cornerRadius = 5
             button.layer.masksToBounds = true
@@ -183,9 +199,9 @@ public final class SymbolPanelView: UIView {
         collectionView.isHidden = isEmpty
         emptyLabel.isHidden = !isEmpty
         if currentPanel?.type == .history && isEmpty {
-            emptyLabel.text = "暂无常用符号"
+            emptyLabel.text = category == .emoji ? "暂无最近表情" : "暂无常用符号"
         } else {
-            emptyLabel.text = "符号数据缺失"
+            emptyLabel.text = category == .emoji ? "表情数据缺失" : "符号数据缺失"
         }
     }
 
@@ -259,6 +275,7 @@ extension SymbolPanelView: UICollectionViewDataSource, UICollectionViewDelegateF
             return cell
         }
         symbolCell.configure(item: currentItems[indexPath.item],
+                             identifierPrefix: identifierPrefix,
                              tabIndex: activeTabIndex,
                              itemIndex: indexPath.item,
                              theme: theme)
@@ -287,14 +304,14 @@ extension SymbolPanelView: UICollectionViewDataSource, UICollectionViewDelegateF
         // 与 Android `LiquidWindow` 一致：SYMBOL 不记历史，HISTORY 点选也不重排。
         if panel.type != .symbol && panel.type != .history {
             history.record(item.text)
-            history.save(to: historyDefaults)
+            history.save(to: historyDefaults, key: historyDefaultsKey)
             onHistoryChanged?(history)
         }
         onSelectItem?(item, panel)
     }
 }
 
-/// 单个符号格子：文字自适应宽度，identifier 为 `symbols.item.<tab>.<index>`。
+/// 单个符号或表情格子：文字自适应宽度，identifier 为 `<prefix>.item.<tab>.<index>`。
 @MainActor
 final class SymbolCell: UICollectionViewCell {
 
@@ -320,11 +337,15 @@ final class SymbolCell: UICollectionViewCell {
         fatalError("SymbolCell 只支持代码构建")
     }
 
-    func configure(item: SymbolItem, tabIndex: Int, itemIndex: Int, theme: KeyboardTheme) {
+    func configure(item: SymbolItem,
+                   identifierPrefix: String,
+                   tabIndex: Int,
+                   itemIndex: Int,
+                   theme: KeyboardTheme) {
         label.text = item.label
         label.textColor = theme.keyText
         contentView.backgroundColor = theme.keyBackground
-        accessibilityIdentifier = "symbols.item.\(tabIndex).\(itemIndex)"
+        accessibilityIdentifier = "\(identifierPrefix).item.\(tabIndex).\(itemIndex)"
         accessibilityLabel = item.label
     }
 

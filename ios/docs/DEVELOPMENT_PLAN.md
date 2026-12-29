@@ -178,6 +178,14 @@ ios/
    - `KeyboardUI/`：`SystemPasteboard` 包装 `UIPasteboard.general`；`ClipboardPanelView` 双标签面板（`clip.back`、`clip.tab.clipboard` / `clip.tab.phrases`、`clip.clear` → 3 秒复原 `clip.confirmClear`、`phrase.reorder`、`phrase.add`、`clip.list` / `clip.item.<idx>`、`clip.noAccess`、`clip.empty` / `phrase.empty`、`clip.toast`；左滑 `performsFirstActionWithFullSwipe = false` 避免误删）；`ToolbarView` 中间空位接入 `toolbar.clipSuggestion` 与 `toolbar.clipSuggestion.close`；点击剪贴板/常用语条目复用 `InputController.insertLiteral`，组字中先上屏首选再插入。
    - 宿主与收尾：`KeyboardViewController` 在 `viewWillAppear` / `textDidChange` 轮询剪贴板并刷新快捷条；`KeyboardPreviewController` 在 `-MyTrimeUITestResetState` 下不轮询系统剪贴板并支持 `-MyTrimeUITestClipboardSeed <文本>` 注入；`AppViewModel` 重置参数同步清理两个 JSON；删除死代码 `KeyboardRimeBootstrap.forPaths`；版本升级至 `0.3.0 (5)` 并更新 README。
 
+### P9c 实现备注（候选去表情 + 符号与表情分离，0.3.1）
+
+1. **候选默认不含表情**：新增 `ios/RimeData/double_pinyin_flypy.schema.yaml`（基于共享版，唯一功能差异为 `switches` 中 `emoji` `reset: 0`），`ios/RimeData/tigress.schema.yaml` 同步将 `emoji` 改为 `reset: 0`，均保留开关与 `simplifier@emoji` 滤镜供后续设置项按需开启；新增 Python 单测 `ios/Scripts/tests/test_rime_overrides.py`（并接入 `ios-ci.yml` 的 `core-tests`）与 `RimeEngineTests.testEmojiCandidatesOffByDefault`。
+2. **符号/表情分离与工具栏 6 键**：
+   - `MyTrimeCore`：新增 `SymbolPanelCategory`（`.symbols` / `.emoji`）与 `SymbolPanelStore.panels(in:)`，JSON 内 21 个面板互不重叠地分属两类（符号顺序 `history, cn, ascii, math, symbol, list, unit, symbollist` + 其余非表情；表情顺序 `emoji`「表情」、`emoji_full`「全部」、`yanwenzi`「颜文字」+ 运行时 `emoji_history`「最近」）；`SymbolHistory` 新增 `emojiDefaultsKey = "emojiHistory"`、纯函数迁移 `migrate(symbols:emoji:emojiTexts:)` 与符号专用 `displayItems`（历史在前，补齐 30 个默认常用符号）；`ToolbarModel` 改为 6 键（`中/En`、`鹤/虎`、剪贴板、`符`、`表情`、`收起`），`toolbar.symbols` 直接显示文字「符」，新增 `ToolbarAction.emoji` / `toolbar.emoji`（`face.smiling`）。
+   - `KeyboardUI` / 宿主：`SymbolPanelView` 接收 `category`，隔离 Tab、无障碍前缀（`symbols.*` / `emoji.*`）与各自历史写入；`ToolbarView.buttonWidth` 44→40 保证 375pt 宽时 6 键加剪贴板快捷条槽位 ≥ 48pt；`KeyboardPanel` 接入 `.emoji` 并在加载时幂等迁移旧混合历史；`AppViewModel` 的 UI 测试重置同步清除 `emojiHistory`。
+   - 测试与版本：改写 `testSymbolPanelInsertsSymbol`（默认常用第 0 项为「，」、切中文截图 11、断言无「表情」Tab、保留深色截图 13），新增 `testEmojiPanelIsSeparate`（截图 12）与 `testCandidatesHaveNoEmoji`（截图 29）；版本升级至 `0.3.1 (6)` 并更新 `ios/README.md`。
+
 ## 6. 风险
 1. **librime iOS 交叉编译**（最高风险）：具体风险点见 3.2 的 iOS 专项选项；备选为 `ghostflyby/librime-xcframework`。插件 commit 与 librime 1.18.0 的兼容性需在 P1 CI 中验证。
 2. **扩展内存**：PY_c 词库最大，需在真机测量；超限时 PY_c 改为可选下载方案。
