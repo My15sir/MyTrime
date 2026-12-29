@@ -102,7 +102,7 @@ final class RimeEngineTests: XCTestCase {
     // MARK: 反查
 
     /// 虎码反查（P6）：` 前缀 + 小鹤双拼编码（nihc = ni hao）应走
-    /// reverse_lookup_translator，查 pinyin_simp 出候选，preedit 带 tips。
+    /// reverse_lookup_translator，查 mytrime_pinyin 出候选，preedit 带 tips。
     func testTigressReverseLookupWithDoublePinyin() throws {
         let (engine, session) = try makeSession(schemaId: "tigress")
         XCTAssertTrue(engine.inputString("`nihc", session: session))
@@ -151,7 +151,7 @@ final class RimeEngineTests: XCTestCase {
         XCTAssertGreaterThan(capped.candidates.count, 0)
         XCTAssertLessThanOrEqual(capped.candidates.count, 100,
                                  "候选数超过 maxCandidates：\(capped.candidates.count)")
-        // default.yaml 的 menu/page_size 是 30，pinyin_simp 对 "ni" 有大量
+        // default.yaml 的 menu/page_size 是 30，mytrime_pinyin 对 "ni" 有大量
         // 前缀候选；能超过一页说明走的是 candidate_list_* 迭代器，而不是 menu 兜底。
         XCTAssertGreaterThan(capped.candidates.count, 30,
                              "候选只拿到一页，candidate_list_* 迭代器可能未生效")

@@ -4,7 +4,9 @@
 # 来源：app/src/main/assets/shared/double_pinyin_flypy.schema.yaml，与 Android 版的差异：
 # 1. switches 中 `emoji` 改为 `reset: 0`（原为 `reset: 1`）：候选默认不夹杂表情，
 #    保留 emoji 开关与 simplifier@emoji 滤镜，供后续设置项按需开启。
-# 2. 其余配置与共享版完全一致。
+# 2. translator.dictionary 改为 mytrime_pinyin（雾凇拼音 + pinyin_simp）；
+#    user_dict 仍为 pinyin_simp，升级后保留已学习的词。
+# 3. 其余配置与共享版完全一致。
 # 由 ios/Scripts/assemble-rime-data.sh 覆盖进 RimeShared。
 
 schema:
@@ -89,7 +91,8 @@ speller:
     - xlit/QWRTYUIOPSDFGHJKLZXCVBNM/qwrtyuiopsdfghjklzxcvbnm/
 
 translator:
-  dictionary: pinyin_simp
+  dictionary: mytrime_pinyin
+  user_dict: pinyin_simp
   prism: double_pinyin_flypy
   preedit_format:
     - xform/([bpmfdtnljqx])n/$1iao/

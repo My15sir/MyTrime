@@ -20,13 +20,14 @@ P0–P10 已实现并使用原生代码交付（P6 为个人自用精简 + 扩�
   - **自定义按键强调色与深浅色适配**：`gen-color-schemes.py` 收录布局引用的自定义色名（红色退格、蓝色回车等），深色方案未定义的普通键使用高对比度深色色板，强调色沿用默认方案值。
   - **输入框类型自适应**：根据宿主 `UIKeyboardType` 在数字/邮箱/URL 输入框自动切到数字页或 `ascii_mode`，返回普通输入框时恢复原有中英状态与主键盘。
   - 横向滚动候选栏（预编辑行 + 候选行分离不裁切，并承接编辑权限/选区等 2 秒临时提示）、空格选首选上屏、点选候选、回车交给 Rime 的 scheme editor。
-  - 多点触控与键间热区归近、Shift/CapsLock（中英文模式均可用）、地球键（系统要求时从空格缩宽 10% 插入）、顶排不遮手指的面板覆盖层按键气泡（滑动实时预览目标动作）、SF Symbols 功能键与触感反馈；支持 iPhone 横屏与 iPad 高度/最大宽度 900pt 居中适配。
+  - 多点触控与键间热区归近、Shift/CapsLock（中英文模式均可用，中文模式下大写字母直接上屏）、地球键（系统要求时从空格缩宽 10% 插入）、顶排不遮手指的面板覆盖层按键气泡（滑动实时预览目标动作）、SF Symbols 功能键与触感反馈；支持 iPhone 横屏与 iPad 高度/最大宽度 900pt 居中适配。
   - 独立 `RimeBridge`（ObjC++）封装 librime C API；Lua / octagram / predict 三个插件随引擎静态链接。
   - 主 App 内提供“键盘预览”页，用同一套 `KeyboardView` / `InputController` 验证输入链路。
 - **数据与预编译词库**（P2 / P6 / P8）
   - 词库在**构建期**用 librime 预编译：CI 运行 `ios/Scripts/prebuild-rime-data.sh`，产出 `build/`（schema、`.prism.bin`、`.table.bin` 等），随 IPA 放进主 App 的 `RimeShared/build/`。主 App 与键盘都**不再部署**，直接加载预编译产物（librime `prebuilt_data_dir`），也不依赖 App Group。
   - iOS 专用精简数据集：构建期由 `ios/Scripts/assemble-rime-data.sh` 按**白名单**从 `app/src/main/assets/shared/` 取子集（小鹤双拼 + 虎码两套方案、`pinyin_simp.dict.yaml`、`tigress*.dict.yaml`、`symbols.yaml`、`rime.lua`、`opencc/`），再用 `ios/RimeData/` 的同名文件覆盖（`default.yaml`、`double_pinyin_flypy.schema.yaml`、`tigress.schema.yaml`；两套方案默认将 `emoji` 开关设为 `reset: 0`，候选默认不含表情但保留滤镜）；若 `ios/build/rime-prebuilt/` 存在则复制为 `RimeShared/build/`。产物为 App bundle 内的只读 `RimeShared/`。**不再包含** `PY_c.*` 与 `mytrime.trime.yaml`。
   - 内置方案：小鹤双拼（`double_pinyin_flypy`，默认）与虎码（`tigress`，反查走小鹤双拼，`` ` `` 前缀）；方案切换保存在 App Group，不可用时回退扩展自身 `UserDefaults`。
+  - 拼音词库 `mytrime_pinyin`：雾凇拼音（iDvel/rime-ice，约 92 万词条，构建期由 `ios/Scripts/fetch-rime-ice.sh` 按固定提交下载并校验）+ 原 `pinyin_simp`；App 内只含编译后的 `.bin`。
 - **工具栏、剪贴板/常用语与符号/表情面板**（P4 / P6 / P9）
   - 紧凑 6 键工具栏：`中/En`（中英切换）、方案键（小鹤双拼→“鹤”、虎码→“虎”循环切换）、剪贴板/常用语、`符`（符号面板）、`表情`（表情面板）、`收起`；中间空位在刚复制文本的 20 秒内展示剪贴板快捷条，一键上屏或关闭。
   - 剪贴板 / 常用语双标签面板：

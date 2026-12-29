@@ -444,7 +444,11 @@ public final class InputController {
                     state.shift = .off
                 }
             }
-            if state.asciiMode, shiftActive {
+            if shiftActive {
+                // 中英文模式下 Shift 大写都直接上屏；中文组字中先上屏首选，保证先后顺序。
+                if !state.asciiMode, state.snapshot.isComposing {
+                    commitCompositionPreferringFirstCandidate()
+                }
                 output.insertText(effectiveText)
                 consumeOneShotShift()
                 return

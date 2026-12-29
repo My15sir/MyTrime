@@ -163,6 +163,15 @@ final class PrebuildTests: XCTestCase {
         XCTAssertEqual(flypyContext.candidates.first?.text, "你好",
                        "小鹤双拼 nihc 首选不是“你好”：\(flypyContext.candidates.prefix(5).map(\.text))")
 
+        // 雾凇词库：旧词库打不出的常用词应为首选。
+        for (code, word) in [("wzxbvifu", "微信支付"), ("qukklm", "区块链"), ("ihdmbc", "充电宝")] {
+            engine.clearComposition(session: flypySession)
+            XCTAssertTrue(engine.inputString(code, session: flypySession))
+            let context = try XCTUnwrap(engine.context(session: flypySession, maxCandidates: 10))
+            XCTAssertEqual(context.candidates.first?.text, word,
+                           "\(code) 首选应为“\(word)”：\(context.candidates.prefix(5).map(\.text))")
+        }
+
         // 虎码：u 候选含“的”；`nihc 反查有候选。
         let tigressSession = try XCTUnwrap(engine.createSession())
         defer { engine.destroySession(tigressSession) }

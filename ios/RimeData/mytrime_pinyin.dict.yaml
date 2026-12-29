@@ -1,0 +1,17 @@
+# Rime dictionary
+# encoding: utf-8
+#
+# MyTrime iOS 拼音词库：雾凇拼音（iDvel/rime-ice，GPL-3.0）+ 原 pinyin_simp。
+# 靠前的表优先；pinyin_simp 放最后，保证旧词库里的字词不会丢。
+# cn_dicts/ 由 ios/Scripts/fetch-rime-ice.sh 在构建期下载（固定提交并校验）。
+---
+name: mytrime_pinyin
+version: "2026.12.30"
+sort: by_weight
+import_tables:
+  - cn_dicts/8105
+  - cn_dicts/base
+  - cn_dicts/ext
+  - cn_dicts/others
+  - pinyin_simp
+...

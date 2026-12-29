@@ -47,12 +47,14 @@ class RimeOverridesTest(unittest.TestCase):
         self.assertIn("simplifier@emoji", override["engine"]["filters"])
         self.assertIn("emoji", override)
 
-    def test_flypy_override_matches_shared_except_emoji_reset(self) -> None:
+    def test_flypy_override_matches_shared_except_emoji_and_dictionary(self) -> None:
         shared = load_yaml(SHARED_DIR / "double_pinyin_flypy.schema.yaml")
         override = load_yaml(OVERRIDE_DIR / "double_pinyin_flypy.schema.yaml")
 
         expected = deepcopy(shared)
         find_switch(expected, "emoji")["reset"] = 0
+        expected["translator"]["dictionary"] = "mytrime_pinyin"
+        expected["translator"]["user_dict"] = "pinyin_simp"
 
         self.assertEqual(override, expected)
 

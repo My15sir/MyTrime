@@ -490,7 +490,7 @@ jobs:
           for path in \
             "RimeShared/default.yaml" \
             "RimeShared/double_pinyin_flypy.schema.yaml" \
-            "RimeShared/pinyin_simp.dict.yaml" \
+            "RimeShared/build/mytrime_pinyin.table.bin" \
             "RimeShared/tigress.schema.yaml" \
             "RimeShared/rime.lua" \
             "RimeShared/opencc/emoji.json" \

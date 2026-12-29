@@ -17,6 +17,7 @@ on:
       - 'ios/Scripts/package-ipa.sh'
       - 'ios/Scripts/assemble-rime-data.sh'
       - 'ios/Scripts/prebuild-rime-data.sh'
+      - 'ios/Scripts/fetch-rime-ice.sh'
       - 'ios/RimeData/**'
   workflow_dispatch:
 

@@ -113,8 +113,9 @@ final class InputControllerP10Tests: XCTestCase {
         XCTAssertFalse(controller.state.snapshot.isComposing)
     }
 
-    func testShiftSendsUppercaseToRimeInChinese() {
-        let (controller, engine, _) = makeSystem()
+    /// 中文模式按 Shift 后的字母直接上屏大写，不进入 rime 组字；随后恢复中文输入。
+    func testShiftInsertsUppercaseDirectlyInChinese() {
+        let (controller, engine, buffer) = makeSystem()
         XCTAssertFalse(controller.state.asciiMode)
 
         controller.handle(.shift)
@@ -122,9 +123,28 @@ final class InputControllerP10Tests: XCTestCase {
         XCTAssertTrue(controller.state.rendersUppercase)
 
         controller.handle(.character("q"))
-        XCTAssertEqual(engine.processedKeycodes, [0x51])
+        XCTAssertEqual(buffer.drain(), [.insert("Q")])
+        XCTAssertEqual(engine.processedKeycodes, [])
+        XCTAssertFalse(controller.state.snapshot.isComposing)
         XCTAssertEqual(controller.state.shift, .off)
         XCTAssertFalse(controller.state.rendersUppercase)
+
+        controller.handle(.character("n"))
+        XCTAssertTrue(controller.state.snapshot.isComposing)
+        XCTAssertFalse(controller.state.asciiMode)
+    }
+
+    /// 双击 Shift 锁定后可连续输入大写，仍保持中文模式。
+    func testShiftLockTypesUppercaseInChinese() {
+        let (controller, engine, buffer) = makeSystem()
+        controller.handle(.shift)
+        controller.handle(.shift)
+        XCTAssertEqual(controller.state.shift, .locked)
+        for ch in ["d", "n", "a"] { controller.handle(.character(ch)) }
+        XCTAssertEqual(buffer.drain(), [.insert("D"), .insert("N"), .insert("A")])
+        XCTAssertEqual(engine.processedKeycodes, [])
+        XCTAssertEqual(controller.state.shift, .locked)
+        XCTAssertFalse(controller.state.asciiMode)
     }
 
     func testEnglishKeyFromNumber() {

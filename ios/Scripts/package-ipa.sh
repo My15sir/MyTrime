@@ -116,7 +116,7 @@ require_in_ipa "${APP_REL}/MyTrime"
 require_in_ipa "${APPEX_REL}/MyTrimeKeyboard"
 require_in_ipa "${APP_REL}/RimeShared/default.yaml"
 require_in_ipa "${APP_REL}/RimeShared/double_pinyin_flypy.schema.yaml"
-require_in_ipa "${APP_REL}/RimeShared/pinyin_simp.dict.yaml"
+require_in_ipa "${APP_REL}/RimeShared/build/mytrime_pinyin.table.bin"
 require_in_ipa "${APP_REL}/RimeShared/tigress.schema.yaml"
 # P8：构建期预编译产物必须随 IPA 打进 RimeShared/build/。
 require_in_ipa "${APP_REL}/RimeShared/build/default.yaml"

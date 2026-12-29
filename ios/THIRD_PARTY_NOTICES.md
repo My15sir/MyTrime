@@ -44,6 +44,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 | `app/src/main/assets/shared/symbols.yaml` | Rime 标点符号配置（文件头 Rime's punctuation and symbols） | 来源/许可待确认（文件头无 SPDX） |
 | `app/src/main/assets/shared/double_pinyin_flypy.schema.yaml` | Rime 小鹤双拼方案；文件头署名 double pinyin layout by 鶴 / Rime schema by 佛振 | 文件头无许可声明，来源与适用许可（含 1.0-mytrime 改动）待确认 |
 | `app/src/main/assets/shared/pinyin_simp.dict.yaml` | Rime 袖珍简化字拼音词库（无文件头；名称与上游 rime/rime-pinyin-simp 对应） | 来源/许可待确认（文件头无许可；仓库内无上游 LICENSE 副本） |
+| `cn_dicts/{8105,base,ext,others}.dict.yaml`（构建期下载，编译进 `mytrime_pinyin.*.bin`） | 雾凇拼音 https://github.com/iDvel/rime-ice ，提交 `1b6b7d8f02889df9a7fb17e6597bcb4b3835c8f9` | GPL-3.0 |
 | `app/src/main/assets/shared/PY_c.schema.yaml` | MyTrime 随仓库引入的全拼方案（commit 0b4ff548） | 无文件头，来源/许可待确认 |
 | `app/src/main/assets/shared/PY_c.dict.yaml` | MyTrime 随仓库引入的全拼词库（commit 0b4ff548） | 无文件头，来源/许可待确认 |
 | `app/src/main/assets/shared/tigress.schema.yaml` | 虎码方案（schema 名“虎码官方词库”） | 无文件头，上游分发仓库/许可待确认 |

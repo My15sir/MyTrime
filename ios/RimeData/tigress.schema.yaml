@@ -4,7 +4,7 @@
 # 来源：app/src/main/assets/shared/tigress.schema.yaml，与 Android 版的差异：
 # 1. 反查改用 iOS 内置的小鹤双拼（double_pinyin_flypy）：
 #    - schema.dependencies 从 PY_c 改为 double_pinyin_flypy（iOS 不打包 PY_c）；
-#    - reverse_lookup.dictionary 改为 pinyin_simp、新增 prism: double_pinyin_flypy，
+#    - reverse_lookup.dictionary 改为 mytrime_pinyin、新增 prism: double_pinyin_flypy，
 #      使 ` 前缀后的反查编码按小鹤双拼切分；
 #    - reverse_lookup.tips 改为 "〔双拼〕"（原为 "〔拼音〕"）；
 #    - 删除 reverse_lookup.preedit_format：反查编码是双拼，不需要全拼的
@@ -79,7 +79,7 @@ translator:
     - "xform/~/ /"
 
 reverse_lookup:
-  dictionary: pinyin_simp
+  dictionary: mytrime_pinyin
   prism: double_pinyin_flypy
   prefix: "`"
   tips: "〔双拼〕"

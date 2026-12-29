@@ -13,6 +13,7 @@
 #   2. 再用 ios/RimeData/ 下的同名文件/目录覆盖（iOS 专用精简配置）；
 #   3. 若 ios/build/rime-prebuilt/ 存在（CI 预编译产物），复制为 <DST>/build/；
 #      MYTRIME_REQUIRE_PREBUILT=1 时缺失即失败（Release 构建强制要求）；
+#      存在时移除拼音源词库（运行时只读 .bin），不存在时下载雾凇词库源文件；
 #   4. 打印最终文件清单；若出现 PY_c 开头的文件则失败。
 #
 # 白名单刻意不含 PY_c.* 与 mytrime.trime.yaml（后者只在构建期给
@@ -90,7 +91,10 @@ PREBUILT_SRC="${IOS_DIR}/build/rime-prebuilt"
 if [ -d "${PREBUILT_SRC}" ]; then
   rm -rf "${DST}/build"
   cp -R "${PREBUILT_SRC}" "${DST}/build"
-  for required in default.yaml double_pinyin_flypy.schema.yaml tigress.schema.yaml; do
+  # 运行时只读 build/*.bin，拼音源词库不进 App，减小安装体积。
+  rm -f "${DST}/pinyin_simp.dict.yaml" "${DST}/mytrime_pinyin.dict.yaml"
+  for required in default.yaml double_pinyin_flypy.schema.yaml tigress.schema.yaml \
+    mytrime_pinyin.table.bin mytrime_pinyin.reverse.bin; do
     if [ ! -f "${DST}/build/${required}" ]; then
       echo "error: 预编译词库缺少 build/${required}：${PREBUILT_SRC}" >&2
       exit 1
@@ -99,6 +103,10 @@ if [ -d "${PREBUILT_SRC}" ]; then
 elif [ "${MYTRIME_REQUIRE_PREBUILT:-0}" = "1" ]; then
   echo "error: 缺少预编译词库：${PREBUILT_SRC}（MYTRIME_REQUIRE_PREBUILT=1）" >&2
   exit 1
+else
+  # 没有预编译产物时需要源词库供 librime 部署。
+  bash "${SCRIPT_DIR}/fetch-rime-ice.sh"
+  cp -R "${IOS_DIR}/build/rime-ice/cn_dicts" "${DST}/cn_dicts"
 fi
 
 for required in default.yaml double_pinyin_flypy.schema.yaml tigress.schema.yaml; do

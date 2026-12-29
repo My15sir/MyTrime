@@ -49,11 +49,9 @@ done
 [ -d "${RIME_BRIDGE_DIR}" ] || die "缺少 ${RIME_BRIDGE_DIR}"
 
 log "1/3 组装精简 Rime 数据集（不含 build/）：${SHARED_SRC_DIR}"
-rm -rf "${SHARED_SRC_DIR}"
+# 先删旧产物：assemble 发现 rime-prebuilt 时会省略拼音源词库，导出必须从源数据编译。
+rm -rf "${SHARED_SRC_DIR}" "${PREBUILT_OUT}"
 bash "${SCRIPT_DIR}/assemble-rime-data.sh" "${SHARED_SRC_DIR}"
-# assemble-rime-data.sh 在 ios/build/rime-prebuilt 存在时会复制 build/，
-# 这里明确移除，保证导出用例从干净的源数据部署。
-rm -rf "${SHARED_SRC_DIR}/build"
 
 log "2/3 运行 testExportPrebuiltData 生成预编译词库：${PREBUILT_OUT}"
 rm -rf "${PREBUILT_OUT}"

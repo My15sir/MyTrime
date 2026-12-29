@@ -179,6 +179,25 @@ final class KeyboardPreviewUITests: XCTestCase {
                                     "竖屏按键可见高度应 ≥ 47pt（设计值 48pt），实际：\(qKey.frame.height)")
     }
 
+    /// 中文模式按 Shift 再按字母：大写直接上屏，之后仍可继续输入中文。
+    @MainActor
+    func testChineseShiftTypesUppercaseDirectly() throws {
+        let app = launchApp()
+        waitForEngineReady(app)
+        openKeyboardPreview(app)
+
+        tapKey(app, "key.shift")
+        attachScreenshot(app, name: "30-chinese-shift")
+        tapKey(app, "key.a")
+        XCTAssertTrue(textFieldValue(app).contains("A"),
+                      "中文模式 Shift + a 应直接上屏“A”，实际：\(textFieldValue(app))")
+        XCTAssertFalse(element(app, "candidate.preedit").exists, "大写字母不应进入组字")
+
+        tapKey(app, "key.n")
+        XCTAssertTrue(element(app, "candidate.preedit").waitForExistence(timeout: 10),
+                      "输入大写后应仍为中文模式")
+    }
+
     /// 长按 key.f（> 0.3s）应直接上屏中文分号「；」。
     @MainActor
     func testLongPressInsertsSymbol() throws {

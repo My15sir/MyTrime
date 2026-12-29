@@ -232,7 +232,20 @@ public struct KeyboardTheme {
                                             scheme: scheme,
                                             defaultScheme: defaultScheme,
                                             standard: standard)
-        return KeyboardColor.color(argb: argb)
+        // 数字页蓝色回车等彩色键没有单独的副标签色，按实际键底色补足对比度。
+        let backStandard: UInt32
+        if isStandardKey(key) {
+            backStandard = derivesDarkKeyboardPalette ? darkPalette.keyBack : scheme.keyBackColor
+        } else {
+            backStandard = derivesDarkKeyboardPalette ? darkPalette.offKeyBack : scheme.offKeyBackColor
+        }
+        let back = ThemeDerivation.keyColor(ref: key.colors.back,
+                                            scheme: scheme,
+                                            defaultScheme: defaultScheme,
+                                            standard: backStandard)
+        return KeyboardColor.color(argb: ThemeDerivation.ensureContrast(text: argb,
+                                                                       on: back,
+                                                                       minDelta: 0.35))
     }
 }
 
