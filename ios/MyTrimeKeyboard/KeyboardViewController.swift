@@ -63,6 +63,11 @@ final class KeyboardViewController: UIInputViewController {
         startEngineBootstrapIfNeeded()
     }
 
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        reassertHeight()
+    }
+
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         updateHeightConstraint()
@@ -156,6 +161,8 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     private func addHeightConstraint() {
+        // 根视图默认把系统给的临时 frame（约 216pt）转成必需约束，会压过下面的高度申请。
+        view.translatesAutoresizingMaskIntoConstraints = false
         // 999：低于必需，避免与系统的封装高度约束冲突；但必须高于系统的默认高度，
         // 否则部分宿主（实测飞书）会把键盘从 260pt 压到约 216pt，按键随之变矮。
         inputView?.allowsSelfSizing = true
@@ -171,6 +178,8 @@ final class KeyboardViewController: UIInputViewController {
         heightConstraint.isActive = false
         heightConstraint.constant = targetKeyboardHeight()
         heightConstraint.isActive = true
+        view.setNeedsLayout()
+        view.superview?.setNeedsLayout()
     }
 
     private func targetKeyboardHeight() -> CGFloat {

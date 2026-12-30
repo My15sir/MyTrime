@@ -1,0 +1,107 @@
+# SPDX-FileCopyrightText: 2026 MyTrime contributors
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# 在模拟器的系统 App 里弹出真正的键盘扩展，对比不同版本控制器的按键高度。
+name: iOS Keyboard Height
+
+on:
+  push:
+    branches:
+      - feature/ios
+    paths:
+      - '.github/workflows/ios-keyboard-height.yml'
+      - 'ios/Scripts/enable-simulator-keyboard.sh'
+      - 'ios/MyTrimeKeyboard/KeyboardViewController.swift'
+      - 'ios/MyTrimeUITests/RealKeyboardHeightUITests.swift'
+
+concurrency:
+  group: ios-keyboard-height-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  height:
+    name: 真实键盘扩展高度 (iOS 模拟器)
+    runs-on: macos-latest
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ github.token }}
+      # 引擎与词库沿用这次成功 CI 的产物，不重复编译。
+      ARTIFACT_RUN: '52668510969'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 下载引擎与预编译词库
+        run: |
+          set -euo pipefail
+          gh run download "$ARTIFACT_RUN" -n CRime-xcframework -D ios/Vendor/CRime.xcframework
+          gh run download "$ARTIFACT_RUN" -n rime-prebuilt -D ios/build/rime-prebuilt
+
+      - name: 生成 Xcode 工程
+        run: |
+          brew install xcodegen
+          cd ios && xcodegen generate
+
+      - name: 对比各版本按键高度
+        working-directory: ios
+        run: |
+          set +e -uo pipefail
+          udid="$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          for runtime in sorted(devices, reverse=True):
+              for device in devices[runtime]:
+                  if "iOS" in runtime and device["name"].startswith("iPhone"):
+                      print(device["udid"]); sys.exit(0)
+          sys.exit("没有可用的 iPhone 模拟器")')"
+          xcrun simctl boot "$udid" || true
+          xcrun simctl bootstatus "$udid" -b
+          controller=MyTrimeKeyboard/KeyboardViewController.swift
+          mkdir -p build/height
+          head_status=1
+          enabled=0
+          for variant in 0.4.1:ios-v0.4.1 0.4.2:ios-v0.4.2 head:HEAD; do
+            name="${variant%%:*}"
+            git show "${variant#*:}:ios/$controller" > "$controller"
+            xcodebuild build-for-testing -project MyTrime.xcodeproj -scheme MyTrime \
+              -destination "platform=iOS Simulator,id=$udid" -derivedDataPath build \
+              CODE_SIGNING_ALLOWED=NO > "build/height/$name-build.log" 2>&1 \
+              || { grep 'error:' "build/height/$name-build.log"; exit 1; }
+            xcrun simctl install "$udid" build/Build/Products/Debug-iphonesimulator/MyTrime.app
+            if [ "$enabled" = 0 ]; then
+              bash Scripts/enable-simulator-keyboard.sh "$udid"
+              sleep 20
+              enabled=1
+            fi
+            TEST_RUNNER_MYTRIME_REAL_KEYBOARD=1 xcodebuild test-without-building \
+              -project MyTrime.xcodeproj -scheme MyTrime \
+              -destination "platform=iOS Simulator,id=$udid" -derivedDataPath build \
+              -resultBundlePath "build/height/$name.xcresult" \
+              -only-testing:MyTrimeUITests/RealKeyboardHeightUITests \
+              -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO \
+              > "build/height/$name-test.log" 2>&1
+            status=$?
+            [ "$name" = head ] && head_status=$status
+            xcrun xcresulttool export attachments --path "build/height/$name.xcresult" \
+              --output-path "build/height/$name-shots" >/dev/null 2>&1 || true
+            rm -rf "build/height/$name.xcresult"
+            echo "=== $name status=$status"
+            grep -E '^HEIGHT|error:' "build/height/$name-test.log" || true
+          done
+          # 旧版本失败是预期的，只要求当前版本通过。
+          exit "$head_status"
+
+      - name: 上传日志与截图
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: keyboard-height
+          path: ios/build/height
+          retention-days: 14
