@@ -344,6 +344,10 @@ def build_key_item(entry: dict, width, preset_keys: dict) -> dict:
             continue
         gestures[json_field] = convert_action(raw_val, preset_keys)
 
+    # 安卓 KeyView 对 Shift 长按固定为锁定大写，YAML 里不写，这里补成显式手势。
+    if click_action["type"] == "shift":
+        gestures.setdefault("long_press", {"type": "shift_lock"})
+
     colors: dict[str, str] = {}
     for yaml_field, json_field in COLOR_FIELDS:
         val = entry.get(yaml_field)

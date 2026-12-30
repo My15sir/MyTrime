@@ -141,6 +141,11 @@ class GenKeyboardLayoutsTest(unittest.TestCase):
         self.assertEqual(shift["composing_action"], {"type": "escape"})
         self.assertEqual(shift["composing_label"], "取消")
 
+    def test_shift_long_press_locks(self) -> None:
+        shift = self.key("default", "key.shift")
+        self.assertEqual(shift["gestures"], {"long_press": {"type": "shift_lock"}})
+        self.assertNotIn("symbol_label", shift)
+
     def test_space_and_backspace_metadata(self) -> None:
         space = self.key("default", "key.space")
         self.assertTrue(space.get("slide_cursor"))

@@ -198,6 +198,27 @@ final class KeyboardPreviewUITests: XCTestCase {
                       "输入大写后应仍为中文模式")
     }
 
+    /// 长按 Shift 锁定大写，连续输入都是大写；再点一下恢复中文输入。
+    @MainActor
+    func testShiftLongPressLocksUppercase() throws {
+        let app = launchApp()
+        waitForEngineReady(app)
+        openKeyboardPreview(app)
+
+        let shift = element(app, "key.shift")
+        XCTAssertTrue(shift.waitForExistence(timeout: 15), "找不到 key.shift")
+        shift.press(forDuration: 0.6)
+        attachScreenshot(app, name: "31-shift-locked")
+        for identifier in ["key.a", "key.b", "key.c"] { tapKey(app, identifier) }
+        XCTAssertTrue(textFieldValue(app).contains("ABC"),
+                      "长按 Shift 后应连续输出大写，实际：\(textFieldValue(app))")
+
+        tapKey(app, "key.shift")
+        tapKey(app, "key.n")
+        XCTAssertTrue(element(app, "candidate.preedit").waitForExistence(timeout: 10),
+                      "再点 Shift 后应恢复中文输入")
+    }
+
     /// 长按 key.f（> 0.3s）应直接上屏中文分号「；」。
     @MainActor
     func testLongPressInsertsSymbol() throws {

@@ -288,4 +288,21 @@ final class InputControllerP10Tests: XCTestCase {
         for mark in ["，", "。", "？", "！", "：", "±"] { controller.handle(.text(mark)) }
         XCTAssertEqual(buffer.drain(), [",", ".", "?", "!", ":", "±"].map { .insert($0) })
     }
+
+    /// 长按 Shift 锁定大写：连续字母都是大写，点一下 Shift 立即取消。
+    func testShiftLongPressLocksUppercase() {
+        let (controller, engine, buffer) = makeSystem()
+        controller.handle(.shiftLock)
+        XCTAssertEqual(controller.state.shift, .locked)
+        XCTAssertTrue(controller.state.rendersUppercase)
+        for ch in ["a", "b", "c"] { controller.handle(.character(ch)) }
+        XCTAssertEqual(buffer.drain(), [.insert("A"), .insert("B"), .insert("C")])
+        XCTAssertEqual(engine.processedKeycodes, [])
+        XCTAssertEqual(controller.state.shift, .locked)
+
+        controller.handle(.shift)
+        XCTAssertEqual(controller.state.shift, .off)
+        controller.handle(.character("n"))
+        XCTAssertTrue(controller.state.snapshot.isComposing)
+    }
 }

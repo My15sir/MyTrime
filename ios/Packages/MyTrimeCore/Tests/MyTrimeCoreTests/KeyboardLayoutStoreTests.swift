@@ -81,6 +81,7 @@ final class KeyboardLayoutStoreTests: XCTestCase {
         XCTAssertEqual(d.gestures[.swipeUp], .insertDate(format: "HH:mm:ss"))
 
         let shift = try XCTUnwrap(chinese.key(id: "key.shift"))
+        XCTAssertEqual(shift.gestures[.longPress], .shiftLock)
         XCTAssertEqual(shift.composingAction, .escape)
         XCTAssertEqual(shift.composingLabel, "取消")
 

@@ -501,7 +501,11 @@
                 "type": "escape"
               },
               "composing_label": "取消",
-              "gestures": {},
+              "gestures": {
+                "long_press": {
+                  "type": "shift_lock"
+                }
+              },
               "id": "key.shift",
               "label": "Shift",
               "text_size": 16,

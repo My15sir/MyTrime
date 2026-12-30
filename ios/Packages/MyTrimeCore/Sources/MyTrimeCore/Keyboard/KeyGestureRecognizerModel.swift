@@ -104,6 +104,11 @@ public struct KeyGestureModel: Sendable {
             return []
         }
 
+        // 组字中该键已换成另一含义（Shift → 取消），不触发原来的长按。
+        if isComposing, key.composingAction != nil {
+            return []
+        }
+
         if let longPress = key.gestures[.longPress] {
             longPressTriggered = true
             return [longPress]

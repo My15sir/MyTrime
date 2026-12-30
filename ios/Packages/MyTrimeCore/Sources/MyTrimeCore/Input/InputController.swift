@@ -410,6 +410,8 @@ public final class InputController {
             handleBackspace()
         case .shift:
             handleShift()
+        case .shiftLock:
+            handleShiftLock()
         case .escape:
             handleEscape()
         case .clear:
@@ -661,6 +663,13 @@ public final class InputController {
         } else {
             state.shift = state.shift == .off ? .once : .off
         }
+    }
+
+    private func handleShiftLock() {
+        guard state.layoutKind == .chinese else { return }
+        state.shift = .locked
+        // 不计入双击判定：锁定后紧接着点一下就能取消。
+        lastShiftTap = .distantPast
     }
 
     private func switchLayout(_ kind: LayoutKind) {

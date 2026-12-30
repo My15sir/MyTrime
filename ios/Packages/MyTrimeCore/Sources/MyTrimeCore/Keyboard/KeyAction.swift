@@ -37,6 +37,8 @@ public enum KeyAction: Hashable, Sendable {
     case space
     case `return`
     case shift
+    /// 锁定大写（长按 Shift），再点一次 Shift 取消。
+    case shiftLock
     /// 清空当前组字。
     case escape
     /// 组字中清空编码；空闲时等同一次退格。

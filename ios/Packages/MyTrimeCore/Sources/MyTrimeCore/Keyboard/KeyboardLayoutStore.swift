@@ -99,7 +99,7 @@ public struct KeyboardLayoutStore: Hashable, Sendable {
             KeyboardRow(items: letters("qwertyuiop")),
             KeyboardRow(items: [.spacer(5)] + letters("asdfghjkl")),
             KeyboardRow(items: [
-                .key(Key(id: "key.shift", label: "Shift", action: .shift, composingAction: .escape, composingLabel: "取消", widthRatio: 13)),
+                .key(Key(id: "key.shift", label: "Shift", action: .shift, composingAction: .escape, composingLabel: "取消", widthRatio: 13, gestures: [.longPress: .shiftLock])),
                 .spacer(2),
             ] + letters("zxcvbnm") + [
                 .spacer(2),
@@ -286,6 +286,8 @@ public struct KeyboardLayoutStore: Hashable, Sendable {
             return .space
         case "shift":
             return .shift
+        case "shift_lock":
+            return .shiftLock
         case "escape":
             return .escape
         case "clear":

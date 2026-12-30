@@ -209,4 +209,20 @@ final class KeyGestureModelTests: XCTestCase {
         model.cancel()
         XCTAssertEqual(model.end(inside: true), [])
     }
+
+    /// 长按 Shift 锁定且抬手不再触发点击；组字中该键是“取消”，长按不锁定，抬手仍取消。
+    func testShiftLongPressLocksUnlessComposing() {
+        let key = Key(id: "key.shift", label: "Shift", action: .shift,
+                      composingAction: .escape, composingLabel: "取消",
+                      widthRatio: 13, gestures: [.longPress: .shiftLock])
+        var idle = KeyGestureModel(key: key, isComposing: false)
+        idle.begin(x: 10, y: 10)
+        XCTAssertEqual(idle.longPressElapsed(), [.shiftLock])
+        XCTAssertEqual(idle.end(inside: true), [])
+
+        var composing = KeyGestureModel(key: key, isComposing: true)
+        composing.begin(x: 10, y: 10)
+        XCTAssertEqual(composing.longPressElapsed(), [])
+        XCTAssertEqual(composing.end(inside: true), [.escape])
+    }
 }
