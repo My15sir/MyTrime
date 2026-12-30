@@ -1,0 +1,99 @@
+# SPDX-FileCopyrightText: 2026 MyTrime contributors
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# 临时诊断：同一构建里切换多种写法，记录系统键盘容器的高度变化。查清后删除。
+name: iOS Height Probe
+
+on:
+  push:
+    branches: [feature/ios]
+    paths:
+      - '.github/workflows/ios-height-probe.yml'
+      - '.github/height-probe/**'
+
+concurrency:
+  group: ios-height-probe
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  probe:
+    name: 键盘容器高度诊断
+    runs-on: macos-latest
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ARTIFACT_RUN: '52668510969'
+    steps:
+      - uses: actions/checkout@v4
+      - name: 准备
+        run: |
+          set -euo pipefail
+          gh run download "$ARTIFACT_RUN" -n CRime-xcframework -D ios/Vendor/CRime.xcframework
+          gh run download "$ARTIFACT_RUN" -n rime-prebuilt -D ios/build/rime-prebuilt
+          python3 .github/height-probe/patch.py
+          brew install xcodegen
+          cd ios && xcodegen generate
+      - name: 诊断
+        working-directory: ios
+        run: |
+          set +e -uo pipefail
+          udid="$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          for runtime in sorted(devices, reverse=True):
+              for device in devices[runtime]:
+                  if "iOS" in runtime and device["name"].startswith("iPhone"):
+                      print(device["udid"]); sys.exit(0)
+          sys.exit("没有可用的 iPhone 模拟器")')"
+          xcrun simctl boot "$udid" || true
+          xcrun simctl bootstatus "$udid" -b
+          mkdir -p build/height
+          xcodebuild build-for-testing -project MyTrime.xcodeproj -scheme MyTrime \
+            -destination "platform=iOS Simulator,id=$udid" -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO > build/height/build.log 2>&1 \
+            || { grep 'error:' build/height/build.log; exit 1; }
+          xcrun simctl install "$udid" build/Build/Products/Debug-iphonesimulator/MyTrime.app
+          bash Scripts/enable-simulator-keyboard.sh "$udid"
+          sleep 20
+          run() { # <名称> <MTVariant> <用例…>
+            name="$1"; variant="$2"; shift 2
+            xcrun simctl spawn "$udid" defaults write -g MTVariant -string "$variant"
+            pkill -f MyTrimeKeyboard.appex
+            only=(); for t in "$@"; do only+=("-only-testing:MyTrimeUITests/RealKeyboardHeightUITests/$t"); done
+            begin="$(date '+%Y-%m-%d %H:%M:%S')"
+            TEST_RUNNER_MYTRIME_REAL_KEYBOARD=1 xcodebuild test-without-building \
+              -project MyTrime.xcodeproj -scheme MyTrime \
+              -destination "platform=iOS Simulator,id=$udid" -derivedDataPath build \
+              -resultBundlePath "build/height/$name.xcresult" "${only[@]}" \
+              -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO > "build/height/$name-test.log" 2>&1
+            xcrun xcresulttool export attachments --path "build/height/$name.xcresult" \
+              --output-path "build/height/$name-shots" >/dev/null 2>&1
+            rm -rf "build/height/$name.xcresult"; rm -f "build/height/$name-shots"/*.mp4
+            xcrun simctl spawn "$udid" log show --start "$begin" --style compact \
+              --predicate 'eventMessage CONTAINS "MTHEIGHT"' > "build/height/$name-device.log" 2>&1
+            echo "=== $name"
+            grep -E '^HEIGHT' "build/height/$name-test.log"
+            grep -oE 'MTHEIGHT (=====|layout|appear want|settled want).*' "build/height/$name-device.log" | cut -c1-130
+          }
+          run head head testHeightInContacts testHeightInForm
+          for v in want300 bare bare-follow bare-noself-noreassert-follow noreassert noself nudge retry preferred all; do
+            run "$v" "$v" testHeightInContacts
+          done
+          # 环境对照：同时启用系统英文键盘。
+          xcrun simctl spawn "$udid" defaults write -g AppleKeyboards -array \
+            "com.my15sir.mytrime.keyboard" "en_US@sw=QWERTY;hw=Automatic"
+          xcrun simctl shutdown "$udid"; xcrun simctl boot "$udid"; xcrun simctl bootstatus "$udid" -b >/dev/null
+          sleep 20
+          run head-with-system head testHeightInContacts testHeightInForm
+          exit 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: keyboard-probe
+          path: ios/build/height
+          retention-days: 14
