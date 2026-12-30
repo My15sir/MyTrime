@@ -86,8 +86,29 @@ class GenKeyboardLayoutsTest(unittest.TestCase):
     def test_default_row_widths(self) -> None:
         self.assertEqual([row_width(r) for r in self.kb("default")], [100, 95, 100, 100])
 
-    def test_number_is_4_rows_of_6(self) -> None:
-        self.assertEqual([len(keys(r)) for r in self.kb("number")], [6, 6, 6, 6])
+    def test_number_is_4_rows_of_7(self) -> None:
+        self.assertEqual([len(keys(r)) for r in self.kb("number")], [7, 7, 7, 7])
+        self.assertEqual([row_width(r) for r in self.kb("number")], [100, 100, 100, 100])
+
+    def test_number_left_columns_have_daily_punctuation(self) -> None:
+        labels = [[k["label"] for k in keys(r)[:3]] for r in self.kb("number")]
+        self.assertEqual(
+            labels,
+            [["，", "：", "+"], ["。", "、", "-"], ["？", "()", "*"], ["返回", "！", "/"]],
+        )
+        comma = self.key("number", "key.punct.comma")
+        self.assertEqual(comma["action"], {"type": "text", "value": "，"})
+        self.assertEqual(comma["ascii_label"], ",")
+
+    def test_number_keeps_every_android_symbol(self) -> None:
+        reachable = set()
+        for row in self.kb("number"):
+            for item in keys(row):
+                for action in [item["action"], *item["gestures"].values()]:
+                    reachable.add(action.get("value"))
+        for symbol in ["{}", "【】", "_", "[]", "()", "@", "+", "#", "-", "%", "*", "±",
+                       "/", "\\", ".", "=", "≠", ":"]:
+            self.assertIn(symbol, reachable)
 
     def test_k_gestures(self) -> None:
         g = self.key("default", "key.k")["gestures"]

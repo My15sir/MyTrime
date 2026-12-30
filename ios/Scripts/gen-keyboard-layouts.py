@@ -130,6 +130,54 @@ PAIR_ID_MAP: dict[str, str] = {
 }
 
 
+TEXT_ID_MAP: dict[str, str] = {
+    "，": "key.punct.comma",
+    "。": "key.punct.period",
+    "？": "key.punct.question",
+    "！": "key.punct.exclam",
+    "：": "key.punct.colon",
+    "、": "key.punct.enumcomma",
+}
+
+# iOS 数字页在安卓 4×6 基础上于左侧加日常标点，改为 4×7：
+# 左三列宽 12，数字与右侧功能键宽 16（安卓均为 16.6）。
+# 被标点占位的 `{}`、`_` 与原长按符号都改挂在标点的长按上，不丢符号。
+NUMBER_SYMBOL_WIDTH = 12
+NUMBER_MAIN_WIDTH = 16
+NUMBER_COLUMNS = 6
+
+
+def apply_ios_number_punctuation(number_kb: dict) -> dict:
+    """返回加入日常标点后的数字键盘（不改入参）；安卓布局变形时直接报错。"""
+    source = deepcopy(number_kb)
+    raw = source.get("keys")
+    expected = [["{}{Left}", "+"], ["_", "-"], ["(){Left}", "*"], ["Keyboard_default", "/"]]
+    if not isinstance(raw, list) or len(raw) != NUMBER_COLUMNS * len(expected):
+        raise SystemExit("error: preset_keyboards.number 不再是 4×6，需更新 iOS 标点改写规则")
+    rows = [raw[i:i + NUMBER_COLUMNS] for i in range(0, len(raw), NUMBER_COLUMNS)]
+    actual = [[_normalize_raw_action(k.get("click")) for k in row[:2]] for row in rows]
+    if actual != expected:
+        raise SystemExit(f"error: preset_keyboards.number 左侧两列已变化：{actual!r}")
+
+    style = {k: v for k, v in rows[0][0].items() if k in ("key_back_color", "key_text_color")}
+
+    def punct(mark: str, ascii_mark: str, long_click: str) -> dict:
+        return {"click": mark, "ascii_label": ascii_mark, "long_click": long_click, **style}
+
+    left = [
+        [punct("，", ",", "；"), punct("：", ":", "{}{Left}"), rows[0][1]],
+        [punct("。", ".", "……"), punct("、", ";", "_"), rows[1][1]],
+        [punct("？", "?", "【】{Left}"), rows[2][0], rows[2][1]],
+        [rows[3][0], punct("！", "!", "[]{Left}"), rows[3][1]],
+    ]
+    keys: list[dict] = []
+    for new_left, row in zip(left, rows):
+        keys += [{**k, "width": NUMBER_SYMBOL_WIDTH} for k in new_left]
+        keys += [{**k, "width": NUMBER_MAIN_WIDTH} for k in row[2:]]
+    source["keys"] = keys
+    return source
+
+
 def load_yaml(path: Path) -> dict:
     if not path.is_file():
         raise SystemExit(f"error: 找不到 {path}")
@@ -205,6 +253,8 @@ def make_key_id(action: dict) -> str:
         if value in PAIR_ID_MAP:
             return PAIR_ID_MAP[value]
         raise SystemExit(f"error: 成对符号 {value!r} 没有对应的 key.pair.* id")
+    if action_type == "text" and value in TEXT_ID_MAP:
+        return TEXT_ID_MAP[value]
     if action_type == "backspace":
         return "key.backspace"
     if action_type == "return":
@@ -311,6 +361,8 @@ def build_key_item(entry: dict, width, preset_keys: dict) -> dict:
 
     if click_lbl != label:
         item["ascii_label"] = click_lbl
+    if entry.get("ascii_label") not in (None, ""):
+        item["ascii_label"] = str(entry["ascii_label"])
 
     raw_label_symbol = entry.get("label_symbol")
     if raw_label_symbol not in (None, ""):
@@ -396,10 +448,14 @@ def build_document(data: dict, generated_from: str) -> dict:
 
     verify_letter_no_drift(preset_keyboards)
 
-    keyboards = {
-        name: build_keyboard(name, preset_keyboards.get(name), preset_keys)
-        for name in ("default", "number")
+    number_kb = preset_keyboards.get("number")
+    if not isinstance(number_kb, dict):
+        raise SystemExit("error: preset_keyboards 缺少 number")
+    sources = {
+        "default": preset_keyboards.get("default"),
+        "number": apply_ios_number_punctuation(number_kb),
     }
+    keyboards = {name: build_keyboard(name, kb, preset_keys) for name, kb in sources.items()}
     return {
         "generated_from": generated_from,
         "keyboards": keyboards,

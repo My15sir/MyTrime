@@ -275,4 +275,17 @@ final class InputControllerP10Tests: XCTestCase {
             XCTAssertEqual(buffer.drain(), [], "\(mode)")
         }
     }
+
+    /// 数字页标点：中文状态上屏全角，英文状态上屏对应半角。
+    func testNumberPunctuationFollowsAsciiMode() {
+        let (controller, _, buffer) = makeSystem()
+        controller.handle(.switchLayout(.number))
+        for mark in ["，", "。", "？", "！", "："] { controller.handle(.text(mark)) }
+        XCTAssertEqual(buffer.drain(), ["，", "。", "？", "！", "："].map { .insert($0) })
+
+        controller.toggleMode()
+        XCTAssertTrue(controller.state.asciiMode)
+        for mark in ["，", "。", "？", "！", "：", "±"] { controller.handle(.text(mark)) }
+        XCTAssertEqual(buffer.drain(), [",", ".", "?", "!", ":", "±"].map { .insert($0) })
+    }
 }

@@ -56,7 +56,7 @@ final class KeyboardLayoutStoreTests: XCTestCase {
         XCTAssertEqual(l.key(id: "key.layout.english")?.action, .switchToEnglish)
         XCTAssertEqual(l.rows.count, 4)
         for row in l.rows {
-            XCTAssertEqual(row.keys.count, 6)
+            XCTAssertEqual(row.keys.count, 7)
         }
     }
 

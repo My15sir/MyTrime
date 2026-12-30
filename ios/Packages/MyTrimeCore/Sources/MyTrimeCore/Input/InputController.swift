@@ -76,6 +76,11 @@ public final class InputController {
     /// 引擎不可用时给用户的提示。
     public static let notDeployedMessage = "键盘词库未就绪"
 
+    /// 数字页标点在英文状态下对应的半角字符（与布局 JSON 的 `ascii_label` 一致）。
+    private static let halfWidthPunctuation: [String: String] = [
+        "，": ",", "。": ".", "？": "?", "！": "!", "：": ":", "、": ";", "；": ";",
+    ]
+
     // MARK: - 依赖
 
     private var engine: InputEngine?
@@ -392,7 +397,9 @@ public final class InputController {
         case let .character(text):
             handleCharacter(text)
         case let .text(text):
-            insertLiteral(text)
+            let halfWidth = state.layoutKind == .number && state.asciiMode
+                ? Self.halfWidthPunctuation[text] : nil
+            insertLiteral(halfWidth ?? text)
         case let .pair(text):
             handlePair(text)
         case .space:

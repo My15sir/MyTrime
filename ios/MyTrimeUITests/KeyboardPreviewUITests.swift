@@ -217,6 +217,23 @@ final class KeyboardPreviewUITests: XCTestCase {
                        "长按 key.f 应上屏“；”，实际：\(textFieldValue(app))")
     }
 
+    /// 数字页左侧日常标点可直接点按上屏。
+    @MainActor
+    func testNumberLayoutPunctuation() throws {
+        let app = launchApp()
+        waitForEngineReady(app)
+        openKeyboardPreview(app)
+
+        tapKey(app, "key.layout.number")
+        for identifier in ["key.1", "key.punct.comma", "key.2", "key.punct.period",
+                           "key.punct.question", "key.punct.exclam", "key.punct.colon",
+                           "key.punct.enumcomma"] {
+            tapKey(app, identifier)
+        }
+        XCTAssertTrue(textFieldValue(app).contains("1，2。？！：、"),
+                      "数字页标点上屏不对，实际：\(textFieldValue(app))")
+    }
+
     /// 数字页成对符号 key.pair.paren 后输入 1，光标落在括号内得到 `(1)`。
     @MainActor
     func testPairLeavesCursorInside() throws {
