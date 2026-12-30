@@ -7,15 +7,15 @@ final class MiniTests: XCTestCase {
     @MainActor
     func testHosts() {
         continueAfterFailure = true
-        for host in ["org.example.mini", "org.example.minicompat", "com.apple.MobileAddressBook"] {
+        for host in ["org.example.mini"] {
             let app = XCUIApplication(bundleIdentifier: host)
             app.launch()
             let apple = host.hasPrefix("com.apple")
             let field = apple ? app.searchFields.firstMatch : app.textFields["mini.field"]
             guard field.waitForExistence(timeout: 20) else { print("MINI host=\(host) no-field"); continue }
-            for round in 1...3 {
+            for round in 1...2 {
                 field.tap()
-                sleep(3)
+                sleep(2)
                 let frame = apple ? "-" : app.staticTexts["mini.kb"].label
                 print("MINI host=\(host) round=\(round) \(frame)")
                 let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())

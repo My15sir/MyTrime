@@ -28,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        case: [unsigned, signed, signed-old-ios]
+        case: [signed]
     env:
       GH_TOKEN: ${{ github.token }}
       ARTIFACT_RUN: '52668510969'
@@ -40,6 +40,7 @@ jobs:
           set -euo pipefail
           gh run download "$ARTIFACT_RUN" -n CRime-xcframework -D ios/Vendor/CRime.xcframework
           gh run download "$ARTIFACT_RUN" -n rime-prebuilt -D ios/build/rime-prebuilt
+          python3 .github/height-probe/patch.py
           brew install xcodegen
           (cd ios && xcodegen generate)
           (cd .github/height-probe/mini && xcodegen generate)
@@ -96,9 +97,15 @@ jobs:
             grep -oE 'MTHEIGHT settled (mini|want).*' "$out/$1-device.log" | cut -c1-170
           }
           use org.example.mini.keyboard
-          for mode in required p999 appear none; do run "mini-$mode" "$mode"; done
+          for mode in p999 p999,nolabel p999,self p999,self,reassert,nolabel; do run "mini-${mode//,/-}" "$mode"; done
           use com.my15sir.mytrime.keyboard
-          run mytrime head
+          off=noself,noreassert,noappear,nolayout,notrans,noclip,noboot
+          i=0
+          for mode in head "follow,nopanel,label,$off" "follow,nopanel,$off" "follow,label,$off" \
+            "follow,$off" follow follow,label head,label follow,noself follow,noappear,noreassert \
+            follow,nolayout follow,notrans follow,noboot,noclip; do
+            i=$((i+1)); echo "--- mt$i $mode"; run "mt$i" "$mode"
+          done
           exit 0
       - uses: actions/upload-artifact@v4
         if: always()
