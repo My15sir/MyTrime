@@ -27,6 +27,9 @@ final class KeyboardViewController: UIInputViewController {
 
     private var panel: KeyboardPanel?
     private var heightConstraint: NSLayoutConstraint?
+    /// 根视图贴住系统容器的宽度、左边和底边；高度只由 `heightConstraint` 决定。
+    private var hostEdges: [NSLayoutConstraint] = []
+    private weak var hostView: UIView?
     private var engine: RimeInputEngine?
     private var clipboardHistory: ClipboardHistory?
     private var phraseStore: PhraseStore?
@@ -66,6 +69,17 @@ final class KeyboardViewController: UIInputViewController {
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         reassertHeight()
+        #if DEBUG
+        logHeight("appear")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
+            self?.logHeight("settled")
+        }
+        #endif
+    }
+
+    override func viewWillLayoutSubviews() {
+        super.viewWillLayoutSubviews()
+        pinToHost()
     }
 
     override func viewDidLayoutSubviews() {
@@ -161,7 +175,8 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     private func addHeightConstraint() {
-        // 根视图默认把系统给的临时 frame（约 216pt）转成必需约束，会压过下面的高度申请。
+        // 默认情况下根视图的高度跟随系统容器的临时 frame，下面的高度申请不起作用；
+        // 关掉转换后宽度和位置改由 `pinToHost()` 约束。
         view.translatesAutoresizingMaskIntoConstraints = false
         // 999：低于必需，避免与系统的封装高度约束冲突；但必须高于系统的默认高度，
         // 否则部分宿主（实测飞书）会把键盘从 260pt 压到约 216pt，按键随之变矮。
@@ -172,14 +187,45 @@ final class KeyboardViewController: UIInputViewController {
         heightConstraint = height
     }
 
+    /// 关掉 autoresizing 转换后必须自己约束宽度和位置，否则宽度会塌缩、按键消失。
+    private func pinToHost() {
+        guard !view.translatesAutoresizingMaskIntoConstraints,
+              let host = view.superview, host !== hostView else { return }
+        NSLayoutConstraint.deactivate(hostEdges)
+        hostEdges = [
+            view.widthAnchor.constraint(equalTo: host.widthAnchor),
+            view.leadingAnchor.constraint(equalTo: host.leadingAnchor),
+            view.bottomAnchor.constraint(equalTo: host.bottomAnchor)
+        ]
+        // 低于高度约束，不与申请的高度竞争。
+        hostEdges.forEach { $0.priority = .defaultHigh }
+        NSLayoutConstraint.activate(hostEdges)
+        hostView = host
+    }
+
+    #if DEBUG
+    /// 供 `ios-keyboard-height.yml` 读取：记录各层视图的实际尺寸。
+    private func logHeight(_ stage: String) {
+        var chain: [String] = []
+        var current: UIView? = view
+        while let item = current {
+            chain.append("\(type(of: item))\(item.frame)")
+            current = item.superview
+        }
+        NSLog("%@", "MTHEIGHT \(stage) want=\(heightConstraint?.constant ?? -1) "
+            + chain.joined(separator: " < "))
+        for constraint in view.constraintsAffectingLayout(for: .vertical) {
+            NSLog("%@", "MTHEIGHT \(stage) v \(constraint) @\(constraint.priority.rawValue)")
+        }
+    }
+    #endif
+
     /// 每次弹出都重新登记高度：换宿主或重新弹出时系统可能仍用上一次的默认高度。
     private func reassertHeight() {
         guard let heightConstraint else { return }
         heightConstraint.isActive = false
         heightConstraint.constant = targetKeyboardHeight()
         heightConstraint.isActive = true
-        view.setNeedsLayout()
-        view.superview?.setNeedsLayout()
     }
 
     private func targetKeyboardHeight() -> CGFloat {

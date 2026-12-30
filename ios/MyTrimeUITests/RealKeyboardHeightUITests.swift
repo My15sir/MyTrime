@@ -4,9 +4,9 @@
 import UIKit
 import XCTest
 
-/// 在系统 App 里弹出**真正的键盘扩展**，检查按键没有被宿主压矮。
+/// 在系统 App 里弹出**真正的键盘扩展**，检查按键没有被宿主压矮或拉高。
 ///
-/// 预览页不经过系统的键盘容器，测不出高度约束失效（0.4.1 / 0.4.2 真机上被压到约 216pt）。
+/// 预览页不经过系统的键盘容器，测不出高度约束失效（0.4.2 及以前高度一直跟随系统容器）。
 /// 需要先由 `ios/Scripts/enable-simulator-keyboard.sh` 启用键盘，因此默认跳过，
 /// 只在 `ios-keyboard-height.yml` 里设置 `TEST_RUNNER_MYTRIME_REAL_KEYBOARD=1` 运行。
 final class RealKeyboardHeightUITests: XCTestCase {
@@ -30,9 +30,7 @@ final class RealKeyboardHeightUITests: XCTestCase {
     func testHeightInContacts() {
         let app = XCUIApplication(bundleIdentifier: "com.apple.MobileAddressBook")
         app.launch()
-        let add = app.navigationBars.buttons["Add"]
-        if add.waitForExistence(timeout: 20) { add.tap() }
-        check(app, field: app.textFields.firstMatch, name: "contacts")
+        check(app, field: app.searchFields.firstMatch, name: "contacts")
     }
 
     @MainActor
@@ -64,6 +62,7 @@ final class RealKeyboardHeightUITests: XCTestCase {
             let height = key.frame.height
             print("HEIGHT host=\(name) round=\(round) key.q=\(key.frame)")
             XCTAssertGreaterThanOrEqual(height, 44, "\(name) 第 \(round) 次弹出：按键被压矮")
+            XCTAssertLessThan(height, 54, "\(name) 第 \(round) 次弹出：按键被拉高")
             // 切到后台再回来，覆盖重新弹出的情况。
             XCUIDevice.shared.press(.home)
             app.activate()

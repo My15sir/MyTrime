@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-# 在模拟器的系统 App 里弹出真正的键盘扩展，对比不同版本控制器的按键高度。
+# 在模拟器的系统 App 里弹出真正的键盘扩展，对比旧行为与当前代码的按键高度。
 name: iOS Keyboard Height
 
 on:
@@ -49,7 +49,7 @@ jobs:
           brew install xcodegen
           cd ios && xcodegen generate
 
-      - name: 对比各版本按键高度
+      - name: 对比各写法按键高度
         working-directory: ios
         run: |
           set +e -uo pipefail
@@ -67,9 +67,14 @@ jobs:
           mkdir -p build/height
           head_status=1
           enabled=0
-          for variant in 0.4.1:ios-v0.4.1 0.4.2:ios-v0.4.2 head:HEAD; do
-            name="${variant%%:*}"
-            git show "${variant#*:}:ios/$controller" > "$controller"
+          for name in follow-host required head; do
+            git show "HEAD:ios/$controller" > "$controller"
+            case "$name" in
+              # 旧行为：高度跟随系统容器，用来确认用例能抓到问题。
+              follow-host) sed -i '' '/^        view.translatesAutoresizingMaskIntoConstraints = false$/d' "$controller" ;;
+              required) sed -i '' 's/height.priority = UILayoutPriority(999)/height.priority = .required/' "$controller" ;;
+            esac
+            git diff --stat -- "$controller"
             xcodebuild build-for-testing -project MyTrime.xcodeproj -scheme MyTrime \
               -destination "platform=iOS Simulator,id=$udid" -derivedDataPath build \
               CODE_SIGNING_ALLOWED=NO > "build/height/$name-build.log" 2>&1 \
@@ -93,9 +98,12 @@ jobs:
               --output-path "build/height/$name-shots" >/dev/null 2>&1 || true
             rm -rf "build/height/$name.xcresult"
             echo "=== $name status=$status"
+            xcrun simctl spawn "$udid" log show --last 8m --style compact \
+              --predicate 'eventMessage CONTAINS "MTHEIGHT"' > "build/height/$name-device.log" 2>&1
+            grep -o 'MTHEIGHT.*' "build/height/$name-device.log" | cut -c1-600 | tail -60
             grep -E '^HEIGHT|error:' "build/height/$name-test.log" || true
           done
-          # 旧版本失败是预期的，只要求当前版本通过。
+          # 旧行为失败是预期的，只要求当前版本通过。
           exit "$head_status"
 
       - name: 上传日志与截图
