@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-# 临时诊断：同一构建里切换多种写法，记录系统键盘容器的高度变化。查清后删除。
+# 临时诊断：极简键盘与 MyTrime 在不同签名、宿主、系统版本下的容器高度。查清后删除。
 name: iOS Height Probe
 
 on:
@@ -22,12 +22,17 @@ permissions:
 
 jobs:
   probe:
-    name: 键盘容器高度诊断
+    name: 容器高度 (${{ matrix.case }})
     runs-on: macos-latest
-    timeout-minutes: 90
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [unsigned, signed, signed-old-ios]
     env:
       GH_TOKEN: ${{ github.token }}
       ARTIFACT_RUN: '52668510969'
+      CASE: ${{ matrix.case }}
     steps:
       - uses: actions/checkout@v4
       - name: 准备
@@ -35,65 +40,69 @@ jobs:
           set -euo pipefail
           gh run download "$ARTIFACT_RUN" -n CRime-xcframework -D ios/Vendor/CRime.xcframework
           gh run download "$ARTIFACT_RUN" -n rime-prebuilt -D ios/build/rime-prebuilt
-          python3 .github/height-probe/patch.py
           brew install xcodegen
-          cd ios && xcodegen generate
+          (cd ios && xcodegen generate)
+          (cd .github/height-probe/mini && xcodegen generate)
+          xcrun simctl list runtimes
       - name: 诊断
-        working-directory: ios
         run: |
           set +e -uo pipefail
+          out="$PWD/out"; mkdir -p "$out"
           udid="$(xcrun simctl list devices available -j | python3 -c '
-          import json, sys
+          import json, os, re, sys
           devices = json.load(sys.stdin)["devices"]
-          for runtime in sorted(devices, reverse=True):
+          key = lambda r: [int(x) for x in re.findall(r"[0-9]+", r)]
+          runtimes = sorted((r for r in devices if "iOS" in r), key=key, reverse=True)
+          if os.environ["CASE"].endswith("old-ios"):
+              runtimes = [r for r in runtimes if key(r)[0] < 26]
+          for runtime in runtimes:
               for device in devices[runtime]:
-                  if "iOS" in runtime and device["name"].startswith("iPhone"):
+                  if device["name"].startswith("iPhone"):
+                      print(runtime, device["name"], file=sys.stderr)
                       print(device["udid"]); sys.exit(0)
-          sys.exit("没有可用的 iPhone 模拟器")')"
-          xcrun simctl boot "$udid" || true
-          xcrun simctl bootstatus "$udid" -b
-          mkdir -p build/height
-          xcodebuild build-for-testing -project MyTrime.xcodeproj -scheme MyTrime \
-            -destination "platform=iOS Simulator,id=$udid" -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO > build/height/build.log 2>&1 \
-            || { grep 'error:' build/height/build.log; exit 1; }
-          xcrun simctl install "$udid" build/Build/Products/Debug-iphonesimulator/MyTrime.app
-          bash Scripts/enable-simulator-keyboard.sh "$udid"
-          sleep 20
-          run() { # <名称> <MTVariant> <用例…>
-            name="$1"; variant="$2"; shift 2
-            xcrun simctl spawn "$udid" defaults write -g MTVariant -string "$variant"
-            pkill -f MyTrimeKeyboard.appex
-            only=(); for t in "$@"; do only+=("-only-testing:MyTrimeUITests/RealKeyboardHeightUITests/$t"); done
-            begin="$(date '+%Y-%m-%d %H:%M:%S')"
-            TEST_RUNNER_MYTRIME_REAL_KEYBOARD=1 xcodebuild test-without-building \
-              -project MyTrime.xcodeproj -scheme MyTrime \
-              -destination "platform=iOS Simulator,id=$udid" -derivedDataPath build \
-              -resultBundlePath "build/height/$name.xcresult" "${only[@]}" \
-              -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO > "build/height/$name-test.log" 2>&1
-            xcrun xcresulttool export attachments --path "build/height/$name.xcresult" \
-              --output-path "build/height/$name-shots" >/dev/null 2>&1
-            rm -rf "build/height/$name.xcresult"; rm -f "build/height/$name-shots"/*.mp4
-            xcrun simctl spawn "$udid" log show --start "$begin" --style compact \
-              --predicate 'eventMessage CONTAINS "MTHEIGHT"' > "build/height/$name-device.log" 2>&1
-            echo "=== $name"
-            grep -E '^HEIGHT' "build/height/$name-test.log"
-            grep -oE 'MTHEIGHT (=====|layout|appear want|settled want).*' "build/height/$name-device.log" | cut -c1-130
+          sys.exit("没有对应的模拟器")')" || exit 1
+          if [ "$CASE" = unsigned ]; then sign=(CODE_SIGNING_ALLOWED=NO); else sign=(CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=-); fi
+          xcrun simctl boot "$udid"
+          (cd ios && xcodebuild build -project MyTrime.xcodeproj -scheme MyTrime \
+            -destination "platform=iOS Simulator,id=$udid" -derivedDataPath "$PWD/../dd-app" "${sign[@]}" > "$out/app-build.log" 2>&1) \
+            || { grep 'error:' "$out/app-build.log"; exit 1; }
+          cd .github/height-probe/mini
+          xcodebuild build-for-testing -project Mini.xcodeproj -scheme Mini \
+            -destination "platform=iOS Simulator,id=$udid" -derivedDataPath dd "${sign[@]}" > "$out/mini-build.log" 2>&1 \
+            || { grep 'error:' "$out/mini-build.log"; exit 1; }
+          xcrun simctl bootstatus "$udid" -b > /dev/null
+          app="$(find ../../../dd-app/Build/Products -maxdepth 2 -name MyTrime.app | head -1)"
+          codesign -dv "$app/PlugIns/"*.appex 2>&1 | grep -E 'Identifier|Signature|not signed'
+          xcrun simctl install "$udid" "$app"
+          xcrun simctl install "$udid" dd/Build/Products/Debug-iphonesimulator/Host.app
+          xcrun simctl install "$udid" dd/Build/Products/Debug-iphonesimulator/HostCompat.app
+          use() { # 切换唯一启用的键盘；列表有缓存，需要重启模拟器
+            sed "s/com.my15sir.mytrime.keyboard/$1/g" ../../../ios/Scripts/enable-simulator-keyboard.sh > enable.sh
+            bash enable.sh "$udid"; sleep 10
           }
-          run head head testHeightInContacts testHeightInForm
-          for v in want300 bare bare-follow bare-noself-noreassert-follow noreassert noself nudge retry preferred all; do
-            run "$v" "$v" testHeightInContacts
-          done
-          # 环境对照：同时启用系统英文键盘。
-          xcrun simctl spawn "$udid" defaults write -g AppleKeyboards -array \
-            "com.my15sir.mytrime.keyboard" "en_US@sw=QWERTY;hw=Automatic"
-          xcrun simctl shutdown "$udid"; xcrun simctl boot "$udid"; xcrun simctl bootstatus "$udid" -b >/dev/null
-          sleep 20
-          run head-with-system head testHeightInContacts testHeightInForm
+          run() { # <名称> <MTVariant>
+            xcrun simctl spawn "$udid" defaults write -g MTVariant -string "$2"
+            pkill -f 'Keyboard.appex'
+            begin="$(date '+%Y-%m-%d %H:%M:%S')"
+            xcodebuild test-without-building -project Mini.xcodeproj -scheme Mini \
+              -destination "platform=iOS Simulator,id=$udid" -derivedDataPath dd \
+              -resultBundlePath "$out/$1.xcresult" -parallel-testing-enabled NO "${sign[@]}" > "$out/$1-test.log" 2>&1
+            xcrun xcresulttool export attachments --path "$out/$1.xcresult" --output-path "$out/$1-shots" > /dev/null 2>&1
+            rm -rf "$out/$1.xcresult"; rm -f "$out/$1-shots"/*.mp4
+            xcrun simctl spawn "$udid" log show --start "$begin" --style compact \
+              --predicate 'eventMessage CONTAINS "MTHEIGHT"' > "$out/$1-device.log" 2>&1
+            echo "=== $CASE $1"
+            grep -E '^MINI|error:' "$out/$1-test.log"
+            grep -oE 'MTHEIGHT settled (mini|want).*' "$out/$1-device.log" | cut -c1-170
+          }
+          use org.example.mini.keyboard
+          for mode in required p999 appear none; do run "mini-$mode" "$mode"; done
+          use com.my15sir.mytrime.keyboard
+          run mytrime head
           exit 0
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: keyboard-probe
-          path: ios/build/height
+          name: keyboard-probe-${{ matrix.case }}
+          path: out
           retention-days: 14
