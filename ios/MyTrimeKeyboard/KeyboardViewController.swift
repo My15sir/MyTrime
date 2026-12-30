@@ -27,9 +27,6 @@ final class KeyboardViewController: UIInputViewController {
 
     private var panel: KeyboardPanel?
     private var heightConstraint: NSLayoutConstraint?
-    /// 根视图贴住系统容器的宽度、左边和底边；高度只由 `heightConstraint` 决定。
-    private var hostEdges: [NSLayoutConstraint] = []
-    private weak var hostView: UIView?
     private var engine: RimeInputEngine?
     private var clipboardHistory: ClipboardHistory?
     private var phraseStore: PhraseStore?
@@ -66,26 +63,9 @@ final class KeyboardViewController: UIInputViewController {
         startEngineBootstrapIfNeeded()
     }
 
-    override func viewDidAppear(_ animated: Bool) {
-        super.viewDidAppear(animated)
-        reassertHeight()
-        #if DEBUG
-        logHeight("appear")
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
-            self?.logHeight("settled")
-        }
-        #endif
-    }
-
-    override func viewWillLayoutSubviews() {
-        super.viewWillLayoutSubviews()
-        pinToHost()
-    }
-
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         updateHeightConstraint()
-        panel?.frame = view.bounds
         // `traitCollectionDidChange` 在 iOS 17 起被弃用，这里用布局时机比对外观，
         // 避免为了一个配色切换引入 `registerForTraitChanges` 的版本分支。
         if appliedStyle != traitCollection.userInterfaceStyle {
@@ -148,8 +128,6 @@ final class KeyboardViewController: UIInputViewController {
                                   phrases: phrases,
                                   clipboardMonitor: monitor,
                                   hasFullAccess: hasFullAccess)
-        panel.frame = view.bounds
-        panel.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         panel.onStateChange = { [weak self] _ in
             self?.attachGlobeAction()
         }
@@ -169,56 +147,29 @@ final class KeyboardViewController: UIInputViewController {
             return message
         }
         view.addSubview(panel)
+        // 必须用约束固定，不能只设 frame：根视图里没有带约束的子视图时，系统会忽略
+        // 高度约束，键盘高度由宿主决定（iOS 26.5 模拟器实测 444–900pt，且逐次增长）。
+        panel.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            panel.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            panel.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            panel.topAnchor.constraint(equalTo: view.topAnchor),
+            panel.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+        ])
         self.panel = panel
         view.backgroundColor = theme.keyboardBackground
         appliedStyle = traitCollection.userInterfaceStyle
     }
 
     private func addHeightConstraint() {
-        // 默认情况下根视图的高度跟随系统容器的临时 frame，下面的高度申请不起作用；
-        // 关掉转换后宽度和位置改由 `pinToHost()` 约束。
-        view.translatesAutoresizingMaskIntoConstraints = false
-        // 999：低于必需，避免与系统的封装高度约束冲突；但必须高于系统的默认高度，
-        // 否则部分宿主（实测飞书）会把键盘从 260pt 压到约 216pt，按键随之变矮。
+        // 999：低于必需，避免与系统的封装高度约束冲突。
+        // 只有这条约束还不够，面板也必须用约束固定（见 `installPanel()`）。
         inputView?.allowsSelfSizing = true
         let height = view.heightAnchor.constraint(equalToConstant: targetKeyboardHeight())
         height.priority = UILayoutPriority(999)
         height.isActive = true
         heightConstraint = height
     }
-
-    /// 关掉 autoresizing 转换后必须自己约束宽度和位置，否则宽度会塌缩、按键消失。
-    private func pinToHost() {
-        guard !view.translatesAutoresizingMaskIntoConstraints,
-              let host = view.superview, host !== hostView else { return }
-        NSLayoutConstraint.deactivate(hostEdges)
-        hostEdges = [
-            view.widthAnchor.constraint(equalTo: host.widthAnchor),
-            view.leadingAnchor.constraint(equalTo: host.leadingAnchor),
-            view.bottomAnchor.constraint(equalTo: host.bottomAnchor)
-        ]
-        // 低于高度约束，不与申请的高度竞争。
-        hostEdges.forEach { $0.priority = .defaultHigh }
-        NSLayoutConstraint.activate(hostEdges)
-        hostView = host
-    }
-
-    #if DEBUG
-    /// 供 `ios-keyboard-height.yml` 读取：记录各层视图的实际尺寸。
-    private func logHeight(_ stage: String) {
-        var chain: [String] = []
-        var current: UIView? = view
-        while let item = current {
-            chain.append("\(type(of: item))\(item.frame)")
-            current = item.superview
-        }
-        NSLog("%@", "MTHEIGHT \(stage) want=\(heightConstraint?.constant ?? -1) "
-            + chain.joined(separator: " < "))
-        for constraint in view.constraintsAffectingLayout(for: .vertical) {
-            NSLog("%@", "MTHEIGHT \(stage) v \(constraint) @\(constraint.priority.rawValue)")
-        }
-    }
-    #endif
 
     /// 每次弹出都重新登记高度：换宿主或重新弹出时系统可能仍用上一次的默认高度。
     private func reassertHeight() {
