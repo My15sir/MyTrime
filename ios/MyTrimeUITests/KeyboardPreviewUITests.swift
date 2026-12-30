@@ -587,7 +587,7 @@ final class KeyboardPreviewUITests: XCTestCase {
                              "浅色模式下 symbols.back 按钮底色与底栏背景亮度差应 > 0.05，实际按钮底色 \(buttonBackgroundLuminance)，底栏 \(barLuminance)，差 \(backgroundDifference)")
     }
 
-    /// 剪贴板 / 常用语双标签面板：查看注入条目 → 左滑收藏到常用语 → 切常用语页点击上屏并回到键盘。
+    /// 剪贴板与常用语是工具栏上两个独立按钮：剪贴板里左滑收藏 → 返回 → 常用语按钮打开 → 点击上屏并回到键盘。
     @MainActor
     func testClipboardAndPhrasesPanel() throws {
         let seedText = "MyTrime剪贴板测试"
@@ -609,10 +609,13 @@ final class KeyboardPreviewUITests: XCTestCase {
                       "左滑 clip.item.0 后找不到“收藏”按钮：\n\(app.debugDescription)")
         favoriteButton.tap()
 
-        tapKey(app, "clip.tab.phrases")
+        XCTAssertFalse(element(app, "clip.tab.phrases").exists, "剪贴板面板内不应再有常用语标签")
+        tapKey(app, "clip.back")
+        tapKey(app, "toolbar.phrases")
+        XCTAssertTrue(element(app, "phrase.title").waitForExistence(timeout: 10), "常用语按钮应打开常用语面板")
         let phraseItem = element(app, "clip.item.0")
         XCTAssertTrue(phraseItem.waitForExistence(timeout: 10),
-                      "切到常用语页后未显示 clip.item.0：\n\(app.debugDescription)")
+                      "打开常用语面板后未显示 clip.item.0：\n\(app.debugDescription)")
         XCTAssertTrue(phraseItem.label.contains(seedText),
                       "常用语首条应包含“\(seedText)”，实际：\(phraseItem.label)")
         attachScreenshot(app, name: "23-phrases-panel")

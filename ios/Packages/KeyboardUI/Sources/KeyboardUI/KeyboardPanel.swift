@@ -126,7 +126,7 @@ public final class KeyboardPanel: UIView {
                 self.showSymbolPanel(category: .symbols)
             case .showPanel(.clipboard):
                 self.clearTransientNotice()
-                self.showClipboardPanel()
+                self.showClipboardPanel(.clipboard)
             case .nextSchema:
                 self.clearTransientNotice()
                 self.switchToNextSchema()
@@ -325,7 +325,9 @@ public final class KeyboardPanel: UIView {
         case .switchSchema:
             switchToNextSchema()
         case .clipboard:
-            showClipboardPanel()
+            showClipboardPanel(.clipboard)
+        case .phrases:
+            showClipboardPanel(.phrases)
         case .symbols:
             showSymbolPanel(category: .symbols)
         case .emoji:
@@ -370,8 +372,9 @@ public final class KeyboardPanel: UIView {
         setNeedsLayout()
     }
 
-    private func showClipboardPanel() {
-        let clipboardPanel = ClipboardPanelView(history: clipboardHistory,
+    private func showClipboardPanel(_ content: ClipboardPanelView.Content) {
+        let clipboardPanel = ClipboardPanelView(content: content,
+                                                history: clipboardHistory,
                                                 phrases: phraseStore,
                                                 hasFullAccess: hasFullAccess,
                                                 theme: theme)

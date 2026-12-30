@@ -16,14 +16,15 @@ final class ToolbarModelTests: XCTestCase {
             "toolbar.mode",
             "toolbar.schema",
             "toolbar.clipboard",
+            "toolbar.phrases",
             "toolbar.symbols",
             "toolbar.emoji",
             "toolbar.dismiss",
         ])
         XCTAssertEqual(model.items.map(\.action), [
-            .toggleMode, .switchSchema, .clipboard, .symbols, .emoji, .dismiss,
+            .toggleMode, .switchSchema, .clipboard, .phrases, .symbols, .emoji, .dismiss,
         ])
-        XCTAssertEqual(model.items.map(\.title), ["中", "鹤", "剪贴板", "符", "表情", "收起"])
+        XCTAssertEqual(model.items.map(\.title), ["中", "鹤", "剪贴板", "常用", "符", "表情", "收起"])
         XCTAssertEqual(ToolbarModel.clipboardIdentifier, "toolbar.clipboard")
         XCTAssertEqual(ToolbarModel.emojiIdentifier, "toolbar.emoji")
     }
@@ -35,7 +36,7 @@ final class ToolbarModelTests: XCTestCase {
         XCTAssertEqual(model.items.first?.action, .toggleMode)
         XCTAssertEqual(model.items.map(\.identifier),
                        ToolbarModel(isAsciiMode: false, schemaShortName: "鹤").items.map(\.identifier))
-        XCTAssertEqual(model.items.map(\.title), ["En", "虎", "剪贴板", "符", "表情", "收起"])
+        XCTAssertEqual(model.items.map(\.title), ["En", "虎", "剪贴板", "常用", "符", "表情", "收起"])
     }
 
     func testRemovedActionsAreGone() {
@@ -51,6 +52,7 @@ final class ToolbarModelTests: XCTestCase {
             nil,
             nil,
             "doc.on.clipboard",
+            nil,
             nil,
             "face.smiling",
             "keyboard.chevron.compact.down",

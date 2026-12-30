@@ -5,18 +5,25 @@
 import MyTrimeCore
 import UIKit
 
-/// 剪贴板 / 常用语双标签面板。
+/// 剪贴板面板与常用语面板（工具栏上各有一个按钮，每次只展示其中一种内容）。
 ///
-/// - 剪贴板页：展示本进程采集的历史记录（未开“允许完全访问”时展示引导文案，不读系统剪贴板）；
+/// - 剪贴板：展示本进程采集的历史记录（未开“允许完全访问”时展示引导文案，不读系统剪贴板）；
 ///   支持点击上屏、左滑「置顶/取消置顶」「收藏」「删除」、顶栏「清空」二次确认（3 秒自动复原，只清非置顶）。
-/// - 常用语页：不依赖完全访问，始终可用；支持点击上屏、左滑「置顶/取消置顶」「删除」、
+/// - 常用语：不依赖完全访问，始终可用；支持点击上屏、左滑「置顶/取消置顶」「删除」、
 ///   顶栏「排序」拖动调序、顶栏「+」从系统剪贴板按行导入。
 @MainActor
 public final class ClipboardPanelView: UIView {
 
-    public enum Tab: Int {
-        case clipboard = 0
-        case phrases = 1
+    public enum Content {
+        case clipboard
+        case phrases
+
+        var title: String {
+            switch self {
+            case .clipboard: return "剪贴板"
+            case .phrases: return "常用语"
+            }
+        }
     }
 
     public var onInsert: (@MainActor (String) -> Void)?
@@ -38,16 +45,14 @@ public final class ClipboardPanelView: UIView {
     private let phrases: PhraseStore
     private let pasteboard: PasteboardReading?
 
-    private var activeTab: Tab = .clipboard
+    private let content: Content
     private var isConfirmingClear = false
     private var clearConfirmTask: Task<Void, Never>?
     private var toastHideTask: Task<Void, Never>?
 
     private let topBar = UIView()
     private let backButton = UIButton(type: .system)
-    private let tabContainer = UIView()
-    private let clipboardTabButton = UIButton(type: .system)
-    private let phrasesTabButton = UIButton(type: .system)
+    private let titleLabel = UILabel()
     private let clearButton = UIButton(type: .system)
     private let confirmClearButton = UIButton(type: .system)
     private let reorderButton = UIButton(type: .system)
@@ -62,11 +67,13 @@ public final class ClipboardPanelView: UIView {
     private static let topHeight: CGFloat = 40
     private static let rowHeight: CGFloat = 48
 
-    public init(history: ClipboardHistory,
+    public init(content: Content,
+                history: ClipboardHistory,
                 phrases: PhraseStore,
                 hasFullAccess: Bool,
                 theme: KeyboardTheme,
                 pasteboard: PasteboardReading? = nil) {
+        self.content = content
         self.history = history
         self.phrases = phrases
         self.hasFullAccess = hasFullAccess
@@ -107,26 +114,11 @@ public final class ClipboardPanelView: UIView {
         backButton.addTarget(self, action: #selector(backTapped), for: .touchUpInside)
         topBar.addSubview(backButton)
 
-        tabContainer.layer.cornerRadius = 6
-        tabContainer.clipsToBounds = true
-        tabContainer.isAccessibilityElement = false
-        topBar.addSubview(tabContainer)
-
-        clipboardTabButton.setTitle("剪贴板", for: .normal)
-        clipboardTabButton.titleLabel?.font = .systemFont(ofSize: 13, weight: .medium)
-        clipboardTabButton.accessibilityIdentifier = "clip.tab.clipboard"
-        clipboardTabButton.accessibilityLabel = "剪贴板"
-        clipboardTabButton.layer.cornerRadius = 5
-        clipboardTabButton.addTarget(self, action: #selector(selectClipboardTab), for: .touchUpInside)
-        tabContainer.addSubview(clipboardTabButton)
-
-        phrasesTabButton.setTitle("常用语", for: .normal)
-        phrasesTabButton.titleLabel?.font = .systemFont(ofSize: 13, weight: .medium)
-        phrasesTabButton.accessibilityIdentifier = "clip.tab.phrases"
-        phrasesTabButton.accessibilityLabel = "常用语"
-        phrasesTabButton.layer.cornerRadius = 5
-        phrasesTabButton.addTarget(self, action: #selector(selectPhrasesTab), for: .touchUpInside)
-        tabContainer.addSubview(phrasesTabButton)
+        titleLabel.text = content.title
+        titleLabel.textAlignment = .center
+        titleLabel.font = .systemFont(ofSize: 15, weight: .medium)
+        titleLabel.accessibilityIdentifier = content == .clipboard ? "clip.title" : "phrase.title"
+        topBar.addSubview(titleLabel)
 
         clearButton.setTitle("清空", for: .normal)
         clearButton.titleLabel?.font = .systemFont(ofSize: 13, weight: .medium)
@@ -210,8 +202,7 @@ public final class ClipboardPanelView: UIView {
         backButton.backgroundColor = theme.offKeyBackground
         backButton.tintColor = theme.offKeyText
 
-        tabContainer.backgroundColor = theme.offKeyBackground
-        updateTabAppearance()
+        titleLabel.textColor = theme.keyText
 
         clearButton.backgroundColor = theme.offKeyBackground
         clearButton.setTitleColor(theme.offKeyText, for: .normal)
@@ -229,17 +220,6 @@ public final class ClipboardPanelView: UIView {
         toastLabel.textColor = theme.onKeyText
 
         tableView.reloadData()
-    }
-
-    private func updateTabAppearance() {
-        let isClipboard = activeTab == .clipboard
-        clipboardTabButton.backgroundColor = isClipboard ? theme.keyBackground : .clear
-        clipboardTabButton.setTitleColor(isClipboard ? theme.keyText : theme.offKeyText, for: .normal)
-        clipboardTabButton.accessibilityTraits = isClipboard ? [.button, .selected] : .button
-
-        phrasesTabButton.backgroundColor = isClipboard ? .clear : theme.keyBackground
-        phrasesTabButton.setTitleColor(isClipboard ? theme.offKeyText : theme.keyText, for: .normal)
-        phrasesTabButton.accessibilityTraits = isClipboard ? .button : [.button, .selected]
     }
 
     public override func layoutSubviews() {
@@ -264,22 +244,15 @@ public final class ClipboardPanelView: UIView {
         reorderButton.frame = CGRect(x: width - 6 - addW - 4 - reorderW, y: buttonY, width: reorderW, height: buttonH)
 
         let trailingReserved: CGFloat
-        if activeTab == .clipboard {
-            trailingReserved = (isConfirmingClear ? confirmW : clearW) + 12
-        } else {
-            trailingReserved = addW + 4 + reorderW + 12
+        switch content {
+        case .clipboard: trailingReserved = confirmW + 12
+        case .phrases: trailingReserved = addW + 4 + reorderW + 12
         }
-        let leadingEnd: CGFloat = 48
-        let availableCenter = max(0, width - leadingEnd - trailingReserved)
-        let tabW = min(152, availableCenter)
-        let tabX = leadingEnd + max(0, (availableCenter - tabW) / 2)
-        tabContainer.frame = CGRect(x: tabX, y: buttonY, width: tabW, height: buttonH)
-
-        let innerPad: CGFloat = 2
-        let halfW = max(0, (tabW - innerPad * 2) / 2)
-        let innerH = max(0, buttonH - innerPad * 2)
-        clipboardTabButton.frame = CGRect(x: innerPad, y: innerPad, width: halfW, height: innerH)
-        phrasesTabButton.frame = CGRect(x: innerPad + halfW, y: innerPad, width: halfW, height: innerH)
+        // 两侧留出相同宽度，标题保持居中。
+        titleLabel.frame = CGRect(x: trailingReserved,
+                                  y: buttonY,
+                                  width: max(0, width - trailingReserved * 2),
+                                  height: buttonH)
 
         let bodyFrame = CGRect(x: 0, y: topH, width: width, height: max(0, height - topH))
         tableView.frame = bodyFrame
@@ -299,13 +272,8 @@ public final class ClipboardPanelView: UIView {
     // MARK: - 状态刷新
 
     private func refreshContent() {
-        updateTabAppearance()
-
-        switch activeTab {
+        switch content {
         case .clipboard:
-            if tableView.isEditing {
-                tableView.setEditing(false, animated: false)
-            }
             reorderButton.isHidden = true
             addPhraseButton.isHidden = true
 
@@ -327,7 +295,6 @@ public final class ClipboardPanelView: UIView {
             }
 
         case .phrases:
-            resetClearConfirm()
             clearButton.isHidden = true
             confirmClearButton.isHidden = true
             noAccessLabel.isHidden = true
@@ -339,7 +306,7 @@ public final class ClipboardPanelView: UIView {
             tableView.isHidden = isEmpty
             emptyLabel.isHidden = !isEmpty
             emptyLabel.accessibilityIdentifier = "phrase.empty"
-            emptyLabel.text = "暂无常用语：在剪贴板页左滑‘收藏’或点 + 从剪贴板导入"
+            emptyLabel.text = "暂无常用语：在剪贴板里左滑‘收藏’，或点 + 从剪贴板导入"
         }
 
         tableView.reloadData()
@@ -380,18 +347,6 @@ public final class ClipboardPanelView: UIView {
         onBack?()
     }
 
-    @objc private func selectClipboardTab() {
-        guard activeTab != .clipboard else { return }
-        activeTab = .clipboard
-        refreshContent()
-    }
-
-    @objc private func selectPhrasesTab() {
-        guard activeTab != .phrases else { return }
-        activeTab = .phrases
-        refreshContent()
-    }
-
     @objc private func clearTapped() {
         isConfirmingClear = true
         refreshContent()
@@ -411,7 +366,7 @@ public final class ClipboardPanelView: UIView {
     }
 
     @objc private func reorderTapped() {
-        guard activeTab == .phrases else { return }
+        guard content == .phrases else { return }
         tableView.setEditing(!tableView.isEditing, animated: true)
         updateReorderButtonTitle()
     }
@@ -423,7 +378,7 @@ public final class ClipboardPanelView: UIView {
               ClipboardHistory.shouldRecord(types: pasteboard.types),
               let text = pasteboard.string,
               !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            showToast("先复制文字并开启‘允许完全访问’，再点 + 导入；也可在剪贴板页左滑‘收藏’")
+            showToast("先复制文字并开启‘允许完全访问’，再点 + 导入；也可在剪贴板里左滑‘收藏’")
             return
         }
         let added = phrases.addLines(text)
@@ -437,7 +392,7 @@ public final class ClipboardPanelView: UIView {
 extension ClipboardPanelView: UITableViewDataSource, UITableViewDelegate {
 
     public func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        switch activeTab {
+        switch content {
         case .clipboard:
             return hasFullAccess ? history.entries.count : 0
         case .phrases:
@@ -451,7 +406,7 @@ extension ClipboardPanelView: UITableViewDataSource, UITableViewDelegate {
                                                  for: indexPath)
         let text: String
         let isPinned: Bool
-        switch activeTab {
+        switch content {
         case .clipboard:
             guard history.entries.indices.contains(indexPath.row) else { return cell }
             let entry = history.entries[indexPath.row]
@@ -487,7 +442,7 @@ extension ClipboardPanelView: UITableViewDataSource, UITableViewDelegate {
 
     public func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: false)
-        switch activeTab {
+        switch content {
         case .clipboard:
             guard history.entries.indices.contains(indexPath.row) else { return }
             onInsert?(history.entries[indexPath.row].text)
@@ -498,13 +453,13 @@ extension ClipboardPanelView: UITableViewDataSource, UITableViewDelegate {
     }
 
     public func tableView(_ tableView: UITableView, canMoveRowAt indexPath: IndexPath) -> Bool {
-        activeTab == .phrases
+        content == .phrases
     }
 
     public func tableView(_ tableView: UITableView,
                           moveRowAt sourceIndexPath: IndexPath,
                           to destinationIndexPath: IndexPath) {
-        guard activeTab == .phrases,
+        guard content == .phrases,
               phrases.phrases.indices.contains(sourceIndexPath.row) else { return }
         let id = phrases.phrases[sourceIndexPath.row].id
         phrases.move(id: id, to: destinationIndexPath.row)
@@ -524,7 +479,7 @@ extension ClipboardPanelView: UITableViewDataSource, UITableViewDelegate {
     public func tableView(_ tableView: UITableView,
                           trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath)
         -> UISwipeActionsConfiguration? {
-        switch activeTab {
+        switch content {
         case .clipboard:
             guard history.entries.indices.contains(indexPath.row) else { return nil }
             let entry = history.entries[indexPath.row]

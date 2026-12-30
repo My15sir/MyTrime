@@ -9,6 +9,7 @@ public enum ToolbarAction: String, Equatable, Sendable {
     case toggleMode
     case switchSchema
     case clipboard
+    case phrases
     case symbols
     case emoji
     case dismiss
@@ -33,12 +34,13 @@ public struct ToolbarItem: Equatable, Sendable {
     }
 }
 
-/// 工具栏模型：按钮顺序固定 6 键（中/En、鹤/虎、剪贴板、符、表情、收起）。
+/// 工具栏模型：按钮顺序固定 7 键（中/En、鹤/虎、剪贴板、常用、符、表情、收起）。
 public struct ToolbarModel: Equatable, Sendable {
 
     public static let modeIdentifier = "toolbar.mode"
     public static let schemaIdentifier = "toolbar.schema"
     public static let clipboardIdentifier = "toolbar.clipboard"
+    public static let phrasesIdentifier = "toolbar.phrases"
     public static let symbolsIdentifier = "toolbar.symbols"
     public static let emojiIdentifier = "toolbar.emoji"
     public static let dismissIdentifier = "toolbar.dismiss"
@@ -64,6 +66,9 @@ public struct ToolbarModel: Equatable, Sendable {
                         title: "剪贴板",
                         action: .clipboard,
                         systemImage: "doc.on.clipboard"),
+            ToolbarItem(identifier: Self.phrasesIdentifier,
+                        title: "常用",
+                        action: .phrases),
             ToolbarItem(identifier: Self.symbolsIdentifier,
                         title: "符",
                         action: .symbols),
