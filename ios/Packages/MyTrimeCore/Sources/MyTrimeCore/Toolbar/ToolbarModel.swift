@@ -34,7 +34,7 @@ public struct ToolbarItem: Equatable, Sendable {
     }
 }
 
-/// 工具栏模型：按钮顺序固定 7 键（中/En、鹤/虎、剪贴板、常用、符、表情、收起）。
+/// 工具栏模型：按钮顺序固定 7 键，高频在左（中/En、剪贴板、常用、符、表情、鹤/虎、收起）。
 public struct ToolbarModel: Equatable, Sendable {
 
     public static let modeIdentifier = "toolbar.mode"
@@ -59,9 +59,6 @@ public struct ToolbarModel: Equatable, Sendable {
             ToolbarItem(identifier: Self.modeIdentifier,
                         title: modeTitle,
                         action: .toggleMode),
-            ToolbarItem(identifier: Self.schemaIdentifier,
-                        title: schemaShortName,
-                        action: .switchSchema),
             ToolbarItem(identifier: Self.clipboardIdentifier,
                         title: "剪贴板",
                         action: .clipboard,
@@ -76,6 +73,9 @@ public struct ToolbarModel: Equatable, Sendable {
                         title: "表情",
                         action: .emoji,
                         systemImage: "face.smiling"),
+            ToolbarItem(identifier: Self.schemaIdentifier,
+                        title: schemaShortName,
+                        action: .switchSchema),
             ToolbarItem(identifier: Self.dismissIdentifier,
                         title: "收起",
                         action: .dismiss,
