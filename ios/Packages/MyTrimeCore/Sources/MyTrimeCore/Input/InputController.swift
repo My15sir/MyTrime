@@ -123,6 +123,11 @@ public final class InputController {
                        needsInputModeSwitchKey: needsInputModeSwitchKey)
     }
 
+    /// 数字页的 `，。` 是否按半角上屏：英文状态，或宿主本身就是数字/金额输入框。
+    public var usesHalfWidthPunctuation: Bool {
+        state.layoutKind == .number && (state.asciiMode || currentFieldMode == .number)
+    }
+
     /// 上一次按 Shift 的时间（双击判定）。
     private var lastShiftTap: Date?
     /// 当前宿主输入框模式（仅在变化时应用，避免覆盖用户在同框内的手动切换）。
@@ -397,7 +402,7 @@ public final class InputController {
         case let .character(text):
             handleCharacter(text)
         case let .text(text):
-            let halfWidth = state.layoutKind == .number && state.asciiMode
+            let halfWidth = usesHalfWidthPunctuation
                 ? Self.halfWidthPunctuation[text] : nil
             insertLiteral(halfWidth ?? text)
         case let .pair(text):

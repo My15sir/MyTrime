@@ -289,6 +289,23 @@ final class InputControllerP10Tests: XCTestCase {
         XCTAssertEqual(buffer.drain(), [",", ".", "?", "!", ":", "±"].map { .insert($0) })
     }
 
+    /// 数字/金额输入框里 `，。` 必须是半角，否则小数点打不进去；普通框仍是全角。
+    func testNumericFieldUsesHalfWidthPunctuation() {
+        let (controller, _, buffer) = makeSystem()
+        controller.applyFieldMode(.number)
+        XCTAssertFalse(controller.state.asciiMode)
+        XCTAssertTrue(controller.usesHalfWidthPunctuation)
+        controller.handle(.text("。"))
+        controller.handle(.text("，"))
+        XCTAssertEqual(buffer.drain(), [.insert("."), .insert(",")])
+
+        controller.applyFieldMode(.normal)
+        controller.handle(.switchLayout(.number))
+        XCTAssertFalse(controller.usesHalfWidthPunctuation)
+        controller.handle(.text("。"))
+        XCTAssertEqual(buffer.drain(), [.insert("。")])
+    }
+
     /// 长按 Shift 锁定大写：连续字母都是大写，点一下 Shift 立即取消。
     func testShiftLongPressLocksUppercase() {
         let (controller, engine, buffer) = makeSystem()

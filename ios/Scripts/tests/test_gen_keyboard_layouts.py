@@ -86,29 +86,23 @@ class GenKeyboardLayoutsTest(unittest.TestCase):
     def test_default_row_widths(self) -> None:
         self.assertEqual([row_width(r) for r in self.kb("default")], [100, 95, 100, 100])
 
-    def test_number_is_4_rows_of_7(self) -> None:
-        self.assertEqual([len(keys(r)) for r in self.kb("number")], [7, 7, 7, 7])
-        self.assertEqual([row_width(r) for r in self.kb("number")], [100, 100, 100, 100])
-
-    def test_number_left_columns_have_daily_punctuation(self) -> None:
-        labels = [[k["label"] for k in keys(r)[:3]] for r in self.kb("number")]
+    def test_number_is_a_plain_numpad(self) -> None:
+        rows = self.kb("number")
         self.assertEqual(
-            labels,
-            [["，", "：", "+"], ["。", "、", "-"], ["？", "()", "*"], ["返回", "！", "/"]],
+            [[k["label"] for k in keys(r)] for r in rows],
+            [["+", "1", "2", "3", "退格"], ["-", "4", "5", "6", "，"],
+             ["*", "7", "8", "9", "。"], ["/", "返回", "@", "0", "空格", "换行"]],
         )
-        comma = self.key("number", "key.punct.comma")
-        self.assertEqual(comma["action"], {"type": "text", "value": "，"})
-        self.assertEqual(comma["ascii_label"], ",")
+        self.assertEqual([row_width(r) for r in rows], [100, 100, 100, 100])
+        self.assertTrue(self.key("number", "key.backspace")["repeatable"])
 
-    def test_number_keeps_every_android_symbol(self) -> None:
-        reachable = set()
-        for row in self.kb("number"):
-            for item in keys(row):
-                for action in [item["action"], *item["gestures"].values()]:
-                    reachable.add(action.get("value"))
-        for symbol in ["{}", "【】", "_", "[]", "()", "@", "+", "#", "-", "%", "*", "±",
-                       "/", "\\", ".", "=", "≠", ":"]:
-            self.assertIn(symbol, reachable)
+    def test_number_long_press_symbols(self) -> None:
+        actual = {
+            k["label"]: {name: a["value"] for name, a in k["gestures"].items()}
+            for r in self.kb("number") for k in keys(r) if k["gestures"]
+        }
+        expected = {"+": "=", "-": "%", "*": "(", "/": ")", "，": "？", "。": ".", "@": ":"}
+        self.assertEqual(actual, {k: {"long_press": v} for k, v in expected.items()})
 
     def test_k_gestures(self) -> None:
         g = self.key("default", "key.k")["gestures"]
@@ -122,9 +116,6 @@ class GenKeyboardLayoutsTest(unittest.TestCase):
             self.key("default", "key.a")["gestures"]["swipe_up"],
             {"type": "character", "value": "="},
         )
-        key_7 = self.key("number", "key.7")
-        self.assertNotIn("long_press", key_7["gestures"])
-        self.assertNotIn("symbol_label", key_7)
 
     def test_date_option_keeps_spaces(self) -> None:
         self.assertEqual(

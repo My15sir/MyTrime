@@ -114,42 +114,40 @@ public struct KeyboardLayoutStore: Hashable, Sendable {
             ]),
         ]
 
-        let numW = 16.6
-        func numKey(_ id: String, _ label: String, _ action: KeyAction, repeatable: Bool = false) -> KeyboardRowItem {
-            .key(Key(id: id, label: label, action: action, widthRatio: numW, isRepeatable: repeatable))
+        func numKey(_ id: String, _ label: String, _ action: KeyAction, width: Double = 17,
+                    ascii: String? = nil, longPress: KeyAction? = nil, symbol: String? = nil,
+                    repeatable: Bool = false) -> KeyboardRowItem {
+            .key(Key(id: id, label: label, asciiLabel: ascii, symbolLabel: symbol, action: action,
+                     widthRatio: width, gestures: longPress.map { [.longPress: $0] } ?? [:],
+                     isRepeatable: repeatable))
+        }
+        func digits(_ text: String) -> [KeyboardRowItem] {
+            text.map { numKey("key.\($0)", String($0), .character(String($0)), width: 22) }
         }
 
+        // 与 gen-keyboard-layouts.py 的 IOS_NUMBER_KEYBOARD 一致。
         let numberRows: [KeyboardRow] = [
             KeyboardRow(items: [
-                numKey("key.pair.brace", "{}", .pair("{}")),
-                numKey("key.symbol.plus", "+", .character("+")),
-                numKey("key.1", "1", .character("1")),
-                numKey("key.2", "2", .character("2")),
-                numKey("key.3", "3", .character("3")),
-                numKey("key.space", "空格", .space),
-            ]),
-            KeyboardRow(items: [
-                numKey("key.symbol.underscore", "_", .character("_")),
-                numKey("key.symbol.hyphen", "-", .character("-")),
-                numKey("key.4", "4", .character("4")),
-                numKey("key.5", "5", .character("5")),
-                numKey("key.6", "6", .character("6")),
-                numKey("key.layout.english", "EN", .switchToEnglish),
-            ]),
-            KeyboardRow(items: [
-                numKey("key.pair.paren", "()", .pair("()")),
-                numKey("key.symbol.asterisk", "*", .character("*")),
-                numKey("key.7", "7", .character("7")),
-                numKey("key.8", "8", .character("8")),
-                numKey("key.9", "9", .character("9")),
+                numKey("key.symbol.plus", "+", .character("+"), longPress: .character("="), symbol: "="),
+            ] + digits("123") + [
                 numKey("key.backspace", "退格", .backspace, repeatable: true),
             ]),
             KeyboardRow(items: [
-                numKey("key.layout.chinese", "返回", .switchLayout(.chinese)),
-                numKey("key.symbol.slash", "/", .character("/")),
-                numKey("key.period", ".", .character(".")),
-                numKey("key.0", "0", .character("0")),
-                numKey("key.symbol.equal", "=", .character("=")),
+                numKey("key.symbol.hyphen", "-", .character("-"), longPress: .character("%"), symbol: "%"),
+            ] + digits("456") + [
+                numKey("key.punct.comma", "，", .text("，"), ascii: ",", longPress: .text("？"), symbol: "？"),
+            ]),
+            KeyboardRow(items: [
+                numKey("key.symbol.asterisk", "*", .character("*"), longPress: .character("("), symbol: "("),
+            ] + digits("789") + [
+                numKey("key.punct.period", "。", .text("。"), ascii: ".", longPress: .character("."), symbol: "."),
+            ]),
+            KeyboardRow(items: [
+                numKey("key.symbol.slash", "/", .character("/"), longPress: .character(")"), symbol: ")"),
+                numKey("key.layout.chinese", "返回", .switchLayout(.chinese), width: 11),
+                numKey("key.symbol.at", "@", .character("@"), width: 11, longPress: .character(":"), symbol: ":"),
+            ] + digits("0") + [
+                numKey("key.space", "空格", .space, width: 22),
                 numKey("key.return", "换行", .return),
             ]),
         ]

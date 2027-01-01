@@ -6,7 +6,7 @@
 
 数据源（唯一一份，不复制进 ios/）：
     app/src/main/assets/shared/mytrime.trime.yaml
-        preset_keyboards.default / letter / number
+        preset_keyboards.default / letter（数字页见 IOS_NUMBER_KEYBOARD）
         preset_keys
 
 输出：
@@ -123,59 +123,44 @@ SYMBOL_SUFFIX: dict[str, str] = {
     "·": "middot",
 }
 
-PAIR_ID_MAP: dict[str, str] = {
-    "{}": "key.pair.brace",
-    "[]": "key.pair.bracket",
-    "()": "key.pair.paren",
-}
-
-
 TEXT_ID_MAP: dict[str, str] = {
     "，": "key.punct.comma",
     "。": "key.punct.period",
-    "？": "key.punct.question",
-    "！": "key.punct.exclam",
-    "：": "key.punct.colon",
-    "、": "key.punct.enumcomma",
 }
 
-# iOS 数字页在安卓 4×6 基础上于左侧加日常标点，改为 4×7：
-# 左三列宽 12，数字与右侧功能键宽 16（安卓均为 16.6）。
-# 被标点占位的 `{}`、`_` 与原长按符号都改挂在标点的长按上，不丢符号。
-NUMBER_SYMBOL_WIDTH = 12
-NUMBER_MAIN_WIDTH = 16
-NUMBER_COLUMNS = 6
+_SYMBOL_STYLE = {"key_back_color": "bgn", "key_text_color": "tgn"}
 
 
-def apply_ios_number_punctuation(number_kb: dict) -> dict:
-    """返回加入日常标点后的数字键盘（不改入参）；安卓布局变形时直接报错。"""
-    source = deepcopy(number_kb)
-    raw = source.get("keys")
-    expected = [["{}{Left}", "+"], ["_", "-"], ["(){Left}", "*"], ["Keyboard_default", "/"]]
-    if not isinstance(raw, list) or len(raw) != NUMBER_COLUMNS * len(expected):
-        raise SystemExit("error: preset_keyboards.number 不再是 4×6，需更新 iOS 标点改写规则")
-    rows = [raw[i:i + NUMBER_COLUMNS] for i in range(0, len(raw), NUMBER_COLUMNS)]
-    actual = [[_normalize_raw_action(k.get("click")) for k in row[:2]] for row in rows]
-    if actual != expected:
-        raise SystemExit(f"error: preset_keyboards.number 左侧两列已变化：{actual!r}")
+def _symbol(click: str, width: int, long_click: str | None = None, **extra) -> dict:
+    entry = {"click": click, "width": width, **_SYMBOL_STYLE, **extra}
+    if long_click is not None:
+        entry["long_click"] = long_click
+    return entry
 
-    style = {k: v for k, v in rows[0][0].items() if k in ("key_back_color", "key_text_color")}
 
-    def punct(mark: str, ascii_mark: str, long_click: str) -> dict:
-        return {"click": mark, "ascii_label": ascii_mark, "long_click": long_click, **style}
+def _digits(text: str) -> list[dict]:
+    return [{"click": digit, "width": 22} for digit in text]
 
-    left = [
-        [punct("，", ",", "；"), punct("：", ":", "{}{Left}"), rows[0][1]],
-        [punct("。", ".", "……"), punct("、", ";", "_"), rows[1][1]],
-        [punct("？", "?", "【】{Left}"), rows[2][0], rows[2][1]],
-        [rows[3][0], punct("！", "!", "[]{Left}"), rows[3][1]],
-    ]
-    keys: list[dict] = []
-    for new_left, row in zip(left, rows):
-        keys += [{**k, "width": NUMBER_SYMBOL_WIDTH} for k in new_left]
-        keys += [{**k, "width": NUMBER_MAIN_WIDTH} for k in row[2:]]
-    source["keys"] = keys
-    return source
+
+# iOS 数字页不沿用安卓的 4×6 符号页，只留数字、四则运算、，@ 。与四个功能键；
+# 其余常用符号挂在符号键的长按上，数字键不带任何附加手势。
+IOS_NUMBER_KEYBOARD: dict = {
+    "width": 22,
+    "keys": [
+        _symbol("+", 17, "="), *_digits("123"),
+        {"click": "BackSpace", "width": 17, "key_back_color": "bbs", "key_text_color": "tbs"},
+        _symbol("-", 17, "%"), *_digits("456"),
+        _symbol("，", 17, "？", ascii_label=","),
+        _symbol("*", 17, "("), *_digits("789"),
+        _symbol("。", 17, ".", ascii_label="."),
+        _symbol("/", 17, ")"),
+        _symbol("Keyboard_default", 11),
+        _symbol("@", 11, ":"),
+        *_digits("0"),
+        _symbol("space1", 22),
+        {"click": "Return", "width": 17, "key_back_color": "benter", "key_text_color": "tenter"},
+    ],
+}
 
 
 def load_yaml(path: Path) -> dict:
@@ -249,10 +234,6 @@ def make_key_id(action: dict) -> str:
         if isinstance(value, str) and value in SYMBOL_SUFFIX:
             return f"key.symbol.{SYMBOL_SUFFIX[value]}"
         raise SystemExit(f"error: 字符 {value!r} 没有对应的 symbol id 后缀")
-    if action_type == "pair":
-        if value in PAIR_ID_MAP:
-            return PAIR_ID_MAP[value]
-        raise SystemExit(f"error: 成对符号 {value!r} 没有对应的 key.pair.* id")
     if action_type == "text" and value in TEXT_ID_MAP:
         return TEXT_ID_MAP[value]
     if action_type == "backspace":
@@ -452,12 +433,9 @@ def build_document(data: dict, generated_from: str) -> dict:
 
     verify_letter_no_drift(preset_keyboards)
 
-    number_kb = preset_keyboards.get("number")
-    if not isinstance(number_kb, dict):
-        raise SystemExit("error: preset_keyboards 缺少 number")
     sources = {
         "default": preset_keyboards.get("default"),
-        "number": apply_ios_number_punctuation(number_kb),
+        "number": IOS_NUMBER_KEYBOARD,
     }
     keyboards = {name: build_keyboard(name, kb, preset_keys) for name, kb in sources.items()}
     return {

@@ -103,15 +103,9 @@ final class KeyboardPreviewUITests: XCTestCase {
         value = textFieldValue(app)
         XCTAssertTrue(value.contains("12+"), "数字布局应输出“12+”，实际：\(value)")
 
-        // 数字页 EN 键回到主键盘并打开 ascii_mode。
-        tapKey(app, "key.layout.english")
+        tapKey(app, "key.layout.chinese")
         XCTAssertTrue(element(app, "key.q").waitForExistence(timeout: 10),
-                      "点 EN 键应返回主键盘")
-        let mode = element(app, "toolbar.mode")
-        let toEnglish = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "label == %@", "En"), object: mode)
-        XCTAssertEqual(XCTWaiter().wait(for: [toEnglish], timeout: 5), .completed,
-                       "点 EN 键后应开启 ascii_mode，实际：\(mode.label)")
+                      "点返回键应回到主键盘")
     }
 
     /// 虎码反查：切到虎码，在 z 键上滑触发 `` ` `` 进入反查，再输入 ni 出现候选。
@@ -238,7 +232,7 @@ final class KeyboardPreviewUITests: XCTestCase {
                        "长按 key.f 应上屏“；”，实际：\(textFieldValue(app))")
     }
 
-    /// 数字页左侧日常标点可直接点按上屏。
+    /// 数字页：点按出数字、运算符与 `，@ 。`，长按符号键出其他常用符号。
     @MainActor
     func testNumberLayoutPunctuation() throws {
         let app = launchApp()
@@ -246,29 +240,27 @@ final class KeyboardPreviewUITests: XCTestCase {
         openKeyboardPreview(app)
 
         tapKey(app, "key.layout.number")
-        for identifier in ["key.1", "key.punct.comma", "key.2", "key.punct.period",
-                           "key.punct.question", "key.punct.exclam", "key.punct.colon",
-                           "key.punct.enumcomma"] {
+        for identifier in ["key.1", "key.punct.comma", "key.symbol.at", "key.0", "key.punct.period"] {
             tapKey(app, identifier)
         }
-        XCTAssertTrue(textFieldValue(app).contains("1，2。？！：、"),
-                      "数字页标点上屏不对，实际：\(textFieldValue(app))")
+        for identifier in ["key.symbol.plus", "key.symbol.hyphen", "key.symbol.asterisk",
+                           "key.symbol.slash", "key.punct.comma", "key.punct.period", "key.symbol.at"] {
+            element(app, identifier).press(forDuration: 0.6)
+        }
+        XCTAssertEqual(textFieldValue(app), "1，@0。=%()？.:")
     }
 
-    /// 数字页成对符号 key.pair.paren 后输入 1，光标落在括号内得到 `(1)`。
+    /// 成对符号上屏后光标落在括号内：英文状态长按 m 得 `()`，再输 a 得 `(a)`。
     @MainActor
     func testPairLeavesCursorInside() throws {
         let app = launchApp()
         waitForEngineReady(app)
         openKeyboardPreview(app)
 
-        tapKey(app, "key.layout.number")
-        tapKey(app, "key.pair.paren")
-        tapKey(app, "key.1")
-
-        let value = textFieldValue(app)
-        XCTAssertTrue(value.contains("(1)"),
-                      "点 key.pair.paren 后点 key.1 应得到“(1)”，实际：\(value)")
+        tapKey(app, "toolbar.mode")
+        element(app, "key.m").press(forDuration: 0.6)
+        tapKey(app, "key.a")
+        XCTAssertEqual(textFieldValue(app), "(a)")
     }
 
     /// 组字中左滑退格键清空编码且不残留预编辑。

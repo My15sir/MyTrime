@@ -53,11 +53,13 @@ final class KeyboardLayoutStoreTests: XCTestCase {
         XCTAssertNil(l.key(id: "key.globe"))
         XCTAssertFalse(l.hasGlobeKey)
         XCTAssertEqual(l.key(id: "key.layout.chinese")?.action, .switchLayout(.chinese))
-        XCTAssertEqual(l.key(id: "key.layout.english")?.action, .switchToEnglish)
-        XCTAssertEqual(l.rows.count, 4)
-        for row in l.rows {
-            XCTAssertEqual(row.keys.count, 7)
+        XCTAssertEqual(l.rows.map(\.keys.count), [5, 5, 5, 6])
+        // 内置兜底布局与生成的 JSON 必须是同一套键位与长按。
+        let builtin = KeyboardLayoutStore.builtin.layout(.number, needsInputModeSwitchKey: true)
+        func summary(_ layout: KeyboardLayout) -> [String] {
+            layout.keys.map { "\($0.id) \($0.label) \($0.widthRatio) \($0.action) \($0.gestures) \($0.symbolLabel ?? "") \($0.asciiLabel ?? "") \($0.isRepeatable)" }
         }
+        XCTAssertEqual(summary(l), summary(builtin))
     }
 
     func testAllGesturesDecode() throws {
@@ -94,10 +96,11 @@ final class KeyboardLayoutStoreTests: XCTestCase {
         XCTAssertEqual(v.gestures[.swipeUp], .edit(.paste))
 
         let number = store.layout(.number, needsInputModeSwitchKey: false)
-        XCTAssertEqual(number.key(id: "key.symbol.asterisk")?.gestures[.longPress], .text("±"))
-        XCTAssertEqual(number.key(id: "key.8")?.gestures[.longPress], .edit(.copy))
-        XCTAssertEqual(number.key(id: "key.0")?.gestures[.longPress], .edit(.cut))
-        XCTAssertNil(number.key(id: "key.7")?.gestures[.longPress])
+        XCTAssertEqual(number.key(id: "key.symbol.asterisk")?.gestures[.longPress], .character("("))
+        XCTAssertEqual(number.key(id: "key.punct.comma")?.gestures[.longPress], .text("？"))
+        for digit in 0...9 {
+            XCTAssertEqual(number.key(id: "key.\(digit)")?.gestures, [:], "数字键不应带附加手势")
+        }
     }
 
     func testSpaceSlidesCursorAndBackspaceRepeats() throws {
@@ -137,9 +140,6 @@ final class KeyboardLayoutStoreTests: XCTestCase {
 
         let number = builtin.layout(.number, needsInputModeSwitchKey: true)
         XCTAssertFalse(number.hasGlobeKey)
-        XCTAssertEqual(number.rows.count, 4)
-        for row in number.rows {
-            XCTAssertEqual(row.keys.count, 6)
-        }
+        XCTAssertEqual(number.rows.map(\.keys.count), [5, 5, 5, 6])
     }
 }

@@ -263,7 +263,7 @@ public final class KeyboardPanel: UIView {
     private func apply(_ state: InputControllerState) {
         keyboardView.update(layout: controller.layout,
                             shiftState: state.rendersUppercase ? state.shift : .off,
-                            isAsciiMode: state.asciiMode,
+                            isAsciiMode: state.asciiMode || controller.usesHalfWidthPunctuation,
                             isComposing: state.snapshot.isComposing)
         let effectiveStatus = transientNotice ?? state.statusMessage
         candidateBar.update(snapshot: state.snapshot, statusMessage: effectiveStatus)

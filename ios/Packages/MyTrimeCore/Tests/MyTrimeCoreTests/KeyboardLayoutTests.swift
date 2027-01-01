@@ -66,16 +66,14 @@ final class KeyboardLayoutTests: XCTestCase {
         XCTAssertEqual(layout.kind, .number)
         XCTAssertEqual(layout.rows.count, 4, "数字布局固定 4 行")
         for row in layout.rows {
-            XCTAssertEqual(row.keys.count, 6, "数字布局每行 6 键")
+            XCTAssertEqual(row.totalWidthRatio, 100, accuracy: 0.001)
         }
         XCTAssertFalse(layout.hasGlobeKey, "数字页不放地球键，点返回即可")
         XCTAssertEqual(layout.letterKeyCount, 0)
         XCTAssertEqual(layout.key(id: "key.1")?.action, .character("1"))
         XCTAssertEqual(layout.key(id: "key.0")?.action, .character("0"))
         XCTAssertEqual(layout.key(id: "key.layout.chinese")?.action, .switchLayout(.chinese))
-        XCTAssertEqual(layout.key(id: "key.layout.english")?.action, .switchToEnglish)
-        XCTAssertEqual(layout.key(id: "key.pair.brace")?.action, .pair("{}"))
-        XCTAssertEqual(layout.key(id: "key.pair.paren")?.action, .pair("()"))
+        XCTAssertEqual(layout.key(id: "key.symbol.at")?.action, .character("@"))
     }
 
     // MARK: - 通用不变量

@@ -862,48 +862,6 @@
           "items": [
             {
               "action": {
-                "type": "text",
-                "value": "，"
-              },
-              "ascii_label": ",",
-              "colors": {
-                "back": "bgn",
-                "text": "tgn"
-              },
-              "gestures": {
-                "long_press": {
-                  "type": "text",
-                  "value": "；"
-                }
-              },
-              "id": "key.punct.comma",
-              "label": "，",
-              "symbol_label": "；",
-              "width": 12
-            },
-            {
-              "action": {
-                "type": "text",
-                "value": "："
-              },
-              "ascii_label": ":",
-              "colors": {
-                "back": "bgn",
-                "text": "tgn"
-              },
-              "gestures": {
-                "long_press": {
-                  "type": "pair",
-                  "value": "{}"
-                }
-              },
-              "id": "key.punct.colon",
-              "label": "：",
-              "symbol_label": "{}",
-              "width": 12
-            },
-            {
-              "action": {
                 "type": "character",
                 "value": "+"
               },
@@ -914,13 +872,13 @@
               "gestures": {
                 "long_press": {
                   "type": "character",
-                  "value": "#"
+                  "value": "="
                 }
               },
               "id": "key.symbol.plus",
               "label": "+",
-              "symbol_label": "#",
-              "width": 12
+              "symbol_label": "=",
+              "width": 17
             },
             {
               "action": {
@@ -931,7 +889,7 @@
               "gestures": {},
               "id": "key.1",
               "label": "1",
-              "width": 16
+              "width": 22
             },
             {
               "action": {
@@ -942,7 +900,7 @@
               "gestures": {},
               "id": "key.2",
               "label": "2",
-              "width": 16
+              "width": 22
             },
             {
               "action": {
@@ -953,67 +911,26 @@
               "gestures": {},
               "id": "key.3",
               "label": "3",
-              "width": 16
+              "width": 22
             },
             {
               "action": {
-                "type": "space"
+                "type": "backspace"
               },
               "colors": {
-                "back": "bgn",
-                "text": "tgn"
+                "back": "bbs",
+                "text": "tbs"
               },
               "gestures": {},
-              "id": "key.space",
-              "label": "空格",
-              "width": 16
+              "id": "key.backspace",
+              "label": "退格",
+              "repeatable": true,
+              "width": 17
             }
           ]
         },
         {
           "items": [
-            {
-              "action": {
-                "type": "text",
-                "value": "。"
-              },
-              "ascii_label": ".",
-              "colors": {
-                "back": "bgn",
-                "text": "tgn"
-              },
-              "gestures": {
-                "long_press": {
-                  "type": "text",
-                  "value": "……"
-                }
-              },
-              "id": "key.punct.period",
-              "label": "。",
-              "symbol_label": "……",
-              "width": 12
-            },
-            {
-              "action": {
-                "type": "text",
-                "value": "、"
-              },
-              "ascii_label": ";",
-              "colors": {
-                "back": "bgn",
-                "text": "tgn"
-              },
-              "gestures": {
-                "long_press": {
-                  "type": "character",
-                  "value": "_"
-                }
-              },
-              "id": "key.punct.enumcomma",
-              "label": "、",
-              "symbol_label": "_",
-              "width": 12
-            },
             {
               "action": {
                 "type": "character",
@@ -1032,7 +949,7 @@
               "id": "key.symbol.hyphen",
               "label": "-",
               "symbol_label": "%",
-              "width": 12
+              "width": 17
             },
             {
               "action": {
@@ -1043,7 +960,7 @@
               "gestures": {},
               "id": "key.4",
               "label": "4",
-              "width": 16
+              "width": 22
             },
             {
               "action": {
@@ -1054,7 +971,7 @@
               "gestures": {},
               "id": "key.5",
               "label": "5",
-              "width": 16
+              "width": 22
             },
             {
               "action": {
@@ -1065,66 +982,33 @@
               "gestures": {},
               "id": "key.6",
               "label": "6",
-              "width": 16
+              "width": 22
             },
             {
               "action": {
-                "type": "english"
+                "type": "text",
+                "value": "，"
               },
+              "ascii_label": ",",
               "colors": {
                 "back": "bgn",
                 "text": "tgn"
               },
-              "gestures": {},
-              "id": "key.layout.english",
-              "label": "EN",
-              "width": 16
+              "gestures": {
+                "long_press": {
+                  "type": "text",
+                  "value": "？"
+                }
+              },
+              "id": "key.punct.comma",
+              "label": "，",
+              "symbol_label": "？",
+              "width": 17
             }
           ]
         },
         {
           "items": [
-            {
-              "action": {
-                "type": "text",
-                "value": "？"
-              },
-              "ascii_label": "?",
-              "colors": {
-                "back": "bgn",
-                "text": "tgn"
-              },
-              "gestures": {
-                "long_press": {
-                  "type": "pair",
-                  "value": "【】"
-                }
-              },
-              "id": "key.punct.question",
-              "label": "？",
-              "symbol_label": "【】",
-              "width": 12
-            },
-            {
-              "action": {
-                "type": "pair",
-                "value": "()"
-              },
-              "colors": {
-                "back": "bgn",
-                "text": "tgn"
-              },
-              "gestures": {
-                "long_press": {
-                  "type": "character",
-                  "value": "@"
-                }
-              },
-              "id": "key.pair.paren",
-              "label": "()",
-              "symbol_label": "@",
-              "width": 12
-            },
             {
               "action": {
                 "type": "character",
@@ -1136,14 +1020,14 @@
               },
               "gestures": {
                 "long_press": {
-                  "type": "text",
-                  "value": "±"
+                  "type": "character",
+                  "value": "("
                 }
               },
               "id": "key.symbol.asterisk",
               "label": "*",
-              "symbol_label": "±",
-              "width": 12
+              "symbol_label": "(",
+              "width": 17
             },
             {
               "action": {
@@ -1154,7 +1038,7 @@
               "gestures": {},
               "id": "key.7",
               "label": "7",
-              "width": 16
+              "width": 22
             },
             {
               "action": {
@@ -1162,16 +1046,10 @@
                 "value": "8"
               },
               "colors": {},
-              "gestures": {
-                "long_press": {
-                  "type": "edit",
-                  "value": "copy"
-                }
-              },
+              "gestures": {},
               "id": "key.8",
               "label": "8",
-              "symbol_label": "复制",
-              "width": 16
+              "width": 22
             },
             {
               "action": {
@@ -1179,44 +1057,17 @@
                 "value": "9"
               },
               "colors": {},
-              "gestures": {
-                "long_press": {
-                  "type": "edit",
-                  "value": "paste"
-                },
-                "swipe_down": {
-                  "type": "edit",
-                  "value": "paste"
-                }
-              },
+              "gestures": {},
               "id": "key.9",
               "label": "9",
-              "symbol_label": "粘贴",
-              "width": 16
+              "width": 22
             },
             {
               "action": {
-                "type": "backspace"
+                "type": "text",
+                "value": "。"
               },
-              "colors": {
-                "back": "bbs",
-                "text": "tbs"
-              },
-              "gestures": {},
-              "id": "key.backspace",
-              "label": "退格",
-              "repeatable": true,
-              "width": 16
-            }
-          ]
-        },
-        {
-          "items": [
-            {
-              "action": {
-                "type": "keyboard",
-                "value": "default"
-              },
+              "ascii_label": ".",
               "colors": {
                 "back": "bgn",
                 "text": "tgn"
@@ -1224,35 +1075,18 @@
               "gestures": {
                 "long_press": {
                   "type": "character",
-                  "value": ":"
+                  "value": "."
                 }
               },
-              "id": "key.layout.chinese",
-              "label": "返回",
-              "symbol_label": ":",
-              "width": 12
-            },
-            {
-              "action": {
-                "type": "text",
-                "value": "！"
-              },
-              "ascii_label": "!",
-              "colors": {
-                "back": "bgn",
-                "text": "tgn"
-              },
-              "gestures": {
-                "long_press": {
-                  "type": "pair",
-                  "value": "[]"
-                }
-              },
-              "id": "key.punct.exclam",
-              "label": "！",
-              "symbol_label": "[]",
-              "width": 12
-            },
+              "id": "key.punct.period",
+              "label": "。",
+              "symbol_label": ".",
+              "width": 17
+            }
+          ]
+        },
+        {
+          "items": [
             {
               "action": {
                 "type": "character",
@@ -1265,18 +1099,32 @@
               "gestures": {
                 "long_press": {
                   "type": "character",
-                  "value": "\\"
+                  "value": ")"
                 }
               },
               "id": "key.symbol.slash",
               "label": "/",
-              "symbol_label": "\\",
-              "width": 12
+              "symbol_label": ")",
+              "width": 17
+            },
+            {
+              "action": {
+                "type": "keyboard",
+                "value": "default"
+              },
+              "colors": {
+                "back": "bgn",
+                "text": "tgn"
+              },
+              "gestures": {},
+              "id": "key.layout.chinese",
+              "label": "返回",
+              "width": 11
             },
             {
               "action": {
                 "type": "character",
-                "value": "."
+                "value": "@"
               },
               "colors": {
                 "back": "bgn",
@@ -1284,14 +1132,14 @@
               },
               "gestures": {
                 "long_press": {
-                  "type": "panel",
-                  "value": "symbols"
+                  "type": "character",
+                  "value": ":"
                 }
               },
-              "id": "key.period",
-              "label": ".",
-              "symbol_label": "⌘",
-              "width": 16
+              "id": "key.symbol.at",
+              "label": "@",
+              "symbol_label": ":",
+              "width": 11
             },
             {
               "action": {
@@ -1299,36 +1147,23 @@
                 "value": "0"
               },
               "colors": {},
-              "gestures": {
-                "long_press": {
-                  "type": "edit",
-                  "value": "cut"
-                }
-              },
+              "gestures": {},
               "id": "key.0",
               "label": "0",
-              "symbol_label": "剪切",
-              "width": 16
+              "width": 22
             },
             {
               "action": {
-                "type": "character",
-                "value": "="
+                "type": "space"
               },
               "colors": {
                 "back": "bgn",
                 "text": "tgn"
               },
-              "gestures": {
-                "long_press": {
-                  "type": "text",
-                  "value": "≠"
-                }
-              },
-              "id": "key.symbol.equal",
-              "label": "=",
-              "symbol_label": "≠",
-              "width": 16
+              "gestures": {},
+              "id": "key.space",
+              "label": "空格",
+              "width": 22
             },
             {
               "action": {
@@ -1338,15 +1173,10 @@
                 "back": "benter",
                 "text": "tenter"
               },
-              "gestures": {
-                "long_press": {
-                  "type": "next_schema"
-                }
-              },
+              "gestures": {},
               "id": "key.return",
               "label": "换行",
-              "symbol_label": "菜单",
-              "width": 16
+              "width": 17
             }
           ]
         }
