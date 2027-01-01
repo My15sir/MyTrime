@@ -25,7 +25,7 @@ final class ToolbarModelTests: XCTestCase {
         XCTAssertEqual(model.items.map(\.action), [
             .toggleMode, .paste, .clipboard, .phrases, .symbols, .emoji, .switchSchema, .dismiss,
         ])
-        XCTAssertEqual(model.items.map(\.title), ["中", "粘贴", "剪贴板", "常用", "符", "表情", "鹤", "收起"])
+        XCTAssertEqual(model.items.map(\.title), ["中", "粘", "剪", "常用", "符", "表情", "鹤", "收起"])
         XCTAssertEqual(ToolbarModel.clipboardIdentifier, "toolbar.clipboard")
         XCTAssertEqual(ToolbarModel.emojiIdentifier, "toolbar.emoji")
     }
@@ -37,7 +37,13 @@ final class ToolbarModelTests: XCTestCase {
         XCTAssertEqual(model.items.first?.action, .toggleMode)
         XCTAssertEqual(model.items.map(\.identifier),
                        ToolbarModel(isAsciiMode: false, schemaShortName: "鹤").items.map(\.identifier))
-        XCTAssertEqual(model.items.map(\.title), ["En", "粘贴", "剪贴板", "常用", "符", "表情", "虎", "收起"])
+        XCTAssertEqual(model.items.map(\.title), ["En", "粘", "剪", "常用", "符", "表情", "虎", "收起"])
+    }
+
+    func testSingleCharacterButtonsKeepFullAccessibilityLabel() {
+        let items = ToolbarModel(isAsciiMode: false, schemaShortName: "鹤").items
+        XCTAssertEqual(items.first { $0.action == .paste }?.accessibilityLabel, "粘贴")
+        XCTAssertEqual(items.first { $0.action == .clipboard }?.accessibilityLabel, "剪贴板")
     }
 
     func testRemovedActionsAreGone() {
@@ -52,7 +58,7 @@ final class ToolbarModelTests: XCTestCase {
         XCTAssertEqual(model.items.map(\.systemImage), [
             nil,
             nil,
-            "doc.on.clipboard",
+            nil,
             nil,
             nil,
             "face.smiling",

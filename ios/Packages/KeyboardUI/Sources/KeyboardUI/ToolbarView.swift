@@ -44,7 +44,7 @@ public final class ToolbarView: UIView {
             let button = UIButton(type: .system)
             button.tag = index
             button.accessibilityIdentifier = item.identifier
-            button.accessibilityLabel = item.title
+            button.accessibilityLabel = item.accessibilityLabel
             button.isAccessibilityElement = true
             button.accessibilityTraits = .button
             button.titleLabel?.font = .systemFont(ofSize: 15, weight: .medium)
@@ -161,7 +161,7 @@ public final class ToolbarView: UIView {
         for (index, item) in items.enumerated() where buttons.indices.contains(index) {
             let button = buttons[index]
             button.accessibilityIdentifier = item.identifier
-            button.accessibilityLabel = item.title
+            button.accessibilityLabel = item.accessibilityLabel
             button.accessibilityValue = {
                 switch item.action {
                 case .toggleMode: return model.isAsciiMode ? "En" : "中"

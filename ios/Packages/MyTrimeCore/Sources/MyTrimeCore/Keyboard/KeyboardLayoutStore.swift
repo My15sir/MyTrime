@@ -138,12 +138,12 @@ public struct KeyboardLayoutStore: Hashable, Sendable {
                 numKey("key.punct.comma", "，", .text("，"), ascii: ",", longPress: .text("？"), symbol: "？"),
             ]),
             KeyboardRow(items: [
-                numKey("key.symbol.asterisk", "*", .character("*"), longPress: .character("("), symbol: "("),
+                numKey("key.symbol.asterisk", "*", .character("*"), longPress: .pair("()"), symbol: "()"),
             ] + digits("789") + [
                 numKey("key.punct.period", "。", .text("。"), ascii: ".", longPress: .character("."), symbol: "."),
             ]),
             KeyboardRow(items: [
-                numKey("key.symbol.slash", "/", .character("/"), longPress: .character(")"), symbol: ")"),
+                numKey("key.symbol.slash", "/", .character("/"), longPress: .text("！"), symbol: "！"),
                 numKey("key.layout.chinese", "返回", .switchLayout(.chinese), width: 11),
                 numKey("key.symbol.at", "@", .character("@"), width: 11, longPress: .character(":"), symbol: ":"),
             ] + digits("0") + [

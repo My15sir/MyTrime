@@ -247,7 +247,8 @@ final class KeyboardPreviewUITests: XCTestCase {
                            "key.symbol.slash", "key.punct.comma", "key.punct.period", "key.symbol.at"] {
             element(app, identifier).press(forDuration: 0.6)
         }
-        XCTAssertEqual(textFieldValue(app), "1，@0。=%()？.:")
+        // 长按 * 得成对括号且光标在括号内，后面的符号都落在里面。
+        XCTAssertEqual(textFieldValue(app), "1，@0。=%(！？.:)")
     }
 
     /// 成对符号上屏后光标落在括号内：英文状态长按 m 得 `()`，再输 a 得 `(a)`。

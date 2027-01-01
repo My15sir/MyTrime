@@ -46,6 +46,9 @@ public final class KeyboardPanel: UIView {
     /// 剪切 / 复制 / 粘贴：由宿主执行（调用 `EditCommandExecutor`），返回要提示用户的文案（成功返回 nil）。
     public var onEditCommand: (@MainActor (EditCommand) -> String?)?
 
+    /// 打开剪贴板面板前回调，宿主在这里立即检查一次系统剪贴板。
+    public var onWillShowClipboard: (@MainActor () -> Void)?
+
     private static let transientNoticeDuration: TimeInterval = 2.0
 
     private let symbolStore: SymbolPanelStore?
@@ -192,6 +195,11 @@ public final class KeyboardPanel: UIView {
     /// 刷新工具栏上的剪贴板快捷条（从 `ClipboardMonitor.freshEntry` 读取，过期自动隐藏）。
     public func refreshClipboardSuggestion() {
         toolbar.updateClipboardSuggestion(clipboardMonitor?.freshEntry?.text)
+    }
+
+    /// 采集到新条目后刷新正在显示的剪贴板面板。
+    public func reloadClipboardPanel() {
+        activeClipboardView?.reloadData()
     }
 
     // MARK: - 布局
@@ -381,6 +389,10 @@ public final class KeyboardPanel: UIView {
     }
 
     private func showClipboardPanel(_ content: ClipboardPanelView.Content) {
+        if content == .clipboard {
+            onWillShowClipboard?()
+            clipboardHistory.reload()
+        }
         let clipboardPanel = ClipboardPanelView(content: content,
                                                 history: clipboardHistory,
                                                 phrases: phraseStore,

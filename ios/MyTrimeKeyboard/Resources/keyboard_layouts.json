@@ -1020,13 +1020,13 @@
               },
               "gestures": {
                 "long_press": {
-                  "type": "character",
-                  "value": "("
+                  "type": "pair",
+                  "value": "()"
                 }
               },
               "id": "key.symbol.asterisk",
               "label": "*",
-              "symbol_label": "(",
+              "symbol_label": "()",
               "width": 17
             },
             {
@@ -1098,13 +1098,13 @@
               },
               "gestures": {
                 "long_press": {
-                  "type": "character",
-                  "value": ")"
+                  "type": "text",
+                  "value": "！"
                 }
               },
               "id": "key.symbol.slash",
               "label": "/",
-              "symbol_label": ")",
+              "symbol_label": "！",
               "width": 17
             },
             {

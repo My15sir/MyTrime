@@ -20,6 +20,8 @@ public enum ToolbarAction: String, Equatable, Sendable {
 public struct ToolbarItem: Equatable, Sendable {
     public let identifier: String
     public let title: String
+    /// 读屏用的完整名称；按钮只显示单字时与 `title` 不同。
+    public let accessibilityLabel: String
     public let action: ToolbarAction
     /// SF Symbols 图标名；nil 表示直接显示 `title` 文字。
     public let systemImage: String?
@@ -27,11 +29,13 @@ public struct ToolbarItem: Equatable, Sendable {
     public init(identifier: String,
                 title: String,
                 action: ToolbarAction,
-                systemImage: String? = nil) {
+                systemImage: String? = nil,
+                accessibilityLabel: String? = nil) {
         self.identifier = identifier
         self.title = title
         self.action = action
         self.systemImage = systemImage
+        self.accessibilityLabel = accessibilityLabel ?? title
     }
 }
 
@@ -62,12 +66,13 @@ public struct ToolbarModel: Equatable, Sendable {
                         title: modeTitle,
                         action: .toggleMode),
             ToolbarItem(identifier: Self.pasteIdentifier,
-                        title: "粘贴",
-                        action: .paste),
+                        title: "粘",
+                        action: .paste,
+                        accessibilityLabel: "粘贴"),
             ToolbarItem(identifier: Self.clipboardIdentifier,
-                        title: "剪贴板",
+                        title: "剪",
                         action: .clipboard,
-                        systemImage: "doc.on.clipboard"),
+                        accessibilityLabel: "剪贴板"),
             ToolbarItem(identifier: Self.phrasesIdentifier,
                         title: "常用",
                         action: .phrases),

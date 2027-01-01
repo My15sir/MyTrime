@@ -101,7 +101,7 @@ class GenKeyboardLayoutsTest(unittest.TestCase):
             k["label"]: {name: a["value"] for name, a in k["gestures"].items()}
             for r in self.kb("number") for k in keys(r) if k["gestures"]
         }
-        expected = {"+": "=", "-": "%", "*": "(", "/": ")", "，": "？", "。": ".", "@": ":"}
+        expected = {"+": "=", "-": "%", "*": "()", "/": "！", "，": "？", "。": ".", "@": ":"}
         self.assertEqual(actual, {k: {"long_press": v} for k, v in expected.items()})
 
     def test_k_gestures(self) -> None:

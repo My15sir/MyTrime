@@ -178,4 +178,58 @@ final class ClipboardMonitorTests: XCTestCase {
         XCTAssertEqual(history.entries.map(\.text), ["注入测试文本"])
         XCTAssertEqual(monitor.freshEntry?.text, "注入测试文本")
     }
+
+    /// 换到别的 App 后键盘是新实例：期间复制的内容仍应作为“刚复制”提示，没变化则不提示。
+    func testNewInstanceRecognisesCopyMadeWhileClosed() throws {
+        let suite = "ClipboardMonitorTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let pb = FakePasteboard()
+        let first = ClipboardMonitor(history: ClipboardHistory(), defaults: defaults)
+        XCTAssertTrue(first.poll(pb, hasFullAccess: true))
+        XCTAssertNil(first.freshEntry, "从未见过剪贴板时不提示旧内容")
+
+        let unchanged = ClipboardMonitor(history: ClipboardHistory(), defaults: defaults)
+        unchanged.poll(pb, hasFullAccess: true)
+        XCTAssertNil(unchanged.freshEntry)
+
+        pb.changeCountValue = 2
+        pb.stringValue = "在别处复制"
+        let second = ClipboardMonitor(history: ClipboardHistory(), defaults: defaults)
+        XCTAssertTrue(second.poll(pb, hasFullAccess: true))
+        XCTAssertEqual(second.freshEntry?.text, "在别处复制")
+    }
+
+    /// 读不到文字时，定时检查不重试（避免反复弹授权），主动打开面板时重试。
+    func testFailedReadIsRetriedOnlyOnRequest() {
+        let history = ClipboardHistory()
+        let monitor = ClipboardMonitor(history: history)
+        let pb = FakePasteboard()
+        monitor.poll(pb, hasFullAccess: true)
+        pb.changeCountValue = 2
+        pb.stringValue = nil
+        XCTAssertFalse(monitor.poll(pb, hasFullAccess: true))
+
+        pb.stringValue = "稍后才读到"
+        XCTAssertFalse(monitor.poll(pb, hasFullAccess: true))
+        XCTAssertTrue(monitor.poll(pb, hasFullAccess: true, retryFailed: true))
+        XCTAssertEqual(history.entries.first?.text, "稍后才读到")
+        XCTAssertEqual(monitor.freshEntry?.text, "稍后才读到")
+        XCTAssertFalse(monitor.poll(pb, hasFullAccess: true, retryFailed: true), "成功后不再重复记录")
+    }
+
+    /// 两个键盘实例共用一个文件：旧实例记录新内容时不能抹掉另一实例的记录。
+    func testStaleInstanceDoesNotOverwriteHistory() {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("ClipboardMonitorTests-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appendingPathComponent("clipboard.json")
+        let old = ClipboardMonitor(history: ClipboardHistory(fileURL: url))
+        ClipboardHistory(fileURL: url).record("另一实例记录")
+
+        let pb = FakePasteboard()
+        pb.stringValue = "旧实例记录"
+        XCTAssertTrue(old.poll(pb, hasFullAccess: true))
+        XCTAssertEqual(ClipboardHistory(fileURL: url).entries.map(\.text), ["旧实例记录", "另一实例记录"])
+    }
 }

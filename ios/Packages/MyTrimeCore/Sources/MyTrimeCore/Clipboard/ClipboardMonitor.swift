@@ -21,13 +21,22 @@ public final class ClipboardMonitor {
 
     public let history: ClipboardHistory
 
+    private static let changeCountKey = "clipboardLastChangeCount"
+
     private let now: () -> Date
+    /// 跨键盘实例保存上次见到的 `changeCount`；为 nil 时只在本实例内判断。
+    private let defaults: UserDefaults?
     private var lastChangeCount: Int?
+    /// 上次变化没读到文字（系统还没准备好、或未授权粘贴），允许用户主动打开面板时再试。
+    private var lastReadFailed = false
     private var currentFreshEntry: ClipboardEntry?
     private var freshRecordedAt: Date?
 
-    public init(history: ClipboardHistory, now: @escaping () -> Date = Date.init) {
+    public init(history: ClipboardHistory,
+                defaults: UserDefaults? = nil,
+                now: @escaping () -> Date = Date.init) {
         self.history = history
+        self.defaults = defaults
         self.now = now
     }
 
@@ -46,24 +55,37 @@ public final class ClipboardMonitor {
     ///
     /// - `hasFullAccess == false` 或 `pasteboard == nil` 时绝不访问任何 pasteboard 属性。
     /// - 先查 `hasStrings` / `types`（不触发 iOS 粘贴提示），确认需要记录时才读 `string`。
-    /// - 首次 poll 记录进历史但不设 `freshEntry`，避免把键盘打开前已有的旧剪贴板当作刚复制。
+    /// - 从未见过任何 `changeCount` 时只记录进历史、不设 `freshEntry`，避免把旧剪贴板当作刚复制；
+    ///   给了 `defaults` 时，键盘在别的 App 里重新创建后仍能认出新复制的内容。
+    /// - `retryFailed`：上次没读到文字时再读一次。只在用户主动打开面板时传 true，
+    ///   定时检查不重试，避免反复弹系统粘贴授权。
     @discardableResult
-    public func poll(_ pasteboard: PasteboardReading?, hasFullAccess: Bool) -> Bool {
+    public func poll(_ pasteboard: PasteboardReading?, hasFullAccess: Bool, retryFailed: Bool = false) -> Bool {
         guard hasFullAccess, let pasteboard else { return false }
         let currentCount = pasteboard.changeCount
-        if let lastChangeCount, lastChangeCount == currentCount {
+        if let lastChangeCount, lastChangeCount == currentCount, !(retryFailed && lastReadFailed) {
             return false
         }
-        let isFirstPoll = (lastChangeCount == nil)
+        let previousCount = defaults?.object(forKey: Self.changeCountKey) as? Int ?? lastChangeCount
+        let isNewCopy = lastReadFailed || (previousCount != nil && previousCount != currentCount)
         lastChangeCount = currentCount
+        defaults?.set(currentCount, forKey: Self.changeCountKey)
+        lastReadFailed = false
 
-        guard pasteboard.hasStrings else { return false }
+        guard pasteboard.hasStrings else {
+            lastReadFailed = true
+            return false
+        }
         guard ClipboardHistory.shouldRecord(types: pasteboard.types) else { return false }
-        guard let text = pasteboard.string, !text.isEmpty else { return false }
+        guard let text = pasteboard.string, !text.isEmpty else {
+            lastReadFailed = true
+            return false
+        }
 
         let timestamp = now()
+        history.reload()
         history.record(text, at: timestamp)
-        if !isFirstPoll {
+        if isNewCopy {
             currentFreshEntry = history.entries.first
             freshRecordedAt = timestamp
         }

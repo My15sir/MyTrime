@@ -71,6 +71,17 @@ public final class ClipboardHistory {
         trimOverflow()
     }
 
+    /// 重新读取文件。不同 App 里的键盘实例共用同一个文件，各自内存里的副本会过期；
+    /// 改写前先同步，避免旧实例把别处新增的记录覆盖掉。文件缺失或损坏时保留内存内容。
+    public func reload() {
+        guard let fileURL,
+              let data = try? Data(contentsOf: fileURL),
+              let stored = try? Self.decoder.decode([ClipboardEntry].self, from: data)
+        else { return }
+        entries = stored
+        trimOverflow()
+    }
+
     /// 记录一条新复制的文本：超长截断、去重、置顶、淘汰最旧的未置顶条目。
     public func record(_ text: String, at date: Date = Date()) {
         guard !text.isEmpty else { return }

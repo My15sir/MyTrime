@@ -96,7 +96,8 @@ final class KeyboardLayoutStoreTests: XCTestCase {
         XCTAssertEqual(v.gestures[.swipeUp], .edit(.paste))
 
         let number = store.layout(.number, needsInputModeSwitchKey: false)
-        XCTAssertEqual(number.key(id: "key.symbol.asterisk")?.gestures[.longPress], .character("("))
+        XCTAssertEqual(number.key(id: "key.symbol.asterisk")?.gestures[.longPress], .pair("()"))
+        XCTAssertEqual(number.key(id: "key.symbol.slash")?.gestures[.longPress], .text("！"))
         XCTAssertEqual(number.key(id: "key.punct.comma")?.gestures[.longPress], .text("？"))
         for digit in 0...9 {
             XCTAssertEqual(number.key(id: "key.\(digit)")?.gestures, [:], "数字键不应带附加手势")

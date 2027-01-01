@@ -31,6 +31,9 @@ final class KeyboardViewController: UIInputViewController {
     private var clipboardHistory: ClipboardHistory?
     private var phraseStore: PhraseStore?
     private var clipboardMonitor: ClipboardMonitor?
+    /// 键盘显示期间定时比对 `changeCount`：在宿主里复制文字不会触发 `textDidChange`。
+    private var clipboardTimer: Timer?
+    private static let clipboardPollInterval: TimeInterval = 1
     /// `InputController` 记录的文本操作在这里落盘到 `textDocumentProxy`。
     private let textOutput = TextOutputBuffer()
     private var didStartBootstrap = false
@@ -60,7 +63,14 @@ final class KeyboardViewController: UIInputViewController {
         updateReturnKeyType()
         updateFieldMode()
         pollClipboard()
+        startClipboardTimer()
         startEngineBootstrapIfNeeded()
+    }
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        clipboardTimer?.invalidate()
+        clipboardTimer = nil
     }
 
     override func viewDidLayoutSubviews() {
@@ -116,7 +126,7 @@ final class KeyboardViewController: UIInputViewController {
         let appSupport = Self.applicationSupportDirectory()
         let clipboard = ClipboardHistory(fileURL: ClipboardStorage.clipboardURL(appSupport: appSupport))
         let phrases = PhraseStore(fileURL: ClipboardStorage.phrasesURL(appSupport: appSupport))
-        let monitor = ClipboardMonitor(history: clipboard)
+        let monitor = ClipboardMonitor(history: clipboard, defaults: defaults)
         self.clipboardHistory = clipboard
         self.phraseStore = phrases
         self.clipboardMonitor = monitor
@@ -133,6 +143,9 @@ final class KeyboardViewController: UIInputViewController {
         }
         panel.onAfterAction = { [weak self] in
             self?.flushTextOutput()
+        }
+        panel.onWillShowClipboard = { [weak self] in
+            self?.pollClipboard(retryFailed: true)
         }
         panel.onRequestDismissKeyboard = { [weak self] in
             self?.dismissKeyboard()
@@ -229,11 +242,30 @@ final class KeyboardViewController: UIInputViewController {
         }
     }
 
-    private func pollClipboard() {
+    private func startClipboardTimer() {
+        clipboardTimer?.invalidate()
+        clipboardTimer = Timer.scheduledTimer(timeInterval: Self.clipboardPollInterval,
+                                              target: self,
+                                              selector: #selector(handleClipboardTimer),
+                                              userInfo: nil,
+                                              repeats: true)
+    }
+
+    @objc private func handleClipboardTimer() {
+        pollClipboard()
+    }
+
+    private func pollClipboard(retryFailed: Bool = false) {
         let fullAccess = hasFullAccess
-        panel?.hasFullAccess = fullAccess
-        clipboardMonitor?.poll(fullAccess ? SystemPasteboard.shared : nil,
-                               hasFullAccess: fullAccess)
+        if panel?.hasFullAccess != fullAccess {
+            panel?.hasFullAccess = fullAccess
+        }
+        let recorded = clipboardMonitor?.poll(fullAccess ? SystemPasteboard.shared : nil,
+                                              hasFullAccess: fullAccess,
+                                              retryFailed: retryFailed) ?? false
+        if recorded {
+            panel?.reloadClipboardPanel()
+        }
         panel?.refreshClipboardSuggestion()
     }
 
