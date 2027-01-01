@@ -41,7 +41,7 @@ public final class KeyView: UIControl {
     /// 抬手时仍算“在键内”的外扩量：热区扩展会把键间空隙的触点交给最近的键，
     /// 起点可能本来就在 bounds 外，抬手判定必须同样放宽，否则这次点击会丢。
     private var releaseSlop = CGSize.zero
-    private var isTouchInside = false
+    private var isWithinReleaseArea = false
 
     /// 决定外观的全部输入（配色除外）；没变就跳过重绘。
     private struct RenderedContent: Equatable {
@@ -293,7 +293,7 @@ public final class KeyView: UIControl {
 
         gestureModel = KeyGestureModel(key: key, isComposing: isComposing)
         gestureModel.begin(x: Double(start.x), y: Double(start.y))
-        isTouchInside = true
+        isWithinReleaseArea = true
 
         isHighlighted = true
         updateAppearance()
@@ -313,7 +313,7 @@ public final class KeyView: UIControl {
     public override func continueTracking(_ touch: UITouch, with event: UIEvent?) -> Bool {
         let shouldContinue = super.continueTracking(touch, with: event)
         let current = touch.location(in: self)
-        isTouchInside = releaseArea.contains(current)
+        isWithinReleaseArea = releaseArea.contains(current)
         let actions = gestureModel.move(x: Double(current.x), y: Double(current.y))
         if gestureModel.isSlidingCursor {
             stopTimers()
@@ -347,7 +347,7 @@ public final class KeyView: UIControl {
 
     /// 下一键已按下而本键还没抬手：立即提交本键，抬手时不再触发。
     func commitForRollover() {
-        let actions = gestureModel.commitForRollover(inside: isTouchInside)
+        let actions = gestureModel.commitForRollover(inside: isWithinReleaseArea)
         guard !actions.isEmpty else { return }
         cancelActiveGesture()
         dispatch(actions)
