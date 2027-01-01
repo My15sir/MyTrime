@@ -19,6 +19,8 @@ public final class KeyView: UIControl {
     public var onTrigger: (@MainActor (KeyAction) -> Void)?
     /// 手指按下时、本键手势开始之前回调。
     var onTouchBegan: (@MainActor (KeyView) -> Void)?
+    var longPressDelay = KeyGestureModel.longPressDelay
+    var isHapticsEnabled = true
     var popupHostProvider: (@MainActor () -> UIView?)?
 
     private let titleLabel = UILabel()
@@ -298,8 +300,10 @@ public final class KeyView: UIControl {
         isHighlighted = true
         updateAppearance()
         // 扩展没有“完全访问”时系统会静默忽略触感反馈，不需要额外判断。
-        feedback.prepare()
-        feedback.impactOccurred()
+        if isHapticsEnabled {
+            feedback.prepare()
+            feedback.impactOccurred()
+        }
 
         if key.isCharacterKey {
             showPopup()
@@ -361,7 +365,7 @@ public final class KeyView: UIControl {
 
     private func startLongPressTimer() {
         stopTimers()
-        longPressTimer = Timer.scheduledTimer(timeInterval: KeyGestureModel.longPressDelay,
+        longPressTimer = Timer.scheduledTimer(timeInterval: longPressDelay,
                                               target: self,
                                               selector: #selector(handleLongPressElapsed),
                                               userInfo: nil,

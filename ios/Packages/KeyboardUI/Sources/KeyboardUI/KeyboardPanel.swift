@@ -58,11 +58,13 @@ public final class KeyboardPanel: UIView {
     private let clipboardHistory: ClipboardHistory
     private let phraseStore: PhraseStore
     private let clipboardMonitor: ClipboardMonitor?
+    private let settingsStore: KeyboardSettingsStore
 
     /// 宿主当前是否拥有「允许完全访问」权限（扩展每次 `viewWillAppear` 刷新）。
     public var hasFullAccess: Bool {
         didSet {
             activeClipboardView?.hasFullAccess = hasFullAccess
+            activeSettingsView?.hasFullAccess = hasFullAccess
         }
     }
 
@@ -70,6 +72,7 @@ public final class KeyboardPanel: UIView {
     private var activePanelThemeUpdater: ((KeyboardTheme) -> Void)?
     private var activeSymbolView: SymbolPanelView?
     private var activeClipboardView: ClipboardPanelView?
+    private var activeSettingsView: SettingsPanelView?
     private var transientNotice: String?
     private var noticeTimer: Timer?
     private var cachedSchemaId: String?
@@ -85,7 +88,12 @@ public final class KeyboardPanel: UIView {
                 clipboard: ClipboardHistory? = nil,
                 phrases: PhraseStore? = nil,
                 clipboardMonitor: ClipboardMonitor? = nil,
+                settingsStore: KeyboardSettingsStore? = nil,
                 hasFullAccess: Bool = false) {
+        let settingsStore = settingsStore ?? KeyboardSettingsStore()
+        self.settingsStore = settingsStore
+        // 先叠加设置再建按键视图，避免首次显示时重建一遍。
+        controller.applySettings(settingsStore.settings)
         self.controller = controller
         self.theme = theme
         self.candidateBar = CandidateBarView(theme: theme)
@@ -147,6 +155,9 @@ public final class KeyboardPanel: UIView {
         toolbar.onAction = { [weak self] action in
             self?.handleToolbarAction(action)
         }
+        toolbar.onOpenSettings = { [weak self] in
+            self?.showSettingsPanel()
+        }
         toolbar.onTapClipboardSuggestion = { [weak self] in
             guard let self, let entry = self.clipboardMonitor?.freshEntry else { return }
             self.controller.insertLiteral(entry.text)
@@ -158,7 +169,7 @@ public final class KeyboardPanel: UIView {
             self.clipboardMonitor?.dismissFresh()
             self.refreshClipboardSuggestion()
         }
-        apply(controller.state)
+        applySettings()
     }
 
     @available(*, unavailable)
@@ -190,6 +201,14 @@ public final class KeyboardPanel: UIView {
     /// 用当前控制器状态强制刷新一次（例如宿主换了引擎）。
     public func refresh() {
         apply(controller.state)
+    }
+
+    /// 重新读取设置：在别的 App 里改过后，已经存在的键盘实例也要跟上。
+    public func reloadSettings() {
+        let previous = settingsStore.settings
+        settingsStore.reload()
+        guard settingsStore.settings != previous else { return }
+        applySettings()
     }
 
     /// 刷新工具栏上的剪贴板快捷条（从 `ClipboardMonitor.freshEntry` 读取，过期自动隐藏）。
@@ -276,7 +295,8 @@ public final class KeyboardPanel: UIView {
         let effectiveStatus = transientNotice ?? state.statusMessage
         candidateBar.update(snapshot: state.snapshot, statusMessage: effectiveStatus)
         toolbar.update(model: ToolbarModel(isAsciiMode: state.asciiMode,
-                                           schemaShortName: currentSchemaShortName()))
+                                           schemaShortName: currentSchemaShortName(),
+                                           entries: settingsStore.settings.toolbar))
         refreshClipboardSuggestion()
         updateTopVisibility(for: state, effectiveStatus: effectiveStatus)
         onStateChange?(state)
@@ -365,10 +385,43 @@ public final class KeyboardPanel: UIView {
 
     // MARK: - 面板管理
 
+    private func applySettings() {
+        let settings = settingsStore.settings
+        controller.applySettings(settings)
+        keyboardView.longPressDelay = settings.longPressDelay
+        keyboardView.isHapticsEnabled = settings.isHapticsEnabled
+        activeSettingsView?.update(settings: settings)
+        apply(controller.state)
+    }
+
+    private func showSettingsPanel() {
+        clearTransientNotice()
+        settingsStore.reload()
+        applySettings()
+        let panel = SettingsPanelView(settings: settingsStore.settings,
+                                      baseLayouts: controller.baseLayouts,
+                                      hasFullAccess: hasFullAccess,
+                                      theme: theme)
+        panel.onBack = { [weak self] in
+            self?.closePanel()
+        }
+        panel.onUpdate = { [weak self] change in
+            guard let self else { return false }
+            let saved = self.settingsStore.update(change)
+            self.applySettings()
+            return saved
+        }
+        presentPanel(panel, themeUpdater: { [weak panel] theme in
+            panel?.theme = theme
+        })
+        activeSettingsView = panel
+    }
+
     private func presentPanel(_ panel: UIView, themeUpdater: ((KeyboardTheme) -> Void)?) {
         activePanel?.removeFromSuperview()
         activeSymbolView = nil
         activeClipboardView = nil
+        activeSettingsView = nil
         activePanel = panel
         activePanelThemeUpdater = themeUpdater
         addSubview(panel)
@@ -384,6 +437,7 @@ public final class KeyboardPanel: UIView {
         activePanelThemeUpdater = nil
         activeSymbolView = nil
         activeClipboardView = nil
+        activeSettingsView = nil
         apply(controller.state)
         setNeedsLayout()
     }

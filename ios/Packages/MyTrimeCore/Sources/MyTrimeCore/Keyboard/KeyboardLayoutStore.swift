@@ -84,6 +84,21 @@ public struct KeyboardLayoutStore: Hashable, Sendable {
         }
     }
 
+    /// 叠加键盘内设置（数字页符号键、字母键长按）；无自定义时原样返回。
+    public func applying(_ settings: KeyboardSettings) -> KeyboardLayoutStore {
+        func apply(_ layout: KeyboardLayout) -> KeyboardLayout {
+            KeyboardLayout(kind: layout.kind, rows: layout.rows.map { row in
+                KeyboardRow(items: row.items.map { item in
+                    guard case let .key(key) = item, let override = settings.override(forKey: key.id) else {
+                        return item
+                    }
+                    return .key(key.applying(override))
+                })
+            })
+        }
+        return KeyboardLayoutStore(defaultLayout: apply(defaultLayout), numberLayout: apply(numberLayout))
+    }
+
     // MARK: - 内置兜底
 
     /// 当 `keyboard_layouts.json` 缺失或损坏时使用的内置布局（无附加手势，保持完整可打字与可切键盘）。

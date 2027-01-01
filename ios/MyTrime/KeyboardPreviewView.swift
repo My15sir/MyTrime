@@ -116,6 +116,8 @@ final class KeyboardPreviewController: UIViewController {
                                    clipboard: clipboard,
                                    phrases: phrases,
                                    clipboardMonitor: monitor,
+                                   settingsStore: KeyboardSettingsStore(
+                                       fileURL: ClipboardStorage.settingsURL(appSupport: appSupport)),
                                    hasFullAccess: true)
         super.init(nibName: nil, bundle: nil)
         panel.onAfterAction = { [weak self] in

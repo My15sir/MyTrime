@@ -119,6 +119,35 @@ public struct Key: Hashable, Sendable, Identifiable {
             slidesCursor: slidesCursor)
     }
 
+    /// 返回叠加用户自定义内容后的副本。
+    public func applying(_ override: KeyOverride) -> Key {
+        var gestures = gestures
+        var symbolLabel = symbolLabel
+        if let longPress = override.longPress {
+            let replacement = longPress.isEmpty ? nil : KeyboardSettings.longPressAction(for: longPress, keyId: id)
+            // 上滑默认与长按相同的键一起改；上滑另有用途的（如 d 的时间）保持原样。
+            if let original = gestures[.longPress], gestures[.swipeUp] == original {
+                gestures[.swipeUp] = replacement
+            }
+            gestures[.longPress] = replacement
+            symbolLabel = longPress.isEmpty ? nil : longPress
+        }
+        return Key(id: id,
+                   label: override.tap ?? label,
+                   asciiLabel: override.tap.map { InputController.halfWidthPunctuation[$0] } ?? asciiLabel,
+                   symbolLabel: symbolLabel,
+                   action: override.tap.map(KeyboardSettings.action(for:)) ?? action,
+                   composingAction: composingAction,
+                   composingLabel: composingLabel,
+                   widthRatio: widthRatio,
+                   gestures: gestures,
+                   textSize: textSize,
+                   symbolSize: symbolSize,
+                   colors: colors,
+                   isRepeatable: isRepeatable,
+                   slidesCursor: slidesCursor)
+    }
+
     /// 渲染用的文本。
     ///
     /// - Parameter uppercase: 是否按大写渲染。只有单字符字母键会受影响，

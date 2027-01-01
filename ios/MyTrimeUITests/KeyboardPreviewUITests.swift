@@ -660,7 +660,84 @@ final class KeyboardPreviewUITests: XCTestCase {
         XCTAssertEqual(textFieldValue(app), seedText)
     }
 
+    /// 键盘内设置：长按 `中/En` 进入，修改立即生效、重启后保留，并能恢复默认。
+    @MainActor
+    func testKeyboardSettings() throws {
+        let app = launchApp()
+        waitForEngineReady(app)
+        openKeyboardPreview(app)
+        openSettings(app)
+        attachScreenshot(app, name: "30-settings-home")
+
+        // 隐藏表情键，并把“剪”改成“贴”。
+        tapKey(app, "settings.toolbar")
+        attachScreenshot(app, name: "31-settings-toolbar")
+        tapKey(app, "settings.toolbar.emoji")
+        tapKey(app, "settings.visible")
+        tapKey(app, "settings.back")
+        tapKey(app, "settings.toolbar.clipboard")
+        tapKey(app, "settings.rename")
+        tapKey(app, "settings.choice.贴")
+        tapKey(app, "settings.back")
+        tapKey(app, "settings.back")
+
+        // 数字页 + 键：点按改成 #，长按改成《》。
+        tapKey(app, "settings.numberKeys")
+        tapKey(app, "settings.number.key.symbol.plus")
+        tapKey(app, "settings.tap")
+        attachScreenshot(app, name: "32-settings-picker")
+        tapKey(app, "settings.choice.#")
+        tapKey(app, "settings.longPress")
+        tapKey(app, "settings.choice.《》")
+        tapKey(app, "settings.back")
+        tapKey(app, "settings.back")
+
+        // 字母键 q：长按改成半角 @，中文状态下也要原样上屏。
+        tapKey(app, "settings.letters")
+        tapKey(app, "settings.letter.key.q")
+        tapKey(app, "settings.choice.@")
+        tapKey(app, "settings.back")
+        tapKey(app, "settings.back")
+
+        XCTAssertTrue(element(app, "toolbar.clipboard").waitForExistence(timeout: 10), "应回到键盘")
+        XCTAssertFalse(element(app, "toolbar.emoji").exists, "表情键应已隐藏")
+        attachScreenshot(app, name: "33-settings-applied")
+        element(app, "key.q").press(forDuration: 0.6)
+        tapKey(app, "key.layout.number")
+        tapKey(app, "key.symbol.plus")
+        element(app, "key.symbol.plus").press(forDuration: 0.6)
+        tapKey(app, "key.1")
+        XCTAssertEqual(textFieldValue(app), "@#《1》")
+
+        // 重启后仍然生效。
+        app.terminate()
+        let relaunched = launchApp(extraArguments: ["-MyTrimeUITestKeepSettings"])
+        waitForEngineReady(relaunched)
+        openKeyboardPreview(relaunched)
+        XCTAssertTrue(element(relaunched, "toolbar.clipboard").waitForExistence(timeout: 10))
+        XCTAssertFalse(element(relaunched, "toolbar.emoji").exists, "重启后表情键应仍隐藏")
+        attachScreenshot(relaunched, name: "34-settings-relaunched")
+
+        // 恢复默认要点两次。
+        openSettings(relaunched)
+        tapKey(relaunched, "settings.reset")
+        tapKey(relaunched, "settings.reset")
+        tapKey(relaunched, "settings.back")
+        XCTAssertTrue(element(relaunched, "toolbar.emoji").waitForExistence(timeout: 10), "恢复默认后应显示表情键")
+        element(relaunched, "key.q").press(forDuration: 0.6)
+        XCTAssertEqual(textFieldValue(relaunched), "1")
+    }
+
     // MARK: - 辅助
+
+    @MainActor
+    private func openSettings(_ app: XCUIApplication) {
+        let mode = element(app, "toolbar.mode")
+        XCTAssertTrue(mode.waitForExistence(timeout: 15), "工具栏缺少 中/En")
+        mode.press(forDuration: 1)
+        XCTAssertTrue(element(app, "settings.title").waitForExistence(timeout: 10),
+                      "长按 中/En 应打开设置：\n\(app.debugDescription)")
+    }
 
     @MainActor
     private func launchApp(extraArguments: [String] = []) -> XCUIApplication {

@@ -342,11 +342,19 @@ final class SymbolCell: UICollectionViewCell {
                    tabIndex: Int,
                    itemIndex: Int,
                    theme: KeyboardTheme) {
-        label.text = item.label
-        label.textColor = theme.keyText
-        contentView.backgroundColor = theme.keyBackground
-        accessibilityIdentifier = "\(identifierPrefix).item.\(tabIndex).\(itemIndex)"
-        accessibilityLabel = item.label
+        configure(text: item.label,
+                  identifier: "\(identifierPrefix).item.\(tabIndex).\(itemIndex)",
+                  isSelected: false,
+                  theme: theme)
+    }
+
+    func configure(text: String, identifier: String, isSelected: Bool, theme: KeyboardTheme) {
+        label.text = text
+        label.textColor = isSelected ? theme.onKeyText : theme.keyText
+        contentView.backgroundColor = isSelected ? theme.onKeyBackground : theme.keyBackground
+        accessibilityIdentifier = identifier
+        accessibilityLabel = text
+        accessibilityValue = isSelected ? "已选" : nil
     }
 
     override func layoutSubviews() {

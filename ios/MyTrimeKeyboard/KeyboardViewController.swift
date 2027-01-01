@@ -57,6 +57,7 @@ final class KeyboardViewController: UIInputViewController {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         reassertHeight()
+        panel?.reloadSettings()
         panel?.needsInputModeSwitchKey = needsInputModeSwitchKey
         panel?.hasFullAccess = hasFullAccess
         attachGlobeAction()
@@ -137,6 +138,8 @@ final class KeyboardViewController: UIInputViewController {
                                   clipboard: clipboard,
                                   phrases: phrases,
                                   clipboardMonitor: monitor,
+                                  settingsStore: KeyboardSettingsStore(
+                                      fileURL: ClipboardStorage.settingsURL(appSupport: appSupport)),
                                   hasFullAccess: hasFullAccess)
         panel.onStateChange = { [weak self] _ in
             self?.attachGlobeAction()

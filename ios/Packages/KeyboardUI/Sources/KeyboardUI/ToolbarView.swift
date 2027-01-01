@@ -7,8 +7,8 @@ import UIKit
 
 /// 工具栏：无组字时占据 44pt 候选栏位置。
 ///
-/// 按钮顺序、标题与 `中/En` 状态完全来自 `ToolbarModel`（MyTrimeCore，Linux 可测）。
-/// 左侧五键（中/En、粘贴、剪贴板、常用语、符）左对齐，右侧三键（表情、鹤/虎、收起）右对齐，每键固定 36×32pt，
+/// 按钮顺序、显隐、标题与 `中/En` 状态完全来自 `ToolbarModel`（MyTrimeCore，Linux 可测）。
+/// 默认左侧五键（中/En、粘贴、剪贴板、常用语、符）左对齐，右侧三键（表情、鹤/虎、收起）右对齐，每键固定 36×32pt，
 /// 中间留空供剪贴板快捷条使用（375pt 宽时槽位 55pt ≥ 48pt；320pt 宽时八键仍不重叠）。
 @MainActor
 public final class ToolbarView: UIView {
@@ -17,9 +17,10 @@ public final class ToolbarView: UIView {
     public static let buttonHeight: CGFloat = 32
     private static let horizontalInset: CGFloat = 4
     private static let buttonSpacing: CGFloat = 3
-    private static let leadingCount = 5
 
     public var onAction: (@MainActor (ToolbarAction) -> Void)?
+    /// 长按 `中/En`：打开键盘设置。
+    public var onOpenSettings: (@MainActor () -> Void)?
     public var onTapClipboardSuggestion: (@MainActor () -> Void)?
     public var onDismissClipboardSuggestion: (@MainActor () -> Void)?
 
@@ -40,22 +41,7 @@ public final class ToolbarView: UIView {
         self.theme = theme
         super.init(frame: .zero)
 
-        for (index, item) in model.items.enumerated() {
-            let button = UIButton(type: .system)
-            button.tag = index
-            button.accessibilityIdentifier = item.identifier
-            button.accessibilityLabel = item.accessibilityLabel
-            button.isAccessibilityElement = true
-            button.accessibilityTraits = .button
-            button.titleLabel?.font = .systemFont(ofSize: 15, weight: .medium)
-            button.titleLabel?.adjustsFontSizeToFitWidth = true
-            button.titleLabel?.minimumScaleFactor = 0.7
-            button.layer.cornerRadius = 5
-            button.layer.masksToBounds = true
-            button.addTarget(self, action: #selector(handleTap(_:)), for: .touchUpInside)
-            addSubview(button)
-            buttons.append(button)
-        }
+        rebuildButtons()
 
         suggestionContainer.layer.cornerRadius = 6
         suggestionContainer.layer.masksToBounds = true
@@ -87,9 +73,41 @@ public final class ToolbarView: UIView {
         fatalError("ToolbarView 只支持代码构建")
     }
 
+    private func rebuildButtons() {
+        buttons.forEach { $0.removeFromSuperview() }
+        buttons.removeAll()
+        for (index, item) in model.items.enumerated() {
+            let button = UIButton(type: .system)
+            button.tag = index
+            button.accessibilityIdentifier = item.identifier
+            button.accessibilityLabel = item.accessibilityLabel
+            button.isAccessibilityElement = true
+            button.accessibilityTraits = .button
+            button.titleLabel?.font = .systemFont(ofSize: 15, weight: .medium)
+            button.titleLabel?.adjustsFontSizeToFitWidth = true
+            button.titleLabel?.minimumScaleFactor = 0.7
+            button.layer.cornerRadius = 5
+            button.layer.masksToBounds = true
+            button.addTarget(self, action: #selector(handleTap(_:)), for: .touchUpInside)
+            if item.action == .toggleMode {
+                button.accessibilityHint = "长按打开键盘设置"
+                button.addGestureRecognizer(
+                    UILongPressGestureRecognizer(target: self, action: #selector(handleModeLongPress(_:)))
+                )
+            }
+            addSubview(button)
+            buttons.append(button)
+        }
+        setNeedsLayout()
+    }
+
     public func update(model: ToolbarModel) {
         guard model != self.model else { return }
+        let needsRebuild = model.items.map(\.action) != self.model.items.map(\.action)
         self.model = model
+        if needsRebuild {
+            rebuildButtons()
+        }
         applyModel()
     }
 
@@ -116,7 +134,7 @@ public final class ToolbarView: UIView {
     public override func layoutSubviews() {
         super.layoutSubviews()
         let y = max(0, (bounds.height - Self.buttonHeight) / 2)
-        let leadingCount = min(Self.leadingCount, buttons.count)
+        let leadingCount = max(0, buttons.count - model.trailingCount)
         for index in 0..<leadingCount {
             let x = Self.horizontalInset + CGFloat(index) * (Self.buttonWidth + Self.buttonSpacing)
             buttons[index].frame = CGRect(x: x, y: y, width: Self.buttonWidth, height: Self.buttonHeight)
@@ -204,6 +222,11 @@ public final class ToolbarView: UIView {
         let items = model.items
         guard items.indices.contains(sender.tag) else { return }
         onAction?(items[sender.tag].action)
+    }
+
+    @objc private func handleModeLongPress(_ recognizer: UILongPressGestureRecognizer) {
+        guard recognizer.state == .began else { return }
+        onOpenSettings?()
     }
 
     @objc private func handleSuggestionTap() {

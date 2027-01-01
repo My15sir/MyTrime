@@ -31,6 +31,15 @@ public final class KeyboardView: UIView {
         didSet { applyAppearance(themeChanged: true) }
     }
 
+    /// 长按触发时间（秒）。
+    public var longPressDelay = KeyGestureModel.longPressDelay {
+        didSet { applyFeel() }
+    }
+    /// 按键震动开关。
+    public var isHapticsEnabled = true {
+        didSet { applyFeel() }
+    }
+
     /// 气泡覆盖层宿主（由 `KeyboardPanel` 设为自身，避免第一排气泡压住按键和手指）。
     public weak var popupHost: UIView?
 
@@ -119,7 +128,9 @@ public final class KeyboardView: UIView {
     // MARK: - 触摸与热区
 
     public override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
-        feedback.prepare()
+        if isHapticsEnabled {
+            feedback.prepare()
+        }
         super.touchesBegan(touches, with: event)
     }
 
@@ -193,8 +204,16 @@ public final class KeyboardView: UIView {
                 return view
             }
         }
+        applyFeel()
         applyAppearance()
         setNeedsLayout()
+    }
+
+    private func applyFeel() {
+        for view in keyViews {
+            view.longPressDelay = longPressDelay
+            view.isHapticsEnabled = isHapticsEnabled
+        }
     }
 
     private func applyAppearance(themeChanged: Bool = false) {

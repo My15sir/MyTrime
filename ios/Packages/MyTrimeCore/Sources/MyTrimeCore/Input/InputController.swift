@@ -77,7 +77,7 @@ public final class InputController {
     public static let notDeployedMessage = "键盘词库未就绪"
 
     /// 数字页标点在英文状态下对应的半角字符（与布局 JSON 的 `ascii_label` 一致）。
-    private static let halfWidthPunctuation: [String: String] = [
+    static let halfWidthPunctuation: [String: String] = [
         "，": ",", "。": ".", "？": "?", "！": "!", "：": ":", "、": ";", "；": ";",
     ]
 
@@ -85,7 +85,9 @@ public final class InputController {
 
     private var engine: InputEngine?
     private let output: TextOutput
-    private let layouts: KeyboardLayoutStore
+    /// 随包布局；用户设置每次都从它重新叠加。
+    public let baseLayouts: KeyboardLayoutStore
+    private var layouts: KeyboardLayoutStore
     private let now: () -> Date
     private let timeZone: TimeZone
 
@@ -146,6 +148,7 @@ public final class InputController {
                 timeZone: TimeZone = .current) {
         self.engine = engine
         self.output = output
+        self.baseLayouts = layouts
         self.layouts = layouts
         self.now = now
         self.timeZone = timeZone
@@ -159,6 +162,11 @@ public final class InputController {
             isEngineAvailable: available,
             asciiMode: engine?.option("ascii_mode") ?? false
         )
+    }
+
+    /// 应用键盘内设置；宿主随后刷新界面即可看到新布局。
+    public func applySettings(_ settings: KeyboardSettings) {
+        layouts = baseLayouts.applying(settings)
     }
 
     // MARK: - 引擎接入

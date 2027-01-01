@@ -34,6 +34,8 @@ final class AppViewModel: ObservableObject {
 
     /// UI 测试启动参数：清掉跨用例持久化的方案选择与符号历史。
     static let uiTestResetStateArgument = "-MyTrimeUITestResetState"
+    /// UI 测试启动参数：重置时保留键盘设置，用来验证重启后仍然生效。
+    static let uiTestKeepSettingsArgument = "-MyTrimeUITestKeepSettings"
 
     init(environment: AppEnvironment = .resolve()) {
         self.environment = environment
@@ -50,6 +52,9 @@ final class AppViewModel: ObservableObject {
             let appSupport = environment.paths.appSupportDirectory
             try? FileManager.default.removeItem(at: ClipboardStorage.clipboardURL(appSupport: appSupport))
             try? FileManager.default.removeItem(at: ClipboardStorage.phrasesURL(appSupport: appSupport))
+            if !ProcessInfo.processInfo.arguments.contains(Self.uiTestKeepSettingsArgument) {
+                try? FileManager.default.removeItem(at: ClipboardStorage.settingsURL(appSupport: appSupport))
+            }
         }
         self.selectedSchemaId = defaults.string(forKey: AppGroup.selectedSchemaIdKey)
             ?? AppGroup.defaultSchemaId

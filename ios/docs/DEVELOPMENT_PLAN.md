@@ -210,6 +210,15 @@ ios/
 | 按键气泡、震动默认关 | 保持现有开启 | P11 提供开关 |
 | 工具栏为设置/收起/计算/符号/剪贴板 | 保持 0.3.1 的 6 键（符号与表情分开） | 计算器与设置面板归 P11 |
 
+### P11 实现备注（键盘内设置，0.5.0）
+
+计划：`ios/docs/plans/2027-01-01-in-keyboard-settings.md`。
+
+1. **存储**：`KeyboardSettings` 只编码与默认值的差异，写入 `Application Support/MyTrime/settings.json`（原子写）；解码逐项容错，升级后新增的工具栏按钮自动补在末尾。修改前先重读文件，避免多个键盘实例互相覆盖。
+2. **布局叠加**：`KeyboardLayoutStore.applying(_:)` 每次从随包布局重新叠加，不改 `keyboard_layouts.json`。字母键上滑原本与长按相同时随长按一起改，另有用途的（如 `x` `c` `v` 的剪切、复制、粘贴）不动。
+3. **字母键长按的自定义内容原样上屏**：默认的长按符号经 rime 按中英文转全半角；用户自选的内容不转换，选 `?` 就出 `?`。
+4. **入口**：长按 `中/En`，因此该按钮不可隐藏。面板视图为 `SettingsPanelView`，扩展与预览页共用。
+
 ## 6. 风险
 1. **librime iOS 交叉编译**（最高风险）：具体风险点见 3.2 的 iOS 专项选项；备选为 `ghostflyby/librime-xcframework`。插件 commit 与 librime 1.18.0 的兼容性需在 P1 CI 中验证。
 2. **扩展内存**：PY_c 词库最大，需在真机测量；超限时 PY_c 改为可选下载方案。

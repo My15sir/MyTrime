@@ -66,4 +66,27 @@ final class ToolbarModelTests: XCTestCase {
             "keyboard.chevron.compact.down",
         ])
     }
+
+    func testEntriesControlOrderVisibilityAndTitle() {
+        var settings = KeyboardSettings()
+        settings.setHidden(true, for: .emoji)
+        settings.setTitle("贴", for: .clipboard)
+        settings.setTitle("收", for: .dismiss)
+        settings.moveToolbarEntry(.symbols, by: -1)
+        let items = ToolbarModel(isAsciiMode: false, schemaShortName: "鹤", entries: settings.toolbar).items
+        XCTAssertEqual(items.map(\.title), ["中", "粘", "贴", "符", "常用", "鹤", "收"])
+        XCTAssertEqual(items[2].accessibilityLabel, "剪贴板")
+        XCTAssertNil(items.last?.systemImage, "图标键改名后显示文字")
+        XCTAssertEqual(items.last?.accessibilityLabel, "收起")
+    }
+
+    func testTrailingCountStaysBalanced() {
+        for (visible, trailing) in [(8, 3), (7, 3), (6, 3), (5, 2), (4, 2), (3, 1), (2, 1), (1, 0)] {
+            var settings = KeyboardSettings()
+            for entry in settings.toolbar.suffix(8 - visible) { settings.setHidden(true, for: entry.action) }
+            let model = ToolbarModel(isAsciiMode: false, schemaShortName: "鹤", entries: settings.toolbar)
+            XCTAssertEqual(model.items.count, visible)
+            XCTAssertEqual(model.trailingCount, trailing)
+        }
+    }
 }
