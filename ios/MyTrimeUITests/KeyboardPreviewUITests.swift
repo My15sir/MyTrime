@@ -649,6 +649,24 @@ final class KeyboardPreviewUITests: XCTestCase {
                       "点击剪贴板快捷条后文本框应包含“\(seedText)”，实际：\(value)")
     }
 
+    /// 工具栏“粘贴”键：系统剪贴板文字直接上屏，且按钮互不重叠。
+    @MainActor
+    func testToolbarPaste() throws {
+        let seedText = "MyTrime粘贴键"
+        let app = launchApp(extraArguments: ["-MyTrimeUITestPasteboardSeed", seedText])
+        waitForEngineReady(app)
+        openKeyboardPreview(app)
+
+        let paste = element(app, "toolbar.paste")
+        XCTAssertTrue(paste.waitForExistence(timeout: 10), "工具栏缺少粘贴键")
+        XCTAssertFalse(paste.frame.intersects(element(app, "toolbar.clipboard").frame))
+        XCTAssertFalse(element(app, "toolbar.symbols").frame.intersects(element(app, "toolbar.emoji").frame))
+        attachScreenshot(app, name: "29-toolbar-paste")
+
+        paste.tap()
+        XCTAssertEqual(textFieldValue(app), seedText)
+    }
+
     // MARK: - 辅助
 
     @MainActor

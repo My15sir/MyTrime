@@ -34,7 +34,7 @@ public final class KeyboardPanel: UIView {
     /// 按键回调（在面板处理完之后额外通知宿主，例如地球键要交给系统）。
     public var onKey: (@MainActor (KeyAction) -> Void)?
 
-    /// 每次按键/选候选处理完之后回调。
+    /// 每次按键/选候选处理完之后、界面刷新之前回调。
     ///
     /// 宿主在这里把 ``TextOutputBuffer`` 里记录的上屏/删除操作落盘到真实的
     /// `textDocumentProxy` / `UITextField`（主线程、顺序不变）。
@@ -115,8 +115,7 @@ public final class KeyboardPanel: UIView {
         candidateBar.onSelectCandidate = { [weak self] index in
             guard let self else { return }
             self.controller.selectCandidate(at: index)
-            self.apply(self.controller.state)
-            self.onAfterAction?()
+            self.commitThenRefresh()
         }
         keyboardView.onKey = { [weak self] action in
             guard let self else { return }
@@ -134,19 +133,13 @@ public final class KeyboardPanel: UIView {
                 self.clearTransientNotice()
                 self.onRequestDismissKeyboard?()
             case let .edit(command):
-                if let message = self.onEditCommand?(command) {
-                    self.showTransientNotice(message)
-                } else {
-                    self.clearTransientNotice()
-                    self.apply(self.controller.state)
-                }
+                self.runEditCommand(command)
             default:
                 self.clearTransientNotice()
                 self.controller.handle(action)
-                self.apply(self.controller.state)
+                self.commitThenRefresh()
             }
             self.onKey?(action)
-            self.onAfterAction?()
         }
         toolbar.onAction = { [weak self] action in
             self?.handleToolbarAction(action)
@@ -155,8 +148,7 @@ public final class KeyboardPanel: UIView {
             guard let self, let entry = self.clipboardMonitor?.freshEntry else { return }
             self.controller.insertLiteral(entry.text)
             self.clipboardMonitor?.dismissFresh()
-            self.apply(self.controller.state)
-            self.onAfterAction?()
+            self.commitThenRefresh()
         }
         toolbar.onDismissClipboardSuggestion = { [weak self] in
             guard let self else { return }
@@ -253,6 +245,21 @@ public final class KeyboardPanel: UIView {
         return migrated
     }
 
+    /// 先让宿主把文字写进输入框，再刷新键盘界面：上屏不必等候选栏与按键重绘。
+    private func commitThenRefresh() {
+        onAfterAction?()
+        apply(controller.state)
+    }
+
+    private func runEditCommand(_ command: EditCommand) {
+        if let message = onEditCommand?(command) {
+            showTransientNotice(message)
+        } else {
+            clearTransientNotice()
+            apply(controller.state)
+        }
+    }
+
     private func apply(_ state: InputControllerState) {
         keyboardView.update(layout: controller.layout,
                             shiftState: state.rendersUppercase ? state.shift : .off,
@@ -320,8 +327,9 @@ public final class KeyboardPanel: UIView {
         switch action {
         case .toggleMode:
             controller.toggleMode()
-            apply(controller.state)
-            onAfterAction?()
+            commitThenRefresh()
+        case .paste:
+            runEditCommand(.paste)
         case .switchSchema:
             switchToNextSchema()
         case .clipboard:
@@ -417,8 +425,7 @@ public final class KeyboardPanel: UIView {
         symbols.onDelete = { [weak self] in
             guard let self else { return }
             self.controller.handle(.backspace)
-            self.apply(self.controller.state)
-            self.onAfterAction?()
+            self.commitThenRefresh()
         }
         symbols.onSelectItem = { [weak self] item, panel in
             guard let self else { return }

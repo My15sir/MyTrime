@@ -63,4 +63,12 @@ public enum KeyAction: Hashable, Sendable {
     case edit(EditCommand)
     /// 地球键：切换系统输入法，由 `UIInputViewController.handleInputModeList` 处理。
     case nextKeyboard
+
+    /// 只产生文字、不切布局也不开面板的动作（可在下一键按下时提前提交）。
+    public var producesText: Bool {
+        switch self {
+        case .character, .text, .pair, .space: return true
+        default: return false
+        }
+    }
 }

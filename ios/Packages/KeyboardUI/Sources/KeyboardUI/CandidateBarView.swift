@@ -26,6 +26,7 @@ public final class CandidateBarView: UIView {
     private let collectionView: UICollectionView
     private var snapshot: InputSnapshot = .empty
     private var statusMessage: String?
+    private var hasRendered = false
 
     private static let cellIdentifier = "candidate"
 
@@ -75,9 +76,19 @@ public final class CandidateBarView: UIView {
     // MARK: - 更新
 
     public func update(snapshot: InputSnapshot, statusMessage: String?) {
+        // 宿主的 textDidChange 会在每次上屏后再刷新一遍，内容没变就不重载。
+        guard !hasRendered || snapshot != self.snapshot || statusMessage != self.statusMessage else {
+            return
+        }
+        let candidatesChanged = !hasRendered
+            || snapshot.candidates != self.snapshot.candidates
+            || snapshot.highlightedIndex != self.snapshot.highlightedIndex
+        hasRendered = true
         self.snapshot = snapshot
         self.statusMessage = statusMessage
-        collectionView.reloadData()
+        if candidatesChanged {
+            collectionView.reloadData()
+        }
 
         let composing = snapshot.isComposing || !snapshot.candidates.isEmpty
         preeditLabel.isHidden = !snapshot.isComposing
@@ -86,7 +97,7 @@ public final class CandidateBarView: UIView {
         statusLabel.isHidden = composing || statusMessage == nil
         statusLabel.text = statusMessage
 
-        if composing, !snapshot.candidates.isEmpty {
+        if candidatesChanged, composing, !snapshot.candidates.isEmpty {
             let index = snapshot.highlightedIndex
             // `scrollToItem` 在 bounds 为零（首次装配、面板尚未布局）时会抛异常，
             // 扩展进程里这属于致命错误，所以先确认已经布局过。

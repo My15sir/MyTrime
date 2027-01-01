@@ -7,6 +7,7 @@ import Foundation
 /// 工具栏按钮触发的动作。
 public enum ToolbarAction: String, Equatable, Sendable {
     case toggleMode
+    case paste
     case switchSchema
     case clipboard
     case phrases
@@ -34,10 +35,11 @@ public struct ToolbarItem: Equatable, Sendable {
     }
 }
 
-/// 工具栏模型：按钮顺序固定 7 键，高频在左（中/En、剪贴板、常用、符、表情、鹤/虎、收起）。
+/// 工具栏模型：按钮顺序固定 8 键，高频在左（中/En、粘贴、剪贴板、常用、符、表情、鹤/虎、收起）。
 public struct ToolbarModel: Equatable, Sendable {
 
     public static let modeIdentifier = "toolbar.mode"
+    public static let pasteIdentifier = "toolbar.paste"
     public static let schemaIdentifier = "toolbar.schema"
     public static let clipboardIdentifier = "toolbar.clipboard"
     public static let phrasesIdentifier = "toolbar.phrases"
@@ -59,6 +61,9 @@ public struct ToolbarModel: Equatable, Sendable {
             ToolbarItem(identifier: Self.modeIdentifier,
                         title: modeTitle,
                         action: .toggleMode),
+            ToolbarItem(identifier: Self.pasteIdentifier,
+                        title: "粘贴",
+                        action: .paste),
             ToolbarItem(identifier: Self.clipboardIdentifier,
                         title: "剪贴板",
                         action: .clipboard,

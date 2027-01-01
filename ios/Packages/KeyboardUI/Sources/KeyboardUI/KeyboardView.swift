@@ -28,7 +28,7 @@ public final class KeyboardView: UIView {
         didSet { rebuildRows() }
     }
     public var theme: KeyboardTheme {
-        didSet { applyAppearance() }
+        didSet { applyAppearance(themeChanged: true) }
     }
 
     /// 气泡覆盖层宿主（由 `KeyboardPanel` 设为自身，避免第一排气泡压住按键和手指）。
@@ -51,6 +51,8 @@ public final class KeyboardView: UIView {
 
     private var rows: [[KeyView]] = []
     private var returnKeyTitle: String?
+    /// 最近一次按下的键，下一键按下时用来保证上屏顺序。
+    private weak var lastTouchedKey: KeyView?
     private var currentRowSpacing: CGFloat = 6
     private var currentFontSize: CGFloat = 21
 
@@ -94,6 +96,7 @@ public final class KeyboardView: UIView {
 
     /// 回车键文字跟随宿主的 `returnKeyType`。
     public func setReturnKeyTitle(_ title: String?) {
+        guard title != returnKeyTitle else { return }
         returnKeyTitle = title
         applyAppearance()
     }
@@ -176,6 +179,13 @@ public final class KeyboardView: UIView {
                 view.popupHostProvider = { [weak self] in
                     self?.popupHost ?? self
                 }
+                view.onTouchBegan = { [weak self] touched in
+                    guard let self else { return }
+                    if let previous = self.lastTouchedKey, previous !== touched {
+                        previous.commitForRollover()
+                    }
+                    self.lastTouchedKey = touched
+                }
                 view.onTrigger = { [weak self] action in
                     self?.onKey?(action)
                 }
@@ -187,7 +197,7 @@ public final class KeyboardView: UIView {
         setNeedsLayout()
     }
 
-    private func applyAppearance() {
+    private func applyAppearance(themeChanged: Bool = false) {
         backgroundColor = theme.keyboardBackground
         for view in keyViews {
             view.apply(theme: theme,
@@ -195,7 +205,8 @@ public final class KeyboardView: UIView {
                        isAsciiMode: isAsciiMode,
                        isComposing: isComposing,
                        returnKeyTitle: returnKeyTitle,
-                       characterFontSize: currentFontSize)
+                       characterFontSize: currentFontSize,
+                       themeChanged: themeChanged)
         }
     }
 

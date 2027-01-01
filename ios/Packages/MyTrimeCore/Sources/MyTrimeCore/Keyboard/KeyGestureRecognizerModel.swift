@@ -146,6 +146,25 @@ public struct KeyGestureModel: Sendable {
         return [primaryAction]
     }
 
+    /// 双拇指连打：本键还没抬手、下一键已按下时提前提交，保证上屏顺序等于按下顺序。
+    ///
+    /// 只提交产生文字的动作；切布局、面板、Shift 等仍在抬手时触发。
+    /// 提交后手势即结束，随后的 `end` 不会重复触发。
+    public mutating func commitForRollover(inside: Bool) -> [KeyAction] {
+        guard isTracking, !longPressTriggered, !isRepeating, !isSlidingCursor else { return [] }
+        let action: KeyAction
+        if let activeSwipe, let swipeAction = key.gestures[activeSwipe] {
+            action = swipeAction
+        } else if inside {
+            action = primaryAction
+        } else {
+            return []
+        }
+        guard action.producesText else { return [] }
+        cancel()
+        return [action]
+    }
+
     public mutating func cancel() {
         isTracking = false
         activeSwipe = nil

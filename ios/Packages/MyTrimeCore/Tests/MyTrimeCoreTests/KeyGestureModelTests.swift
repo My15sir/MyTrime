@@ -225,4 +225,45 @@ final class KeyGestureModelTests: XCTestCase {
         XCTAssertEqual(composing.longPressElapsed(), [])
         XCTAssertEqual(composing.end(inside: true), [.escape])
     }
+
+    /// 双拇指连打：下一键按下时提前提交本键，之后抬手不重复触发。
+    func testRolloverCommitsTextKeyOnce() {
+        var model = KeyGestureModel(key: qKey)
+        model.begin(x: 10, y: 10)
+        XCTAssertEqual(model.commitForRollover(inside: true), [.character("q")])
+        XCTAssertEqual(model.move(x: 10, y: -30), [])
+        XCTAssertEqual(model.longPressElapsed(), [])
+        XCTAssertEqual(model.end(inside: true), [])
+
+        model.begin(x: 10, y: 10)
+        _ = model.move(x: 10, y: -20)
+        XCTAssertEqual(model.commitForRollover(inside: false), [.character("1")])
+
+        var space = KeyGestureModel(key: spaceKey)
+        space.begin(x: 10, y: 10)
+        XCTAssertEqual(space.commitForRollover(inside: true), [.space])
+    }
+
+    /// 不产生文字的键、已滑出的键、已触发长按或光标滑动的键不提前提交。
+    func testRolloverLeavesOtherGesturesAlone() {
+        var shift = KeyGestureModel(key: shiftKey)
+        shift.begin(x: 10, y: 10)
+        XCTAssertEqual(shift.commitForRollover(inside: true), [])
+        XCTAssertEqual(shift.end(inside: true), [.shift], "抬手仍应正常触发")
+
+        var outside = KeyGestureModel(key: qKey)
+        outside.begin(x: 10, y: 10)
+        XCTAssertEqual(outside.commitForRollover(inside: false), [])
+
+        var longPressed = KeyGestureModel(key: qKey)
+        longPressed.begin(x: 10, y: 10)
+        XCTAssertEqual(longPressed.longPressElapsed(), [.character("1")])
+        XCTAssertEqual(longPressed.commitForRollover(inside: true), [])
+
+        var sliding = KeyGestureModel(key: spaceKey)
+        sliding.begin(x: 0, y: 0)
+        _ = sliding.move(x: 30, y: 0)
+        XCTAssertEqual(sliding.commitForRollover(inside: true), [])
+        XCTAssertTrue(sliding.isSlidingCursor)
+    }
 }

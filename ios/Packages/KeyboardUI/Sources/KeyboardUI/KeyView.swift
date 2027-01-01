@@ -17,6 +17,8 @@ public final class KeyView: UIControl {
 
     public let key: Key
     public var onTrigger: (@MainActor (KeyAction) -> Void)?
+    /// 手指按下时、本键手势开始之前回调。
+    var onTouchBegan: (@MainActor (KeyView) -> Void)?
     var popupHostProvider: (@MainActor () -> UIView?)?
 
     private let titleLabel = UILabel()
@@ -39,6 +41,18 @@ public final class KeyView: UIControl {
     /// 抬手时仍算“在键内”的外扩量：热区扩展会把键间空隙的触点交给最近的键，
     /// 起点可能本来就在 bounds 外，抬手判定必须同样放宽，否则这次点击会丢。
     private var releaseSlop = CGSize.zero
+    private var isTouchInside = false
+
+    /// 决定外观的全部输入（配色除外）；没变就跳过重绘。
+    private struct RenderedContent: Equatable {
+        let title: String
+        let accessibilityLabel: String
+        let iconName: String?
+        let isToggleActive: Bool
+        let isHighlighted: Bool
+        let characterFontSize: CGFloat
+    }
+    private var rendered: RenderedContent?
 
     init(key: Key,
          theme: KeyboardTheme,
@@ -51,6 +65,10 @@ public final class KeyView: UIControl {
         self.characterFontSize = metrics.fontSize
         self.gestureModel = KeyGestureModel(key: key, isComposing: false)
         super.init(frame: .zero)
+
+        layer.cornerRadius = metrics.cornerRadius
+        layer.masksToBounds = true
+        layer.shadowOpacity = 0
 
         isAccessibilityElement = true
         accessibilityIdentifier = key.id
@@ -96,7 +114,8 @@ public final class KeyView: UIControl {
                isAsciiMode: Bool,
                isComposing: Bool,
                returnKeyTitle: String? = nil,
-               characterFontSize: CGFloat? = nil) {
+               characterFontSize: CGFloat? = nil,
+               themeChanged: Bool = false) {
         self.theme = theme
         self.shiftState = shiftState
         self.isAsciiMode = isAsciiMode
@@ -107,9 +126,9 @@ public final class KeyView: UIControl {
         if let characterFontSize {
             self.characterFontSize = characterFontSize
         }
-        layer.cornerRadius = metrics.cornerRadius
-        layer.masksToBounds = true
-        layer.shadowOpacity = 0
+        if themeChanged {
+            rendered = nil
+        }
         updateAppearance()
     }
 
@@ -170,6 +189,15 @@ public final class KeyView: UIControl {
     }
 
     private func updateAppearance() {
+        let content = RenderedContent(title: resolvedTitle,
+                                      accessibilityLabel: resolvedAccessibilityLabel,
+                                      iconName: symbolImageName,
+                                      isToggleActive: isToggleKeyActive,
+                                      isHighlighted: isHighlighted,
+                                      characterFontSize: characterFontSize)
+        guard content != rendered else { return }
+        rendered = content
+
         let bgColor = theme.backgroundColor(for: key,
                                             isHighlighted: isHighlighted,
                                             isToggleActive: isToggleKeyActive)
@@ -254,6 +282,7 @@ public final class KeyView: UIControl {
 
     public override func beginTracking(_ touch: UITouch, with event: UIEvent?) -> Bool {
         _ = super.beginTracking(touch, with: event)
+        onTouchBegan?(self)
         stopTimers()
 
         let start = touch.location(in: self)
@@ -264,6 +293,7 @@ public final class KeyView: UIControl {
 
         gestureModel = KeyGestureModel(key: key, isComposing: isComposing)
         gestureModel.begin(x: Double(start.x), y: Double(start.y))
+        isTouchInside = true
 
         isHighlighted = true
         updateAppearance()
@@ -283,6 +313,7 @@ public final class KeyView: UIControl {
     public override func continueTracking(_ touch: UITouch, with event: UIEvent?) -> Bool {
         let shouldContinue = super.continueTracking(touch, with: event)
         let current = touch.location(in: self)
+        isTouchInside = releaseArea.contains(current)
         let actions = gestureModel.move(x: Double(current.x), y: Double(current.y))
         if gestureModel.isSlidingCursor {
             stopTimers()
@@ -297,7 +328,6 @@ public final class KeyView: UIControl {
         super.endTracking(touch, with: event)
         stopTimers()
         let currentPoint = touch?.location(in: self)
-        let releaseArea = bounds.insetBy(dx: -releaseSlop.width, dy: -releaseSlop.height)
         let inside = currentPoint.map { releaseArea.contains($0) } ?? false
         let actions = gestureModel.end(inside: inside)
         hidePopup()
@@ -309,6 +339,18 @@ public final class KeyView: UIControl {
     public override func cancelTracking(with event: UIEvent?) {
         super.cancelTracking(with: event)
         cancelActiveGesture()
+    }
+
+    private var releaseArea: CGRect {
+        bounds.insetBy(dx: -releaseSlop.width, dy: -releaseSlop.height)
+    }
+
+    /// 下一键已按下而本键还没抬手：立即提交本键，抬手时不再触发。
+    func commitForRollover() {
+        let actions = gestureModel.commitForRollover(inside: isTouchInside)
+        guard !actions.isEmpty else { return }
+        cancelActiveGesture()
+        dispatch(actions)
     }
 
     private func dispatch(_ actions: [KeyAction]) {
@@ -379,6 +421,8 @@ public final class KeyView: UIControl {
         bubble.layer.shadowOpacity = 0.25
         bubble.layer.shadowRadius = 2
         bubble.layer.shadowOffset = CGSize(width: 0, height: 1)
+        // 给定轮廓，避免每次弹出都离屏计算阴影。
+        bubble.layer.shadowPath = UIBezierPath(roundedRect: bubble.bounds, cornerRadius: 8).cgPath
         bubble.isUserInteractionEnabled = false
 
         let content = UIView(frame: bubble.bounds)

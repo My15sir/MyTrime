@@ -54,6 +54,8 @@ final class KeyboardPreviewController: UIViewController {
     static let panelHeight: CGFloat = 260
     /// UI 测试启动参数：往剪贴板历史注入一条文本并置为 fresh（不触碰系统剪贴板）。
     static let uiTestClipboardSeedArgument = "-MyTrimeUITestClipboardSeed"
+    /// UI 测试启动参数：由 App 自己写入系统剪贴板，读取时不会弹粘贴授权。
+    private static let uiTestPasteboardSeedArgument = "-MyTrimeUITestPasteboardSeed"
     private static let uiTestResetStateArgument = "-MyTrimeUITestResetState"
 
     private let textField = UITextField()
@@ -101,6 +103,10 @@ final class KeyboardPreviewController: UIViewController {
         if let seedIndex = args.firstIndex(of: KeyboardPreviewController.uiTestClipboardSeedArgument),
            seedIndex + 1 < args.count {
             monitor.ingest(args[seedIndex + 1])
+        }
+        if let seedIndex = args.firstIndex(of: KeyboardPreviewController.uiTestPasteboardSeedArgument),
+           seedIndex + 1 < args.count {
+            UIPasteboard.general.string = args[seedIndex + 1]
         }
 
         // 用类名而不是 `Self.`：这里还在 `super.init` 之前，不碰 self。

@@ -8,16 +8,16 @@ import UIKit
 /// 工具栏：无组字时占据 44pt 候选栏位置。
 ///
 /// 按钮顺序、标题与 `中/En` 状态完全来自 `ToolbarModel`（MyTrimeCore，Linux 可测）。
-/// 左侧四键（中/En、剪贴板、常用语、符）左对齐，右侧三键（表情、鹤/虎、收起）右对齐，每键固定 36×32pt，
-/// 中间留空供剪贴板快捷条使用（375pt 宽时槽位 76pt ≥ 48pt）。
+/// 左侧五键（中/En、粘贴、剪贴板、常用语、符）左对齐，右侧三键（表情、鹤/虎、收起）右对齐，每键固定 36×32pt，
+/// 中间留空供剪贴板快捷条使用（375pt 宽时槽位 55pt ≥ 48pt；320pt 宽时八键仍不重叠）。
 @MainActor
 public final class ToolbarView: UIView {
 
     public static let buttonWidth: CGFloat = 36
     public static let buttonHeight: CGFloat = 32
-    private static let horizontalInset: CGFloat = 6
-    private static let buttonSpacing: CGFloat = 5
-    private static let leadingCount = 4
+    private static let horizontalInset: CGFloat = 4
+    private static let buttonSpacing: CGFloat = 3
+    private static let leadingCount = 5
 
     public var onAction: (@MainActor (ToolbarAction) -> Void)?
     public var onTapClipboardSuggestion: (@MainActor () -> Void)?
@@ -88,6 +88,7 @@ public final class ToolbarView: UIView {
     }
 
     public func update(model: ToolbarModel) {
+        guard model != self.model else { return }
         self.model = model
         applyModel()
     }
@@ -104,6 +105,7 @@ public final class ToolbarView: UIView {
         } else {
             preview = nil
         }
+        guard preview != suggestionText else { return }
         suggestionText = preview
         suggestionButton.setTitle(preview, for: .normal)
         suggestionButton.accessibilityLabel = preview
@@ -164,7 +166,7 @@ public final class ToolbarView: UIView {
                 switch item.action {
                 case .toggleMode: return model.isAsciiMode ? "En" : "中"
                 case .switchSchema: return item.title
-                case .clipboard, .phrases, .symbols, .emoji, .dismiss: return nil
+                case .paste, .clipboard, .phrases, .symbols, .emoji, .dismiss: return nil
                 }
             }()
         }
