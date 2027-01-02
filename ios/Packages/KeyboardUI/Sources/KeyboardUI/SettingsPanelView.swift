@@ -161,6 +161,7 @@ public final class SettingsPanelView: UIView {
         tableView.dataSource = self
         tableView.delegate = self
         tableView.register(SettingsRowCell.self, forCellReuseIdentifier: Self.rowIdentifier)
+        tableView.accessibilityIdentifier = "settings.list"
         addSubview(tableView)
 
         choiceView.alwaysBounceVertical = true
@@ -261,7 +262,7 @@ public final class SettingsPanelView: UIView {
         case let .toolbarItem(action): return name(of: action)
         case .numberKeys: return "数字页符号键"
         case let .numberKey(id): return "\(baseKey(id)?.label ?? "") 键"
-        case .letters: return "字母键长按"
+        case .letters: return "字母与标点长按"
         case let .picker(.tap(id)): return "\(baseKey(id)?.label ?? "") 键点按"
         case let .picker(.longPress(id)): return "\(baseKey(id)?.label ?? "") 键长按"
         case let .picker(.title(action)): return "\(name(of: action))按钮文字"
@@ -301,7 +302,7 @@ public final class SettingsPanelView: UIView {
                 },
             ]
         case .letters:
-            return KeyboardSettings.letterKeyIds.map { id in
+            return KeyboardSettings.mainKeyIds.map { id in
                 Row(identifier: "settings.letter.\(id)",
                     title: baseKey(id)?.label ?? "",
                     detail: longPressText(currentKey(id)),
@@ -320,7 +321,7 @@ public final class SettingsPanelView: UIView {
             Row(identifier: "settings.numberKeys", title: "数字页符号键", detail: "点按、长按", showsArrow: true) {
                 [weak self] in self?.open(.numberKeys)
             },
-            Row(identifier: "settings.letters", title: "字母键长按", detail: "a–z", showsArrow: true) {
+            Row(identifier: "settings.letters", title: "字母与标点长按", detail: "a–z ， 。", showsArrow: true) {
                 [weak self] in self?.open(.letters)
             },
             Row(identifier: "settings.delay", title: "长按触发时间（点按切换）",

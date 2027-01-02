@@ -46,8 +46,8 @@ public struct KeyboardSettings: Equatable, Sendable {
         "key.symbol.plus", "key.symbol.hyphen", "key.symbol.asterisk", "key.symbol.slash",
         "key.punct.comma", "key.punct.period", "key.symbol.at",
     ]
-    /// 可自定义长按的字母键（按键盘顺序）。
-    public static let letterKeyIds = "qwertyuiopasdfghjklzxcvbnm".map { "key.\($0)" }
+    /// 主键盘上可自定义长按的键：26 个字母与 `，` `。`。
+    public static let mainKeyIds = "qwertyuiopasdfghjklzxcvbnm".map { "key.\($0)" } + ["key.comma", "key.period"]
 
     public static let defaultToolbar: [ToolbarEntry] = [
         .toggleMode, .paste, .clipboard, .phrases, .symbols, .emoji, .switchSchema, .dismiss,
@@ -59,7 +59,7 @@ public struct KeyboardSettings: Equatable, Sendable {
 
     public private(set) var toolbar = Self.defaultToolbar
     public private(set) var numberKeys: [String: KeyOverride] = [:]
-    public private(set) var letterLongPress: [String: String] = [:]
+    public private(set) var mainLongPress: [String: String] = [:]
     public private(set) var longPressDelay = KeyGestureModel.longPressDelay
     public var isHapticsEnabled = true
 
@@ -96,8 +96,8 @@ public struct KeyboardSettings: Equatable, Sendable {
     /// 长按内容；空串表示不要长按，nil 恢复默认。
     public mutating func setLongPress(_ text: String?, forKey id: String) {
         let value = text.flatMap { $0.isEmpty ? "" : Self.sanitize($0, maxLength: Self.maximumKeyTextLength) }
-        if Self.letterKeyIds.contains(id) {
-            letterLongPress[id] = value
+        if Self.mainKeyIds.contains(id) {
+            mainLongPress[id] = value
         } else if Self.numberKeyIds.contains(id) {
             var override = numberKeys[id] ?? KeyOverride()
             override.longPress = value
@@ -111,7 +111,7 @@ public struct KeyboardSettings: Equatable, Sendable {
     }
 
     public func override(forKey id: String) -> KeyOverride? {
-        letterLongPress[id].map { KeyOverride(longPress: $0) } ?? numberKeys[id]
+        mainLongPress[id].map { KeyOverride(longPress: $0) } ?? numberKeys[id]
     }
 
     // MARK: - 文字规则
@@ -133,10 +133,10 @@ public struct KeyboardSettings: Equatable, Sendable {
 
     /// 长按内容对应的动作。
     ///
-    /// 字母键在中文下发 `.character` 会经 rime 转成全角；用户明确选了 `?` 或 `？`，必须原样上屏。
+    /// 主键盘在中文下发 `.character` 会经 rime 转成全角；用户明确选了 `?` 或 `？`，必须原样上屏。
     static func longPressAction(for text: String, keyId: String) -> KeyAction {
         let action = action(for: text)
-        if case .character = action, letterKeyIds.contains(keyId) { return .text(text) }
+        if case .character = action, mainKeyIds.contains(keyId) { return .text(text) }
         return action
     }
 }
@@ -146,7 +146,9 @@ public struct KeyboardSettings: Equatable, Sendable {
 extension KeyboardSettings: Codable {
 
     private enum CodingKeys: String, CodingKey {
-        case toolbar, numberKeys, letterLongPress, longPressDelay, isHapticsEnabled
+        case toolbar, numberKeys, longPressDelay, isHapticsEnabled
+        // 0.5.0 只支持字母键时定的名字，沿用以兼容已保存的设置。
+        case mainLongPress = "letterLongPress"
     }
 
     private struct RawEntry: Codable {
@@ -182,8 +184,8 @@ extension KeyboardSettings: Codable {
                 if Self.numberKeyIds.contains(id) { setLongPress(value.longPress, forKey: id) }
             }
         }
-        if let raw = try? container.decode([String: String].self, forKey: .letterLongPress) {
-            for (id, value) in raw where Self.letterKeyIds.contains(id) { setLongPress(value, forKey: id) }
+        if let raw = try? container.decode([String: String].self, forKey: .mainLongPress) {
+            for (id, value) in raw where Self.mainKeyIds.contains(id) { setLongPress(value, forKey: id) }
         }
         if let delay = try? container.decode(Double.self, forKey: .longPressDelay) { setLongPressDelay(delay) }
         if let haptics = try? container.decode(Bool.self, forKey: .isHapticsEnabled) { isHapticsEnabled = haptics }
@@ -198,7 +200,7 @@ extension KeyboardSettings: Codable {
             }, forKey: .toolbar)
         }
         if !numberKeys.isEmpty { try container.encode(numberKeys, forKey: .numberKeys) }
-        if !letterLongPress.isEmpty { try container.encode(letterLongPress, forKey: .letterLongPress) }
+        if !mainLongPress.isEmpty { try container.encode(mainLongPress, forKey: .mainLongPress) }
         if longPressDelay != defaults.longPressDelay { try container.encode(longPressDelay, forKey: .longPressDelay) }
         if isHapticsEnabled != defaults.isHapticsEnabled {
             try container.encode(isHapticsEnabled, forKey: .isHapticsEnabled)

@@ -92,7 +92,8 @@ final class KeyboardLayoutStoreTests: XCTestCase {
         XCTAssertEqual(numSwitch.asciiLabel, "123")
 
         let v = try XCTUnwrap(chinese.key(id: "key.v"))
-        XCTAssertEqual(v.gestures[.longPress], .showPanel(.clipboard))
+        XCTAssertNil(v.gestures[.longPress], "剪贴板只留工具栏入口")
+        XCTAssertNil(v.symbolLabel)
         XCTAssertEqual(v.gestures[.swipeUp], .edit(.paste))
 
         let number = store.layout(.number, needsInputModeSwitchKey: false)

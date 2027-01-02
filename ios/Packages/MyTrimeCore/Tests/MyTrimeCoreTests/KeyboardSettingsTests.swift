@@ -12,6 +12,11 @@ final class KeyboardSettingsTests: XCTestCase {
         try JSONDecoder().decode(KeyboardSettings.self, from: Data(json.utf8))
     }
 
+    private func layoutJSON() throws -> Data {
+        let ios = (0..<5).reduce(URL(fileURLWithPath: #filePath)) { url, _ in url.deletingLastPathComponent() }
+        return try Data(contentsOf: ios.appendingPathComponent("MyTrimeKeyboard/Resources/keyboard_layouts.json"))
+    }
+
     private func makeURL() -> URL {
         FileManager.default.temporaryDirectory
             .appendingPathComponent("KeyboardSettingsTests-\(UUID().uuidString)", isDirectory: true)
@@ -25,8 +30,8 @@ final class KeyboardSettingsTests: XCTestCase {
         let number = KeyboardLayoutStore.builtin.layout(.number, needsInputModeSwitchKey: false)
         for id in KeyboardSettings.numberKeyIds { XCTAssertNotNil(number.key(id: id), id) }
         let main = KeyboardLayoutStore.builtin.layout(.chinese, needsInputModeSwitchKey: false)
-        for id in KeyboardSettings.letterKeyIds { XCTAssertNotNil(main.key(id: id), id) }
-        XCTAssertEqual(KeyboardSettings.letterKeyIds.count, 26)
+        for id in KeyboardSettings.mainKeyIds { XCTAssertNotNil(main.key(id: id), id) }
+        XCTAssertEqual(KeyboardSettings.mainKeyIds.count, 28)
     }
 
     func testNumberKeyOverrides() throws {
@@ -83,6 +88,33 @@ final class KeyboardSettingsTests: XCTestCase {
                        [.longPress: .text("…"), .swipeUp: .edit(.paste)])
     }
 
+    func testCommaAndPeriodLongPress() throws {
+        let base = try KeyboardLayoutStore(jsonData: layoutJSON())
+        let original = base.layout(.chinese, needsInputModeSwitchKey: false)
+        XCTAssertEqual(original.key(id: "key.period")?.gestures[.longPress], .character("?"))
+        XCTAssertNil(original.key(id: "key.v")?.gestures[.longPress])
+
+        var settings = KeyboardSettings()
+        settings.setLongPress("…", forKey: "key.comma")
+        settings.setLongPress("", forKey: "key.period")
+        settings.setLongPress("#", forKey: "key.v")
+        let data = try JSONEncoder().encode(settings)
+        let stored = try JSONDecoder().decode(KeyboardSettings.self, from: data)
+        XCTAssertEqual(stored, settings)
+
+        let layout = base.applying(stored).layout(.chinese, needsInputModeSwitchKey: false)
+        let comma = try XCTUnwrap(layout.key(id: "key.comma"))
+        XCTAssertEqual(comma.action, .character(","), "点按不变")
+        XCTAssertEqual(comma.gestures[.longPress], .text("…"))
+        XCTAssertEqual(comma.gestures[.swipeUp], .text("…"))
+        let period = try XCTUnwrap(layout.key(id: "key.period"))
+        XCTAssertNil(period.gestures[.longPress])
+        XCTAssertNil(period.symbolLabel)
+        let v = try XCTUnwrap(layout.key(id: "key.v"))
+        XCTAssertEqual(v.gestures[.longPress], .text("#"))
+        XCTAssertEqual(v.gestures[.swipeUp], .edit(.paste))
+    }
+
     func testModeButtonCannotBeHiddenOrRenamed() {
         var settings = KeyboardSettings()
         settings.setHidden(true, for: .toggleMode)
@@ -124,7 +156,7 @@ final class KeyboardSettingsTests: XCTestCase {
         XCTAssertTrue(settings.toolbar[2].isHidden)
         XCTAssertNil(settings.toolbar[2].title)
         XCTAssertEqual(settings.numberKeys, ["key.symbol.at": KeyOverride(tap: "#")])
-        XCTAssertEqual(settings.letterLongPress, ["key.q": "~"])
+        XCTAssertEqual(settings.mainLongPress, ["key.q": "~"])
         XCTAssertEqual(settings.longPressDelay, 0.3)
         XCTAssertTrue(settings.isHapticsEnabled)
     }

@@ -596,10 +596,6 @@
                 "hilited_back": "AAH"
               },
               "gestures": {
-                "long_press": {
-                  "type": "panel",
-                  "value": "clipboard"
-                },
                 "swipe_up": {
                   "type": "edit",
                   "value": "paste"
@@ -607,7 +603,6 @@
               },
               "id": "key.v",
               "label": "v",
-              "symbol_label": "剪贴",
               "width": 10
             },
             {
@@ -821,8 +816,8 @@
               },
               "gestures": {
                 "long_press": {
-                  "type": "panel",
-                  "value": "clipboard"
+                  "type": "character",
+                  "value": "?"
                 },
                 "swipe_up": {
                   "type": "character",
@@ -831,7 +826,7 @@
               },
               "id": "key.period",
               "label": "。",
-              "symbol_label": "剪贴",
+              "symbol_label": "?",
               "text_size": 16,
               "width": 14
             },

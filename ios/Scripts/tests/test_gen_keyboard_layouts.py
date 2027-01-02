@@ -104,6 +104,15 @@ class GenKeyboardLayoutsTest(unittest.TestCase):
         expected = {"+": "=", "-": "%", "*": "()", "/": "！", "，": "？", "。": ".", "@": ":"}
         self.assertEqual(actual, {k: {"long_press": v} for k, v in expected.items()})
 
+    def test_clipboard_only_in_toolbar(self) -> None:
+        for name in ("default", "number"):
+            self.assertNotIn('"clipboard"', json.dumps(self.kb(name)))
+        self.assertNotIn("long_press", self.key("default", "key.v")["gestures"])
+        self.assertEqual(
+            self.key("default", "key.period")["gestures"]["long_press"],
+            {"type": "character", "value": "?"},
+        )
+
     def test_k_gestures(self) -> None:
         g = self.key("default", "key.k")["gestures"]
         self.assertEqual(g["swipe_up"], {"type": "pair", "value": '""'})

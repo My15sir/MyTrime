@@ -696,6 +696,14 @@ final class KeyboardPreviewUITests: XCTestCase {
         tapKey(app, "settings.letters")
         tapKey(app, "settings.letter.key.q")
         tapKey(app, "settings.choice.@")
+        // `，` `。` 在列表末尾，要滚动到底。
+        let period = element(app, "settings.letter.key.period")
+        for _ in 0..<8 where !(period.exists && period.isHittable) {
+            element(app, "settings.list").swipeUp()
+        }
+        attachScreenshot(app, name: "35-settings-punctuation")
+        period.tap()
+        tapKey(app, "settings.choice.#")
         tapKey(app, "settings.back")
         tapKey(app, "settings.back")
 
@@ -703,11 +711,12 @@ final class KeyboardPreviewUITests: XCTestCase {
         XCTAssertFalse(element(app, "toolbar.emoji").exists, "表情键应已隐藏")
         attachScreenshot(app, name: "33-settings-applied")
         element(app, "key.q").press(forDuration: 0.6)
+        element(app, "key.period").press(forDuration: 0.6)
         tapKey(app, "key.layout.number")
         tapKey(app, "key.symbol.plus")
         element(app, "key.symbol.plus").press(forDuration: 0.6)
         tapKey(app, "key.1")
-        XCTAssertEqual(textFieldValue(app), "@#《1》")
+        XCTAssertEqual(textFieldValue(app), "@##《1》")
 
         // 重启后仍然生效。
         app.terminate()

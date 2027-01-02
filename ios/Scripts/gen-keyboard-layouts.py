@@ -163,6 +163,28 @@ IOS_NUMBER_KEYBOARD: dict = {
 }
 
 
+# 剪贴板只保留工具栏一个入口：主键盘上安卓的剪贴板长按改掉（None 表示不要长按）。
+IOS_DEFAULT_LONG_CLICK: dict[str, str | None] = {"v": None, ".": "?"}
+
+
+def apply_ios_long_click(kb: dict) -> dict:
+    """返回替换了 `IOS_DEFAULT_LONG_CLICK` 的主键盘副本；目标键不存在则报错。"""
+    result = deepcopy(kb)
+    pending = dict(IOS_DEFAULT_LONG_CLICK)
+    for entry in result.get("keys") or []:
+        click = entry.get("click") if isinstance(entry, dict) else None
+        if click not in pending:
+            continue
+        replacement = pending.pop(click)
+        entry.pop("long_click", None)
+        entry.pop("label_symbol", None)
+        if replacement is not None:
+            entry["long_click"] = replacement
+    if pending:
+        raise SystemExit(f"error: 主键盘缺少要改长按的键：{sorted(pending)}")
+    return result
+
+
 def load_yaml(path: Path) -> dict:
     if not path.is_file():
         raise SystemExit(f"error: 找不到 {path}")
@@ -434,7 +456,7 @@ def build_document(data: dict, generated_from: str) -> dict:
     verify_letter_no_drift(preset_keyboards)
 
     sources = {
-        "default": preset_keyboards.get("default"),
+        "default": apply_ios_long_click(preset_keyboards["default"]),
         "number": IOS_NUMBER_KEYBOARD,
     }
     keyboards = {name: build_keyboard(name, kb, preset_keys) for name, kb in sources.items()}
